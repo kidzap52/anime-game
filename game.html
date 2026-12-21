@@ -78,6 +78,8 @@ textarea{width:100%;height:70px;resize:none;font-family:Consolas,monospace;font-
 @keyframes pulse{to{filter:brightness(1.5)}}
 .bar.guard{height:5px;margin-top:3px;border:none}
 #guardFill{background:#9fd8ff}
+.bar.evasive{height:11px;margin-top:3px;border-width:1px}.bar.evasive span{font-size:8px;line-height:9px;letter-spacing:2px}
+#evaFill{background:linear-gradient(90deg,#c9a23a,#ffd36a)}#evaFill.ready{background:#ffd36a;box-shadow:0 0 8px #ffd36a}
 #abilityBar{display:flex;gap:7px}
 .slot{position:relative;width:74px;height:64px;background:rgba(0,0,0,.55);border-radius:10px;overflow:hidden;border:2px solid rgba(255,255,255,.08)}
 .slot .cdov{position:absolute;left:0;right:0;top:0;background:rgba(0,0,0,.65);height:0}
@@ -171,7 +173,7 @@ textarea{width:100%;height:70px;resize:none;font-family:Consolas,monospace;font-
 </div>
 <script>
 (function(){
-  var tips=['<b>Q</b> dash gives brief invincibility — dodge through big attacks.','Hold <b>F</b> to block M1s from the front. Watch your guard bar.','<b>Cursed Strike</b> breaks blocks. Don\'t turtle against a Vessel.','Counters (<b>4</b>) punish anyone who hits you during the stance.','Fill your meter and press <b>G</b> to awaken an upgraded ability.','Knock enemies into pillars to smash them apart.','Stay out of fights for 5 seconds to regenerate health.','Bots too strong? Pick <b>Easy</b> difficulty on the title screen.'];
+  var tips=['<b>Q</b> dash gives brief invincibility — dodge through big attacks.','Hold <b>F</b> to block M1s from the front. Watch your guard bar.','<b>Cursed Strike</b> breaks blocks. Don\'t turtle against a Vessel.','Counters (<b>4</b>) punish anyone who hits you during the stance.','Fill your meter and press <b>G</b> to awaken an upgraded ability.','Knock enemies into pillars to smash them apart.','Flick your mouse mid-dash to curve around behind someone.','Hold <b>Space</b> on your 4th M1 to uppercut, then M1 in the air and finish with a downslam.','Comboed? A full Evasive bar lets you dash out of stun.','Destroyed walls and pillars rebuild themselves 3 minutes after they break.','Stay out of fights for 5 seconds to regenerate health.','Bots too strong? Pick <b>Easy</b> difficulty on the title screen.'];
   var i=Math.floor(Math.random()*tips.length), tipEl=document.getElementById('ldTip'), fill=document.getElementById('ldFill'), txt=document.getElementById('ldText');
   function nextTip(){tipEl.innerHTML=tips[i%tips.length];i++;}
   nextTip(); var tipTimer=setInterval(nextTip,3200);
@@ -201,7 +203,7 @@ textarea{width:100%;height:70px;resize:none;font-family:Consolas,monospace;font-
       <canvas id="preview"></canvas><div id="previewCap"></div>
       <div class="cards" id="cards"></div>
       <div class="controls">
-        <span id="controlsText"></span><br>Moveset can only be changed while KO'd. Launch pads (glowing circles) throw you onto rooftops. The arena rebuilds every 3 minutes.
+        <span id="controlsText"></span><br>Dashes steer with your mouse; side dash circles your target · Hold jump on M1 #4 = uppercut, M1 #4 in the air = downslam · Dash while stunned = Evasive (full bar) · Dash cancels M1s. Moveset can only be changed while KO'd. Launch pads (glowing circles) throw you onto rooftops. Anything destroyed rebuilds itself 3 minutes after it breaks.
       </div>
     </div>
     <div class="panel">
@@ -225,7 +227,7 @@ textarea{width:100%;height:70px;resize:none;font-family:Consolas,monospace;font-
     <div class="chip hidden" id="roomBox">Room <b id="roomCode">----</b><button class="btn small" id="btnCopyRoom">Copy</button></div>
     <div class="chip" id="netInfo">Solo</div>
     <div class="chip" id="zoneInfo">CENTRAL COURTYARD</div>
-    <div class="chip" id="rebuildInfo">🧱 Rebuild 3:00</div>
+    <div class="chip" id="rebuildInfo">🧱 Arena intact</div>
   </div>
   <div id="announce"></div>
   <div id="scoreboard"></div>
@@ -240,6 +242,7 @@ textarea{width:100%;height:70px;resize:none;font-family:Consolas,monospace;font-
       <div id="hpName"><span id="hpNameL"></span><span id="streakInfo" style="color:#ff9a3a"></span><span id="hpNameR"></span></div>
       <div class="bar"><div id="hpFill" style="width:100%"></div><span id="hpText">100 / 100</span></div>
       <div class="bar guard"><div id="guardFill" style="width:100%"></div></div>
+      <div class="bar evasive"><div id="evaFill" style="width:100%"></div><span id="evaText">EVASIVE READY</span></div>
       <div class="bar meter"><div id="meterFill" style="width:0%"></div><span id="meterText">AWAKENING</span></div>
     </div>
     <div id="abilityBar"></div>
@@ -456,9 +459,9 @@ const KEY_LABELS = { forward: 'Move forward', back: 'Move back', left: 'Move lef
 const Settings = Object.assign({ sens: 1, vol: 0.8, shadows: true, shake: true, diff: 'easy', low: false }, (() => { try { return JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) { return {}; } })());
 function saveSettings() { try { localStorage.setItem(SET_KEY, JSON.stringify(Settings)); } catch (e) { } }
 const DIFF = {
-  easy:   { react: 1.1, block: 0.10, counter: 0.04, dodge: 0.06, abil: 0.3, m1: 0.55, rest: [1.4, 2.6], breakCombo: 0.45, dmg: 0.6, speed: 0.82, awaken: false, playerWeight: 1.5, aimErr: 0.35 },
-  normal: { react: 0.7, block: 0.22, counter: 0.10, dodge: 0.10, abil: 0.75, m1: 0.8, rest: [0.7, 1.4], breakCombo: 0.2, dmg: 0.85, speed: 0.93, awaken: true, playerWeight: 1.0, aimErr: 0.15 },
-  hard:   { react: 0.4, block: 0.32, counter: 0.15, dodge: 0.12, abil: 1.15, m1: 0.95, rest: [0.2, 0.5], breakCombo: 0.05, dmg: 1.0, speed: 1.0, awaken: true, playerWeight: 0.7, aimErr: 0 }
+  easy:   { evade: 0.25, react: 1.1, block: 0.10, counter: 0.04, dodge: 0.06, abil: 0.3, m1: 0.55, rest: [1.4, 2.6], breakCombo: 0.45, dmg: 0.6, speed: 0.82, awaken: false, playerWeight: 1.5, aimErr: 0.35 },
+  normal: { evade: 0.7, react: 0.7, block: 0.22, counter: 0.10, dodge: 0.10, abil: 0.75, m1: 0.8, rest: [0.7, 1.4], breakCombo: 0.2, dmg: 0.85, speed: 0.93, awaken: true, playerWeight: 1.0, aimErr: 0.15 },
+  hard:   { evade: 1.6, react: 0.4, block: 0.32, counter: 0.15, dodge: 0.12, abil: 1.15, m1: 0.95, rest: [0.2, 0.5], breakCombo: 0.05, dmg: 1.0, speed: 1.0, awaken: true, playerWeight: 0.7, aimErr: 0 }
 };
 if (!DIFF[Settings.diff]) Settings.diff = 'easy';
 Settings.keys = Object.assign({}, DEFAULT_KEYS, Settings.keys && typeof Settings.keys === 'object' ? Settings.keys : {});
@@ -710,7 +713,7 @@ function updateDebris(dt) {
 function clearDebris() { for (const d of debris) scene.remove(d.m); debris.length = 0; }
 function breakBlock(id, imp, seed, broadcast) {
   const b = blocks[id]; if (!b || !b.alive) return;
-  b.alive = false; scene.remove(b.mesh);
+  b.alive = false; b.brokenAt = nowS(); scene.remove(b.mesh);
   spawnDebris(b, imp, seed);
   const c = V(b.x, b.y + b.sy / 2, b.z);
   SFX.play('break', c);
@@ -741,7 +744,29 @@ function breakBlocksAlongSeg(a, bb, r, str) {
   }
 }
 function brokenIds() { return blocks.filter(b => !b.alive).map(b => b.id); }
-function applyBroken(ids) { for (const id of ids || []) { const b = blocks[id]; if (b && b.alive) { b.alive = false; scene.remove(b.mesh); } } }
+function applyBroken(ids, ages) {
+  (ids || []).forEach((id, i) => { const b = blocks[id]; if (b && b.alive) { b.alive = false; b.brokenAt = nowS() - (ages && +ages[i] > 0 ? +ages[i] : 0); scene.remove(b.mesh); } });
+}
+/* ---------- per-object repair: each piece rebuilds REBUILD_S seconds after it broke ---------- */
+function restoreBlock(id, fx = true) {
+  const b = blocks[id]; if (!b || b.alive) return;
+  b.alive = true; b.brokenAt = 0; scene.add(b.mesh);
+  if (!fx) return;
+  const c = V(b.x, b.y + b.sy / 2, b.z); b.mesh.scale.setScalar(0.01); let t = 0;
+  addFx({ update(dt) { t += dt; const k = Math.min(1, t / 0.45); b.mesh.scale.setScalar(Math.max(0.01, 1 - (1 - k) ** 3)); return k < 1; } });
+  burst(c, 0x9fd8ff, 8, 4, 0.2, 0.6, { up: 3 });
+}
+let repairAcc = 0;
+function updateRepairs(dt) {
+  repairAcc += dt; if (repairAcc < 0.5) return; repairAcc = 0;
+  if (!(G.mode === 'menu' || G.mode === 'solo' || (Net.isHost && !Net.migrating))) return;   // host is authoritative online
+  const now = nowS(), ids = [];
+  for (const b of blocks) if (!b.alive && b.brokenAt && now - b.brokenAt >= REBUILD_S) ids.push(b.id);
+  if (!ids.length) return;
+  ids.sort((a, b) => blocks[a].y - blocks[b].y);   // supports first
+  for (const id of ids) restoreBlock(id);
+  if (G.mode === 'online') Net.send({ t: 'restore', ids });
+}
 function resetArena() { buildArena(); clearDebris(); }
 
 /* ======================= SCHEDULER ======================= */
@@ -849,7 +874,7 @@ function screenFlash(color, op, dur) { const el = $('flash'); el.style.transitio
 function addShake(a) { if (!Settings.shake) return; G.shake = Math.min(1.6, Math.max(G.shake, a)); }
 function nearMe(p, r) { return G.me && G.me.pos.distanceTo(p) < r; }
 
-const FX_SOUND = { pad: 'whoosh', bite: 'heavy', wolf: 'whoosh', tongue: 'whoosh', zaphit: 'zap', nue: 'boom', mahoraga: 'boom', shadowsink: 'teleport', shadowpop: 'hit', shadowhit: 'hit', shutter: 'block', shutterclose: 'heavy', greenhit: 'hit', coins: 'teleport', jackpot: 'awaken', fever: 'block', bloodbeam: 'zap', bloodhit: 'hit', redscale: 'charge', novacharge: 'charge', supernova: 'boom', frame: 'teleport', framehit: 'hit', freeze: 'block', afterimage: 'teleport', orbpop: 'hit', hit: 'hit', heavy: 'heavy', sparks: 'block', guardbreak: 'break', blackflash: 'heavy', echo: 'heavy', redhit: 'hit', purplehit: 'heavy', fire: 'hit', slash: 'slash', cleave: 'slash', teleport: 'teleport', counterflash: 'block', explosion: 'boom', worldslash: 'slash', red: 'zap', awaken: 'awaken', shockwave: 'boom', dash: 'whoosh', lunge: 'whoosh', blue: 'charge', redcharge: 'charge', purplecharge: 'charge', firecharge: 'charge', crescent: 'whoosh' };
+const FX_SOUND = { evasive: 'teleport', pad: 'whoosh', bite: 'heavy', wolf: 'whoosh', tongue: 'whoosh', zaphit: 'zap', nue: 'boom', mahoraga: 'boom', shadowsink: 'teleport', shadowpop: 'hit', shadowhit: 'hit', shutter: 'block', shutterclose: 'heavy', greenhit: 'hit', coins: 'teleport', jackpot: 'awaken', fever: 'block', bloodbeam: 'zap', bloodhit: 'hit', redscale: 'charge', novacharge: 'charge', supernova: 'boom', frame: 'teleport', framehit: 'hit', freeze: 'block', afterimage: 'teleport', orbpop: 'hit', hit: 'hit', heavy: 'heavy', sparks: 'block', guardbreak: 'break', blackflash: 'heavy', echo: 'heavy', redhit: 'hit', purplehit: 'heavy', fire: 'hit', slash: 'slash', cleave: 'slash', teleport: 'teleport', counterflash: 'block', explosion: 'boom', worldslash: 'slash', red: 'zap', awaken: 'awaken', shockwave: 'boom', dash: 'whoosh', lunge: 'whoosh', blue: 'charge', redcharge: 'charge', purplecharge: 'charge', firecharge: 'charge', crescent: 'whoosh' };
 function playFx(k, d) { spawnFx(k, d); if (G.mode === 'online') Net.send({ t: 'fx', k, d }); }
 function spawnFx(k, d) {
   const p = d.p ? toV(d.p) : null;
@@ -886,8 +911,10 @@ function spawnFx(k, d) {
       burst(g, 0x8f8a84, 24, 12, 0.4, 0.8, { dark: true, g: 14, up: 6 }); burst(g, d.c || 0xffb070, 14, 10, 0.2, 0.4, { up: 5 });
       flashLight(V(p.x, p.y + 1, p.z), d.c || 0xffa060, 60, 16, 0.3); if (nearMe(p, 15)) addShake(0.9); break;
     }
-    case 'dash': fxRing(V(p.x, p.y + 0.15, p.z), 0xffffff, 0.4, 2.2, 0.3); fxFollow(d.id, 0.3, (f) => {
-      const dir = d.d ? toV(d.d) : dirFromYaw(f.yaw);
+    case 'evasive': fxSphere(p, 0xffe9a0, 0.4, 3, 0.25); fxRing(p, 0xffd36a, 0.5, 4, 0.35, true, Math.random() * 3); burst(p, 0xffffff, 16, 12, 0.15, 0.4); break;
+    case 'dash': fxRing(V(p.x, p.y + 0.15, p.z), 0xffffff, 0.4, 2.2, 0.3); fxFollow(d.id, 0.4, (f) => {
+      const v = f.kind === 'remote' ? f.netVel : f.vel;
+      const dir = Math.hypot(v.x, v.z) > 2 ? V(v.x, 0, v.z).normalize() : d.d ? toV(d.d) : dirFromYaw(f.yaw);
       for (let i = 0; i < 2; i++) fxStreak(f.pos.clone().add(V(rand(-0.9, 0.9), rand(0.4, 3.3), rand(-0.9, 0.9))), dir, 0xffffff, rand(1.6, 3), 0.05, 0.35, dir.clone().multiplyScalar(-4));
     }); break;
     case 'lunge': fxFollow(d.id, 0.4, (f) => {
@@ -1247,6 +1274,10 @@ function poseTarget(f) {
     case 'guardbreak': { const s = Math.sin(t * 14); P.bx = -0.35; P.la = [-2.4 + s * 0.4, 0, 0.6]; P.ra = [-2.4 - s * 0.4, 0, -0.6]; P.hx = -0.4; P.bz = s * 0.15; break; }
     case 'dead': P.rigX = -1.5708; P.rigY = 0.35; P.la = [-2.8, 0, 0.3]; P.ra = [-2.8, 0, -0.3]; break;
     case 'dash': P.bx = 0.65; P.la = [0.95, 0, 0.35]; P.ra = [0.95, 0, -0.35]; P.ll = 0.5; P.rl = -0.7; break;
+    case 'dashL': P.bz = 0.42; P.bx = 0.2; P.la = [0.3, 0, 0.9]; P.ra = [0.3, 0, -0.2]; P.ll = -0.3; P.rl = 0.4; break;
+    case 'dashR': P.bz = -0.42; P.bx = 0.2; P.la = [0.3, 0, 0.2]; P.ra = [0.3, 0, -0.9]; P.ll = 0.4; P.rl = -0.3; break;
+    case 'dashB': P.bx = -0.45; P.la = [-0.9, 0, 0.4]; P.ra = [-0.9, 0, -0.4]; P.ll = -0.6; P.rl = 0.3; break;
+    case 'uppercut': { const k = env(t, 0.13, 0.3); P.ra = [-1.2 - 1.7 * k, 0, -0.1]; P.la = [-0.4, 0, 0.4]; P.bx = 0.2 - 0.45 * k; P.ll = -0.5 * k; P.hx = -0.3 * k; break; }
     case 'charge': P.ra = [0.9, 0, -0.25]; P.la = [-1.25, 0, 0.45]; P.bx = 0.25; P.by = 0.45; P.ll = -0.4; P.rl = 0.4; break;
     case 'lunge': P.ra = [-1.65, 0, 0]; P.la = [0.7, 0, 0.25]; P.bx = 0.5; P.by = -0.2; P.ll = -0.7; P.rl = 0.8; break;
     case 'leap': P.ra = [-2.85, 0, -0.25]; P.la = [-2.85, 0, 0.25]; P.ll = -0.9; P.rl = -0.3; P.bx = -0.15; break;
@@ -1446,7 +1477,7 @@ function onWin(m) {
     if (G.mode !== modeAt || G.mode === 'menu') return;
     G.scores = {}; G.matchOver = false;
     for (const f of G.fighters.values()) if (f.kind !== 'remote') { f.meter = 0; f.awakened = false; f.cd = [0, 0, 0, 0]; respawn(f); }
-    if (G.mode === 'solo' || Net.isHost) { resetArena(); G.rebuildAt = nowS() + REBUILD_S; Net.send({ t: 'arena', next: REBUILD_S }); }
+    if (G.mode === 'solo' || Net.isHost) { resetArena(); Net.send({ t: 'arena' }); }
     showBanner('NEW MATCH', '#ffffff', 1.5);
   }, 5000);
 }
@@ -1461,7 +1492,7 @@ function respawn(f) {
   f.counterT = 0; f.counterType = null; f.blocking = false; f.comboStep = 0; f.yaw = yawFromDir(best.clone().negate().setY(0).normalize());
   f.setAnim('idle'); f.playAnim('idle');
   if (f.kind === 'local') { camCtl.yaw = f.yaw + Math.PI; Profiles.cur.moveUse[f.ms]++; Profiles.save(); }
-  f.lastHurt = -99;
+  f.lastHurt = -99; f.evasive = 100;
   spawnFx('teleport', { p: arr(f.pos) });
   if (G.mode === 'online' && f.kind === 'local') Net.send({ t: 'respawn', id: f.id, p: arr(f.pos) });
 }
@@ -1480,25 +1511,73 @@ function tickAction(f, dt) {
   if (a.tick) a.tick(dt, a.t); if (f.action !== a) return;
   if (a.t >= a.dur) { f.action = null; if (a.end) a.end(); }
 }
+function viewFwd(f) { return f.kind === 'local' ? camFwd() : dirFromYaw(f.aiYaw); }
+function nearestEnemy(f, range) { let best = null, bd = range; for (const o of enemies(f)) { const d = Math.hypot(o.pos.x - f.pos.x, o.pos.z - f.pos.z); if (d < bd) { bd = d; best = o; } } return best; }
+// JJS-style dash: direction is relative to where you're LOOKING and keeps following your camera mid-dash,
+// so flicking the mouse curves the dash (front dash around someone's back). Side dashes orbit your target.
 function doDash(f, mv) {
-  const d = mv.lengthSq() > 0.01 ? mv.clone().setY(0).normalize() : dirFromYaw(f.yaw);
-  f.dashCd = 2.2; f.iframeT = 0.32; f.lastActionKind = 'dash';
-  if (!(f.kind === 'local' && camCtl.locked)) f.yaw = yawFromDir(d);
-  startAction(f, { dur: 0.3, anim: 'dash', ctrlVel: true, noGrav: true, tick: () => f.vel.set(d.x * 34, 0, d.z * 34), end: () => f.vel.multiplyScalar(0.3) });
-  playFx('dash', { id: f.id, p: arr(f.pos), d: arr(d) });
+  const cf = viewFwd(f), cr = V().crossVectors(cf, UP).normalize();
+  const fa = mv.dot(cf), sa = mv.dot(cr);
+  const type = mv.lengthSq() < 0.01 ? 'front' : Math.abs(sa) > Math.abs(fa) * 1.1 ? 'side' : fa > 0 ? 'front' : 'back';
+  const side = Math.sign(sa) || 1, T = type === 'side' ? nearestEnemy(f, 16) : null;
+  let orbit = 1;
+  if (T) { const to = T.pos.clone().sub(f.pos).setY(0).normalize(); orbit = Math.sign(V(-to.z, 0, to.x).dot(cr.clone().multiplyScalar(side))) || 1; }
+  const dur = type === 'front' ? 0.4 : type === 'side' ? 0.36 : 0.26, speed = type === 'front' ? 36 : type === 'side' ? 31 : 30;
+  f.dashCd = type === 'front' ? 2.0 : 1.6; f.dashMax = f.dashCd; f.iframeT = dur + 0.04; f.lastActionKind = 'dash';
+  const dir = type === 'back' ? cf.clone().negate() : type === 'side' ? cr.clone().multiplyScalar(side) : (mv.lengthSq() > 0.01 ? mv.clone().setY(0).normalize() : cf.clone());
+  startAction(f, {
+    dur, anim: type === 'front' ? 'dash' : type === 'back' ? 'dashB' : side > 0 ? 'dashR' : 'dashL', ctrlVel: true, noGrav: true, dash: type,
+    tick: (dt) => {
+      const vf = viewFwd(f), vr = V().crossVectors(vf, UP).normalize(); let want;
+      if (type === 'front') { want = vf; f.yaw = angleLerp(f.yaw, yawFromDir(dir), 1 - Math.exp(-dt * 25)); }
+      else if (type === 'back') { want = vf.clone().negate(); f.yaw = angleLerp(f.yaw, yawFromDir(vf), 1 - Math.exp(-dt * 25)); }
+      else if (T && T.alive && Math.hypot(T.pos.x - f.pos.x, T.pos.z - f.pos.z) < 18) {
+        const to = T.pos.clone().sub(f.pos).setY(0); const dist = to.length(); to.normalize();
+        want = V(-to.z, 0, to.x).multiplyScalar(orbit).addScaledVector(to, clamp((dist - 4) * 0.12, -0.3, 0.35)).normalize();
+        f.yaw = angleLerp(f.yaw, yawFromDir(to), 1 - Math.exp(-dt * 25));
+      } else want = vr.multiplyScalar(side);
+      dir.lerp(want, 1 - Math.exp(-dt * 16)).setY(0).normalize();   // smooth steering
+      f.vel.set(dir.x * speed, 0, dir.z * speed);
+    },
+    end: () => f.vel.multiplyScalar(0.3)
+  });
+  playFx('dash', { id: f.id, p: arr(f.pos), d: arr(dir) });
 }
-function doM1(f) {
+// JJS evasive: when your bar is full you can dash out of stun/ragdoll mid-combo
+function doEvasive(f, mv) {
+  const T = nearestEnemy(f, 20);
+  const d = mv.lengthSq() > 0.01 ? mv.clone().setY(0).normalize() : T ? f.pos.clone().sub(T.pos).setY(0).normalize() : dirFromYaw(f.yaw + Math.PI);
+  f.stunT = 0; f.action = null; f.iframeT = 0.75; f.evasive = 0; f.lastActionKind = 'dash'; f.dashCd = Math.max(f.dashCd, 1.0); f.dashMax = 2;
+  f.vel.set(d.x * 28, Math.max(f.vel.y, 4), d.z * 28);
+  startAction(f, { dur: 0.3, anim: 'dashB', ctrlVel: true, tick: () => { f.vel.x = d.x * 28; f.vel.z = d.z * 28; }, end: () => f.vel.multiplyScalar(0.3) });
+  playFx('evasive', { p: arr(chest(f)) });
+  if (f.kind === 'local') showBanner('EVASIVE!', '#ffd36a', 0.8);
+}
+function doM1(f, it) {
   if (f.comboTimer > 0.8) f.comboStep = 0;
   const step = f.comboStep + 1; const d = aimFace(f, 6, 0.3);
+  const air = !f.onGround, up = !air && step === 4 && it && it.jump;
   f.comboTimer = 0; f.comboStep = step >= 4 ? 0 : step; f.m1Cd = step >= 4 ? 0.85 : 0; f.lastActionKind = 'm1';
   f.vel.x += d.x * 4; f.vel.z += d.z * 4;
   SFX.play('whoosh', f.pos);
   startAction(f, {
-    dur: (step === 4 ? 0.45 : 0.3) * (f.awakened && f.ms === 'projection' ? 0.65 : 1), anim: 'm1_' + step, ev: [[step === 4 ? 0.15 : 0.09, () => {
-      for (const o of targetsInCone(f, 3.5, 0.2)) {
+    m1: true, dur: (step === 4 ? 0.45 : 0.3) * (f.awakened && f.ms === 'projection' ? 0.65 : 1),
+    anim: step < 4 ? 'm1_' + step : air ? 'slam' : up ? 'uppercut' : 'm1_4',
+    ev: [[step === 4 ? 0.15 : 0.09, () => {
+      const ts = targetsInCone(f, air ? 4 : 3.5, 0.2);
+      for (const o of ts) {
         const dd = o.pos.clone().sub(f.pos).setY(0).normalize();
-        dealHit(f, o, step < 4 ? { dmg: 4, stun: 0.6, kb: dd.multiplyScalar(2.5), kind: 'm1', hs: 0.06, fx: 'hit' } : { dmg: 7, stun: 1.1, kb: dd.multiplyScalar(24).setY(9), kind: 'm1', hs: 0.15, fx: 'heavy' });
+        let h;
+        if (step < 4) h = { dmg: 4, stun: 0.6, kb: dd.multiplyScalar(2.5).setY(air ? 6 : 0), kind: 'm1', hs: 0.06, fx: 'hit' };       // air hits keep them floating
+        else if (air) h = { dmg: 7, stun: 1.3, kb: dd.multiplyScalar(6).setY(-30), kind: 'm1', hs: 0.17, fx: 'heavy' };                // downslam
+        else if (up) h = { dmg: 6, stun: 1.25, kb: dd.multiplyScalar(3).setY(24), kind: 'm1', hs: 0.14, fx: 'heavy' };                 // uppercut
+        else h = { dmg: 7, stun: 1.1, kb: dd.multiplyScalar(24).setY(9), kind: 'm1', hs: 0.15, fx: 'heavy' };
+        dealHit(f, o, h);
+        if (step === 4 && air) playFx('shockwave', { p: arr(V(o.pos.x, Math.max(0, o.pos.y - 2), o.pos.z)), r: 3, c: 0xffffff });
       }
+      if (air && step < 4 && ts.length) f.vel.y = Math.max(f.vel.y, 5);   // hang in the air during air combos
+      if (up) { f.vel.y = 17; f.onGround = false; }                         // follow your uppercut
+      if (air && step === 4) f.vel.y = -14;
     }]]
   });
 }
@@ -1932,6 +2011,9 @@ function simFighter(f, dt, it) {
     f.respawnT -= dt; if (f.respawnT <= 0 && !G.matchOver) respawn(f);
     return;
   }
+  f.evasive = Math.min(100, (f.evasive ?? 100) + dt * 4);
+  if (f.stunT > 0 && it.dash && f.evasive >= 100) doEvasive(f, it.move);
+  if (f.action && f.action.m1 && !f.action.ev.length && it.dash && f.dashCd <= 0 && f.stunT <= 0) f.action = null;   // dash-cancel M1 recovery
   if (f.action && f.action.emote && (it.move.lengthSq() > 0.01 || it.jump || it.m1 || it.block || it.dash || it.ability >= 0 || it.awaken)) f.action = null;
   const free0 = f.stunT <= 0 && !f.action;
   f.blocking = !!it.block && free0;
@@ -1940,7 +2022,7 @@ function simFighter(f, dt, it) {
     if (it.awaken && f.meter >= 100 && !f.awakened) doAwaken(f);
     else if (it.ability >= 0 && f.cd[it.ability] <= 0) useAbility(f, it.ability);
     else if (it.dash && f.dashCd <= 0) doDash(f, it.move);
-    else if (it.m1 && f.m1Cd <= 0) doM1(f);
+    else if (it.m1 && f.m1Cd <= 0) doM1(f, it);
   }
   tickAction(f, dt);
   if (gameTime - f.lastHurt > 5 && f.hp < 100) f.hp = Math.min(100, f.hp + 4 * dt);
@@ -1951,7 +2033,7 @@ function simFighter(f, dt, it) {
     const sp = f.blocking ? speed * 0.35 : speed;
     const k = 1 - Math.exp(-dt * (f.onGround ? 14 : 5));
     f.vel.x = lerp(f.vel.x, mv.x * sp, k); f.vel.z = lerp(f.vel.z, mv.z * sp, k);
-    if (it.jump && f.onGround && !f.blocking && !f.action) { f.vel.y = 15; f.onGround = false; }
+    if (it.jump && f.onGround && !f.blocking && !f.action && !(it.m1 && f.comboStep > 0 && f.comboTimer < 0.8)) { f.vel.y = 15; f.onGround = false; }
   } else if (!f.action || !f.action.ctrlVel) {
     const fr = Math.exp(-dt * (f.onGround ? 5 : 0.6)); f.vel.x *= fr; f.vel.z *= fr;
   }
@@ -2014,6 +2096,7 @@ function aiIntent(f, dt) {
   const perp = V(-to.z, 0, to.x);
   if (ai.think <= 0) { ai.think = rand(0.6, 1.4); ai.strafe = Math.random() < 0.5 ? -1 : 1; ai.aimOff = rand(-1, 1) * D.aimErr; ai.dist = rand(4, 7); }
   f.aiYaw = yawFromDir(to) + (ai.aimOff || 0);
+  if (f.stunT > 0) { if ((f.evasive ?? 100) >= 100 && Math.random() < dt * D.evade) { it.dash = true; it.move.copy(perp).multiplyScalar(ai.strafe); } return it; }
   const threat = T.action && d < 6 && (T.anim.startsWith('m1') || T.action.isAbility);
   if (threat && ai.react <= 0) {
     ai.react = D.react; const r = Math.random();
@@ -2040,7 +2123,7 @@ function aiIntent(f, dt) {
     ai.jumpT -= dt; if (ai.jumpT <= 0) { ai.jumpT = rand(2, 5); it.jump = Math.random() < 0.3; }
     ai.hesit = rand(0.1, 0.5) * (1 - D.m1);
   } else {
-    if (ai.hesit <= 0) it.m1 = Math.random() < D.m1;
+    if (ai.hesit <= 0) { it.m1 = Math.random() < D.m1; if (f.comboStep === 3 && Math.random() < 0.3) it.jump = true; }
     if (d < 1.6) it.move.copy(to).negate().multiplyScalar(0.5);
   }
   return it;
@@ -2078,7 +2161,7 @@ const Net = {
       conn.on('open', () => {
         if (this.conns.size >= 7) { try { conn.send({ t: 'full' }); } catch (e) { } setTimeout(() => conn.close(), 300); return; }
         this.conns.set(conn.peer, conn); conn._seen = performance.now();
-        conn.send({ t: 'welcome', broken: brokenIds(), scores: G.scores, stats: G.stats, next: Math.max(5, G.rebuildAt - nowS()), host: this.id });
+        conn.send({ t: 'welcome', broken: brokenIds(), ages: brokenIds().map(id => Math.round(nowS() - blocks[id].brokenAt)), scores: G.scores, stats: G.stats, host: this.id });
       });
       conn.on('data', m => this.onData(m, conn));
       conn.on('close', () => this.dropConn(conn));
@@ -2248,11 +2331,12 @@ function handleNet(m) {
     case 'fx': if (m.k && m.d) spawnFx(m.k, m.d); break;
     case 'break': if (typeof m.id === 'number' && m.i) breakBlock(m.id, toV(m.i), m.s | 0, false); break;
     case 'welcome': {
-      if (Net.isPublic) resetArena(); applyBroken(m.broken); G.scores = m.scores || {};
+      if (Net.isPublic) resetArena(); applyBroken(m.broken, m.ages); G.scores = m.scores || {};
       if (m.stats && typeof m.stats === 'object') for (const [id, st] of Object.entries(m.stats)) if (st && typeof st === 'object' && id !== (G.me && G.me.uid)) G.stats[id] = { k: st.k | 0, d: st.d | 0, streak: st.streak | 0, multi: 0, lastKill: -99 };
-      if (m.next) G.rebuildAt = nowS() + +m.next; break;
+      break;
     }
-    case 'arena': resetArena(); G.rebuildAt = nowS() + (+m.next || REBUILD_S); if (Net.isPublic || m.rebuild) announce('🧱 ARENA REBUILT', '#9fd8ff', false, 2.5); break;
+    case 'arena': resetArena(); break;
+    case 'restore': if (Array.isArray(m.ids)) for (const id of m.ids) if (typeof id === 'number') restoreBlock(id); break;
     case 'win': onWin(m); break;
     case 'full': backToMenu('That room is full.'); break;
     case 'migrate': Net.onHostLost(); break;
@@ -2388,7 +2472,7 @@ function setSlot(s, name, ratio, num, cls) {
 let sbAcc = 0, lastHpKey = '';
 function updateHUD(dt) {
   const f = G.me, M = MOVESETS[f.ms];
-  const hpKey = Math.ceil(f.hp) + '|' + Math.round(f.meter) + '|' + f.awakened + '|' + Math.round(f.guard);
+  const hpKey = Math.ceil(f.hp) + '|' + Math.round(f.meter) + '|' + f.awakened + '|' + Math.round(f.guard) + '|' + Math.floor(f.evasive ?? 100);
   if (hpKey !== lastHpKey) {
     lastHpKey = hpKey;
     $('hpFill').style.width = clamp(f.hp, 0, 100) + '%';
@@ -2398,6 +2482,8 @@ function updateHUD(dt) {
     $('meterFill').className = (f.meter >= 100 || f.awakened) ? 'full' : '';
     $('meterText').textContent = f.awakened ? `AWAKENED · ${Math.ceil(f.awakeT)}s` : f.meter >= 100 ? `AWAKENING READY — PRESS ${keyName(KB.awaken)}` : 'AWAKENING';
     $('guardFill').style.width = f.guard + '%';
+    const ev = f.evasive ?? 100; $('evaFill').style.width = ev + '%'; $('evaFill').className = ev >= 100 ? 'ready' : '';
+    $('evaText').textContent = ev >= 100 ? `EVASIVE READY · ${keyName(KB.dash)} WHILE STUNNED` : 'EVASIVE';
   }
   $('hpNameL').textContent = f.name; $('hpNameR').innerHTML = `<span style="color:${M.css}">${M.name.toUpperCase()}</span>`;
   for (let i = 0; i < 4; i++) {
@@ -2407,7 +2493,7 @@ function updateHUD(dt) {
   }
   if (f.awakened) setSlot(slotEls[4], 'AWAKENED', 0, Math.ceil(f.awakeT), 'awk');
   else setSlot(slotEls[4], M.awk.n, 1 - f.meter / 100, f.meter >= 100 ? '' : Math.floor(f.meter) + '%', f.meter >= 100 ? 'ready' : '');
-  setSlot(slotEls[5], 'Dash', f.dashCd / 2.2, f.dashCd > 0 ? f.dashCd.toFixed(1) : '', f.dashCd <= 0 ? 'ready' : '');
+  setSlot(slotEls[5], 'Dash', f.dashCd / (f.dashMax || 2), f.dashCd > 0 ? f.dashCd.toFixed(1) : '', f.dashCd <= 0 ? 'ready' : '');
   $('lockHint').classList.toggle('hidden', camCtl.locked || camCtl.rdrag || G.matchOver);
   $('respawnText').textContent = '';
   updateDeathScreen();
@@ -2421,7 +2507,9 @@ function updateHUD(dt) {
       const rows = [...G.fighters.values()].map(o => ({ o, s: G.scores[o.id] || 0 })).sort((a, b) => b.s - a.s);
       $('scoreboard').innerHTML = `<div class="sbT">FIRST TO ${WIN_KOS} KOs · HOLD ${escapeHtml(keyName(KB.scores)).toUpperCase()} FOR STATS</div>` + rows.map(r => `<div class="sbR ${r.o === f ? 'me' : ''}"><span><span class="swatch" style="background:${MOVESETS[r.o.ms].css}"></span>${escapeHtml(r.o.name)}</span><span>${r.s}</span></div>`).join('');
     }
-    const left = Math.max(0, G.rebuildAt - nowS()); $('rebuildInfo').textContent = `🧱 Rebuild ${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')}`;
+    let nb = 0, soon = 1e9; const nn = nowS(); for (const b of blocks) if (!b.alive) { nb++; soon = Math.min(soon, REBUILD_S - (nn - b.brokenAt)); }
+    soon = Math.max(0, soon);
+    $('rebuildInfo').textContent = nb ? `🧱 ${nb} destroyed · next repair ${Math.floor(soon / 60)}:${String(Math.floor(soon % 60)).padStart(2, '0')}` : '🧱 Arena intact';
     $('zoneInfo').textContent = zoneOf(f.pos);
     const st = stat(f.id).streak; $('streakInfo').textContent = st >= 2 ? `🔥 ${st} streak${st >= 5 ? ' · 💰 BOUNTY' : ''}` : '';
     if (lbOpen) renderLeaderboard();
@@ -2475,7 +2563,7 @@ function clearWorld() {
 }
 function startGame(mode, opts = {}) {
   SFX.init(); clearWorld(); resetArena(); setPaused(false); wasLocked = false; comboN = 0; comboT = 0; $('combo').style.opacity = 0;
-  G.scores = {}; G.stats = {}; G.matchOver = false; G.hitstop = 0; G.shake = 0; G.rebuildAt = nowS() + REBUILD_S;
+  G.scores = {}; G.stats = {}; G.matchOver = false; G.hitstop = 0; G.shake = 0;
   toggleEmotes(false); showLeaderboard(false); $('announce').innerHTML = ''; deathKey = '';
   const P = Profiles.cur; P.lastMoveset = selectedMs; Profiles.save();
   G.mode = mode === 'solo' ? 'solo' : 'online'; G.hitstop = 0;
@@ -2883,7 +2971,7 @@ function loop(now) {
     let mdt = rdt; if (G.hitstop > 0) { G.hitstop -= rdt; mdt = rdt * 0.06; }
     menuSim(mdt);
     updateProjectiles(mdt); updateParts(mdt); updateEffects(mdt); updateDebris(mdt); updateLights(mdt); updateNums(rdt);
-    if (demoT > 75) { resetArena(); demoT = 0; }
+    updateRepairs(rdt);
     sunFollow(camLook);
     updatePreview(rdt);
     renderer.render(scene, camera); return;
@@ -2891,9 +2979,7 @@ function loop(now) {
   if (G.paused && G.mode === 'solo') { updateHUD(0); renderer.render(scene, camera); return; }
   let dt = rdt; if (G.hitstop > 0) { G.hitstop -= rdt; dt = rdt * 0.06; }
   gameTime += dt;
-  if ((G.mode === 'solo' || Net.isHost) && !Net.migrating && G.rebuildAt && nowS() >= G.rebuildAt) {
-    resetArena(); G.rebuildAt = nowS() + REBUILD_S; Net.send({ t: 'arena', next: REBUILD_S, rebuild: true }); announce('🧱 ARENA REBUILT', '#9fd8ff', false, 2.5);
-  }
+  updateRepairs(rdt);
   updateSchedule(dt);
   const me = G.me;
   const it = localIntent(rdt);
@@ -2925,7 +3011,7 @@ setTimeout(() => {
   requestAnimationFrame(loop);
   setTimeout(() => window.__ldDone && window.__ldDone(), 120);
 }, 30);
-window.__game = { G, Net, Profiles, camCtl, Settings, DIFF, dealHit, Presence, stat, blocks: () => blocks, startGame, backToMenu };
+window.__game = { lmb: () => { buf.m1 = 0.3; }, G, Net, Profiles, camCtl, Settings, DIFF, dealHit, Presence, stat, breakBlock, blocks: () => blocks, startGame, backToMenu };
 </script>
 </body>
 </html>
