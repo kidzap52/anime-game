@@ -210,6 +210,40 @@ textarea{width:100%;height:70px;resize:none;font-family:Consolas,monospace;font-
 #touch .tb{position:absolute;width:58px;height:58px;border-radius:50%;background:rgba(20,22,30,.6);border:2px solid rgba(255,255,255,.3);color:#fff;font-weight:900;font-size:14px;display:flex;align-items:center;justify-content:center;pointer-events:auto;touch-action:none;user-select:none}
 #touch .tb.big{width:84px;height:84px;font-size:16px;background:rgba(216,51,59,.55)}
 .touchOn #minimap{bottom:190px}
+.acctChip{display:flex;align-items:center;gap:12px;background:#12141c;border-radius:12px;padding:10px;margin-bottom:8px}
+.acctChip b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.acctChip span{font-size:11px;color:#9aa}
+.av{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:26px;flex:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.15)}
+#login{position:fixed;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(30,18,50,.92),rgba(5,5,10,.97))}
+#login .box{width:min(860px,94vw);max-height:92vh;overflow:auto;text-align:center}
+#login h1{font-size:40px;font-weight:900;letter-spacing:5px;margin-bottom:4px}
+#login .subt{color:#9aa;margin-bottom:20px;font-weight:600}
+.accGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.accCard{background:rgba(18,20,28,.9);border:2px solid rgba(255,255,255,.07);border-radius:14px;padding:16px 10px;cursor:pointer;transition:transform .1s,border-color .15s}
+.accCard:hover{transform:translateY(-3px);border-color:#ffd36a}
+.accCard .av{width:64px;height:64px;font-size:36px;margin:0 auto 8px;border-radius:16px}
+.accCard b{display:block;font-size:15px}.accCard span{font-size:11px;color:#9aa}
+.accCard.new{border-style:dashed;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#9aa;font-weight:800}
+.pickRow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+.pickRow button{width:38px;height:38px;border-radius:9px;border:2px solid transparent;background:#12141c;font-size:20px;cursor:pointer}
+.pickRow button.on{border-color:#ffd36a}
+.formBox{background:rgba(18,20,28,.9);border-radius:14px;padding:16px;max-width:460px;margin:0 auto;text-align:left}
+.formBox input{width:100%;margin-top:6px}
+.histRow{display:grid;grid-template-columns:1.3fr 1fr 1fr .8fr .7fr;gap:6px;font-size:12px;padding:6px 8px;border-top:1px solid rgba(255,255,255,.06);align-items:center}
+.histRow.h{color:#8f96ad;font-weight:800;font-size:10px;letter-spacing:1.5px;border:none}
+.xferCode{font-size:34px;font-weight:900;letter-spacing:8px;color:#ffd36a;text-align:center;margin:8px 0}
+#cineBars:before,#cineBars:after{content:'';position:fixed;left:0;right:0;height:0;background:#000;z-index:16;transition:height .25s}
+#cineBars:before{top:0}#cineBars:after{bottom:0}
+#cineBars.on:before,#cineBars.on:after{height:11vh}
+#hud{transition:opacity .25s}body.cine #hud,body.cine #hitArcs,body.cine #reticle,body.cine #touch{opacity:0!important}
+#cineText{position:fixed;left:0;right:0;bottom:13vh;text-align:center;z-index:17;pointer-events:none;opacity:0;transition:opacity .2s}
+#cineText b{display:block;font-size:52px;font-weight:900;letter-spacing:6px;text-shadow:0 0 24px currentColor,0 4px 12px #000}
+#cineText span{font-size:15px;letter-spacing:4px;color:#ddd;font-weight:700}
+#cineText.on{opacity:1}#cineText.on b{animation:cineIn .5s cubic-bezier(.2,1.5,.4,1)}
+@keyframes cineIn{from{transform:scale(1.6);letter-spacing:30px;opacity:0}}
+#cineOverlay{position:fixed;inset:0;z-index:15;pointer-events:none;opacity:0}
+#cineSkip{position:fixed;right:18px;bottom:calc(11vh + 10px);z-index:17;font-size:11px;color:#aaa;font-weight:700;letter-spacing:2px;display:none}
+#slotReels{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:17;display:none;gap:10px;pointer-events:none}
+#slotReels div{width:90px;height:110px;background:linear-gradient(#222,#000);border:4px solid #ffd36a;border-radius:12px;font-size:70px;font-weight:900;color:#4dff9a;display:flex;align-items:center;justify-content:center;text-shadow:0 0 18px #4dff9a}
 #loadErr{position:fixed;left:50%;top:10px;transform:translateX(-50%);background:#a22;padding:8px 14px;border-radius:8px;z-index:50;font-weight:700}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
@@ -243,13 +277,11 @@ textarea{width:100%;height:70px;resize:none;font-family:Consolas,monospace;font-
   <div class="cols">
     <div class="panel">
       <h2>PROFILE</h2>
-      <div class="row"><select id="profileSelect"></select><button class="btn" id="btnDelete" title="Delete profile">Delete</button></div>
-      <div class="row"><input id="newName" maxlength="16" placeholder="New username"><button class="btn green" id="btnCreate">Create</button></div>
+      <div class="acctChip"><div class="av" id="acAv">🔥</div><div style="flex:1;min-width:0"><b id="acName">Player</b><span id="acSub"></span></div></div>
+      <div class="row"><button class="btn" style="flex:1" id="btnAccount">👤 ACCOUNT</button><button class="btn" style="flex:1" id="btnSwitch">⇄ SWITCH</button></div>
       <div class="progRow"><div class="top"><span id="lvlText">Lv 1</span><span class="coins" id="coinText">0 🪙</span></div><div class="lvlBar"><div id="lvlFill" style="width:0%"></div></div><div style="font-size:11px;color:#9aa;margin-top:4px" id="xpText"></div></div>
       <div class="row"><button class="btn" style="flex:1" id="btnShop">🛒 SHOP</button><button class="btn" style="flex:1" id="btnQuests">📋 QUESTS</button></div>
       <div class="stats" id="statsBox"></div>
-      <div class="row"><button class="btn" style="flex:1" id="btnExport">Export Save</button><button class="btn" style="flex:1" id="btnImport">Import Save</button></div>
-      <textarea id="saveCode" placeholder="Export generates a Base64 save code here. Paste a code and press Import to load a profile."></textarea>
       <div class="msg" id="profileMsg"></div>
     </div>
     <div class="panel">
@@ -340,6 +372,7 @@ textarea{width:100%;height:70px;resize:none;font-family:Consolas,monospace;font-
   <div class="setRow"><label>FPS counter</label><input type="checkbox" id="setFps"><label style="width:auto;margin-left:14px">Damage numbers</label><input type="checkbox" id="setDmg"><label style="width:auto;margin-left:14px">Killfeed</label><input type="checkbox" id="setKf"></div>
   <div class="setRow"><label>Weather FX</label><input type="checkbox" id="setWeather"><label style="width:auto;margin-left:14px">Ambient music</label><input type="checkbox" id="setAmb"><label style="width:auto;margin-left:14px">Touch controls</label><input type="checkbox" id="setTouch"></div>
   <div class="setRow"><label>Time of day</label><select id="setTod" style="flex:1"><option value="auto">Auto cycle</option><option value="noon">Clear Noon</option><option value="sunset">Sunset</option><option value="night">Midnight Neon</option><option value="rain">Light Rain</option></select><span style="font-weight:600;color:#9aa;font-size:11px">Host's choice is synced online</span></div>
+  <div class="setRow"><label>Kill cutscenes</label><input type="checkbox" id="setCine"><span style="font-weight:600;color:#9aa">Cinematic finisher when you KO someone (Space skips)</span></div>
   <div class="setRow"><label>Chat</label><input type="checkbox" id="setChatMute"><label style="width:auto">Mute chat</label><input type="checkbox" id="setProf" style="margin-left:14px"><label style="width:auto">Profanity filter</label></div>
   <h2 style="margin-top:14px">KEYBINDS <button class="btn small" id="btnResetKeys" style="float:right">Reset defaults</button></h2>
   <div class="kbGrid" id="kbGrid"></div>
@@ -357,6 +390,26 @@ textarea{width:100%;height:70px;resize:none;font-family:Consolas,monospace;font-
   <h1>UPDATE LOG <button class="btn small" id="btnCloseLog">Close ✕</button></h1>
   <div id="logList"></div>
 </div></div>
+<div id="login" class="hidden"><div class="box">
+  <h1 style="background:linear-gradient(90deg,#ff4b3a,#ffd36a,#6ac8ff,#b36bff);-webkit-background-clip:text;background-clip:text;color:transparent">WHO'S PLAYING?</h1>
+  <div class="subt">Sign up to save your stats, level and unlocks. Accounts are kept in this browser — use Sign to another device or your save code to move one.</div>
+  <div id="loginMain">
+    <div class="row" style="justify-content:center;gap:10px;margin-bottom:14px"><button class="btn green big" id="lgLogin" style="max-width:210px">🔑 LOG IN</button><button class="btn blue big" id="lgSignup" style="max-width:210px">✨ SIGN UP</button></div>
+    <div style="font-size:11px;letter-spacing:2px;color:#8f96ad;font-weight:800;margin-bottom:8px" id="lgPickLabel">OR TAP AN ACCOUNT ON THIS DEVICE</div>
+    <div class="accGrid" id="accGrid"></div>
+    <div class="row" style="justify-content:center"><button class="btn" id="lgImport">📥 Import save code / file</button><button class="btn" id="lgReceive">📲 Receive from another device</button></div>
+    <label style="font-size:12px;color:#9aa;font-weight:700;display:inline-flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="lgRemember"> Remember me on this device (skip this screen)</label>
+  </div>
+  <div id="loginForm" class="formBox hidden"></div>
+  <div class="msg" id="loginMsg" style="text-align:center"></div>
+</div></div>
+<div id="accountModal" class="modal hidden"><div class="panel" style="width:min(640px,94vw)">
+  <h1>ACCOUNT <button class="btn small" id="btnCloseAccount">Close ✕</button></h1>
+  <div class="tabs" id="acctTabs"><button class="btn" data-t="overview">Overview</button><button class="btn" data-t="security">🔒 Security</button><button class="btn" data-t="data">💾 Save &amp; Transfer</button><button class="btn" data-t="history">📜 Match History</button></div>
+  <div id="acctBody"></div><div class="msg" id="acctMsg"></div>
+</div></div>
+<input type="file" id="fileIn" accept=".json,.txt,application/json" class="hidden">
+<div id="cineBars"></div><div id="cineOverlay"></div><div id="cineText"><b></b><span></span></div><div id="cineSkip">PRESS SPACE TO SKIP</div><div id="slotReels"><div>7</div><div>7</div><div>7</div></div>
 <div id="toast"></div>
 <div id="hitArcs"></div>
 <div id="countdown"></div>
@@ -537,17 +590,34 @@ const ARENA = 78;
 
 /* ======================= PROFILES ======================= */
 const SAVE_KEY = 'cursedclash_profiles_v1';
+const AVATARS = ['🔥', '⚡', '🌀', '👑', '🐺', '🎲', '🩸', '🎞️', '🌪️', '❄️', '🕳️', '👊', '🗡️', '🐉', '💀', '🌸'];
+const AV_COLORS = ['#ff5a3c', '#ffd36a', '#4dff9a', '#5ab8ff', '#a77bff', '#ff4fa0', '#7fe0ff', '#e8e8e8'];
+function cyrb53(str, seed = 0) { let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed; for (let i = 0; i < str.length; i++) { const ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return 4294967296 * (2097151 & h2) + (h1 >>> 0); }
+async function hashPin(pin, salt, algo) {
+  if (algo === 'sha256') { const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + pin + ':cursedclash')); let h = new Uint8Array(buf); for (let i = 0; i < 2000; i++) h = new Uint8Array(await crypto.subtle.digest('SHA-256', h)); return [...h].map(x => x.toString(16).padStart(2, '0')).join(''); }
+  let h = salt + pin; for (let i = 0; i < 5000; i++) h = cyrb53(h, i).toString(36); return h;
+}
+const pinAlgo = () => (window.crypto && crypto.subtle) ? 'sha256' : 'cyrb';
+async function makePin(pin) { const salt = [...crypto.getRandomValues(new Uint8Array(12))].map(x => x.toString(16).padStart(2, '0')).join(''); const algo = pinAlgo(); return { salt, algo, hash: await hashPin(pin, salt, algo) }; }
+async function checkPin(p, pin) { if (!p.pin) return true; try { return (await hashPin(pin, p.pin.salt, p.pin.algo)) === p.pin.hash; } catch (e) { return false; } }
 const Profiles = {
   data: null,
   newFriendCode() { const ch = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let c = ''; for (let i = 0; i < 8; i++) c += ch[(Math.random() * ch.length) | 0]; return c; },
-  blank(name) { const mu = {}; for (const k of MS_KEYS) mu[k] = 0; return { name, wins: 0, losses: 0, kills: 0, deaths: 0, bestStreak: 0, moveUse: mu, lastMoveset: 'vessel', created: Date.now(), friendCode: this.newFriendCode(), friends: [], level: 1, xp: 0, coins: 0, owned: { aura: ['none'], kill: ['none'], sound: ['default'] }, eq: { aura: 'none', kill: 'none', sound: 'default', title: 'Rookie' }, ach: { parries: 0, props: 0, koth: 0, bossKills: 0, uppercuts: 0, pickups: 0 }, duel: { w: 0, l: 0, rp: 1000 }, quests: { day: '', daily: [], rep: [] } }; },
+  blank(name) { const mu = {}; for (const k of MS_KEYS) mu[k] = 0; return { name, wins: 0, losses: 0, kills: 0, deaths: 0, bestStreak: 0, moveUse: mu, lastMoveset: 'vessel', created: Date.now(), friendCode: this.newFriendCode(), friends: [], avatar: { e: AVATARS[(Math.random() * AVATARS.length) | 0], c: AV_COLORS[(Math.random() * AV_COLORS.length) | 0] }, pin: null, history: [], playTime: 0, lastPlayed: 0, level: 1, xp: 0, coins: 0, owned: { aura: ['none'], kill: ['none'], sound: ['default'] }, eq: { aura: 'none', kill: 'none', sound: 'default', title: 'Rookie' }, ach: { parries: 0, props: 0, koth: 0, bossKills: 0, uppercuts: 0, pickups: 0 }, duel: { w: 0, l: 0, rp: 1000 }, quests: { day: '', daily: [], rep: [] } }; },
   load() {
     try { this.data = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) { this.data = null; }
     if (!this.data || typeof this.data !== 'object' || !this.data.profiles || typeof this.data.profiles !== 'object') this.data = { current: null, profiles: {} };
     for (const k of Object.keys(this.data.profiles)) this.data.profiles[k] = this.sanitize(this.data.profiles[k], k);
     if (!Object.keys(this.data.profiles).length) { const n = 'Player' + Math.floor(1000 + Math.random() * 9000); this.data.profiles[n] = this.blank(n); this.data.current = n; }
     if (!this.data.profiles[this.data.current]) this.data.current = Object.keys(this.data.profiles)[0];
+    if (typeof this.data.remember !== 'boolean') this.data.remember = false;
     this.save();
+  },
+  rename(oldN, newN) {
+    newN = newN.trim(); if (!this.validName(newN)) return 'Use 2–16 letters, numbers, spaces, _ or -';
+    if (newN === oldN) return null; if (this.data.profiles[newN]) return 'That username is taken on this device';
+    const p = this.data.profiles[oldN]; p.name = newN; this.data.profiles[newN] = p; delete this.data.profiles[oldN];
+    if (this.data.current === oldN) this.data.current = newN; this.save(); return null;
   },
   sanitize(p, name) {
     const b = this.blank(name);
@@ -555,6 +625,11 @@ const Profiles = {
     const num = v => (typeof v === 'number' && isFinite(v) && v >= 0) ? Math.floor(v) : 0;
     b.wins = num(p.wins); b.losses = num(p.losses); b.kills = num(p.kills); b.deaths = num(p.deaths); b.bestStreak = num(p.bestStreak);
     if (typeof p.friendCode === 'string' && /^[A-Z0-9]{8}$/.test(p.friendCode)) b.friendCode = p.friendCode;
+    if (p.avatar && AVATARS.includes(p.avatar.e)) b.avatar.e = p.avatar.e;
+    if (p.avatar && AV_COLORS.includes(p.avatar.c)) b.avatar.c = p.avatar.c;
+    if (p.pin && typeof p.pin.salt === 'string' && typeof p.pin.hash === 'string' && /^[a-z0-9]+$/.test(p.pin.algo || '')) b.pin = { salt: p.pin.salt.slice(0, 64), hash: p.pin.hash.slice(0, 128), algo: p.pin.algo };
+    if (Array.isArray(p.history)) b.history = p.history.filter(h => h && typeof h.d === 'number').slice(0, 25).map(h => ({ d: h.d, gm: String(h.gm || '').slice(0, 12), w: String(h.w || '').slice(0, 20), ms: MOVESETS[h.ms] ? h.ms : 'vessel', k: num(h.k), de: num(h.de), res: String(h.res || '—').slice(0, 8), dur: num(h.dur) }));
+    b.playTime = num(p.playTime); b.lastPlayed = num(p.lastPlayed);
     if (Array.isArray(p.unlockedTitles)) b.unlockedTitles = p.unlockedTitles.filter(x => typeof x === 'string').slice(0, 20);
     b.level = Math.max(1, num(p.level)); b.xp = num(p.xp); b.coins = num(p.coins);
     if (p.owned && typeof p.owned === 'object') for (const k of ['aura', 'kill', 'sound']) if (Array.isArray(p.owned[k])) b.owned[k] = [...new Set([...b.owned[k], ...p.owned[k].filter(x => typeof x === 'string').slice(0, 30)])];
@@ -589,12 +664,17 @@ const Profiles = {
     for (const k of MS_KEYS) if (p.moveUse[k] > bv) { bv = p.moveUse[k]; best = k; }
     return best ? MOVESETS[best].name : '—';
   },
-  exportCode(p) { return 'CC1:' + btoa(unescape(encodeURIComponent(JSON.stringify(p)))); },
+  // CC2 codes carry a checksum so a truncated/mistyped code is caught instead of silently importing junk
+  exportCode(p) { const b = btoa(unescape(encodeURIComponent(JSON.stringify(p)))); return 'CC2:' + b + '.' + cyrb53(b).toString(36); },
   importCode(code) {
     code = code.trim().replace(/\s+/g, '');
-    if (code.startsWith('CC1:')) code = code.slice(4);
+    if (code.startsWith('CC2:')) { const body = code.slice(4), dot = body.lastIndexOf('.'); if (dot < 0 || cyrb53(body.slice(0, dot)).toString(36) !== body.slice(dot + 1)) return { err: 'This save code is damaged or incomplete (checksum mismatch). Copy the whole code and try again.' }; code = body.slice(0, dot); }
+    else if (code.startsWith('CC1:')) code = code.slice(4);
     let obj;
     try { obj = JSON.parse(decodeURIComponent(escape(atob(code)))); } catch (e) { return { err: 'Invalid save code' }; }
+    return this.importObj(obj);
+  },
+  importObj(obj) {
     if (!obj || typeof obj.name !== 'string' || !this.validName(obj.name.trim())) return { err: 'Save code has no valid username' };
     const name = obj.name.trim();
     const existed = !!this.data.profiles[name];
@@ -604,12 +684,18 @@ const Profiles = {
   }
 };
 Profiles.load();
+const BACKUP_KEY = 'cursedclash_backups_v1';
+const Backups = {
+  all() { try { return JSON.parse(localStorage.getItem(BACKUP_KEY)) || {}; } catch (e) { return {}; } },
+  push(p) { if (!p) return; const all = this.all(), list = all[p.name] || []; list.unshift({ t: Date.now(), code: Profiles.exportCode(p) }); all[p.name] = list.slice(0, 3); try { localStorage.setItem(BACKUP_KEY, JSON.stringify(all)); } catch (e) { } },
+  list(name) { return this.all()[name] || []; }
+};
 
 /* ======================= SETTINGS & DIFFICULTY ======================= */
 const SET_KEY = 'cursedclash_settings_v1';
 const DEFAULT_KEYS = { lockon: 'KeyX', chat: 'KeyT', forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD', jump: 'Space', dash: 'KeyQ', block: 'KeyF', ab1: 'Digit1', ab2: 'Digit2', ab3: 'Digit3', ab4: 'Digit4', awaken: 'KeyG', emote: 'KeyB', scores: 'Tab' };
 const KEY_LABELS = { lockon: 'Lock-on target', chat: 'Chat', forward: 'Move forward', back: 'Move back', left: 'Move left', right: 'Move right', jump: 'Jump', dash: 'Dash', block: 'Block', ab1: 'Ability 1', ab2: 'Ability 2', ab3: 'Ability 3', ab4: 'Ability 4', awaken: 'Awakening', emote: 'Emote menu', scores: 'Leaderboard' };
-const Settings = Object.assign({ sens: 1, vol: 0.8, sfx: 0.9, shadows: true, shake: true, diff: 'easy', low: false, fov: 70, fps: false, dmgNums: true, killfeed: true, weather: true, tod: 'auto', ambient: false, chatMute: false, profanity: true, touch: ('ontouchstart' in window) && !matchMedia('(pointer: fine)').matches, bossRaid: false, gmode: 'ffa' }, (() => { try { return JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) { return {}; } })());
+const Settings = Object.assign({ sens: 1, vol: 0.8, sfx: 0.9, shadows: true, shake: true, diff: 'easy', low: false, fov: 70, fps: false, dmgNums: true, killfeed: true, weather: true, tod: 'auto', ambient: false, chatMute: false, profanity: true, touch: ('ontouchstart' in window) && !matchMedia('(pointer: fine)').matches, bossRaid: false, gmode: 'ffa', cine: true }, (() => { try { return JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) { return {}; } })());
 function saveSettings() { try { localStorage.setItem(SET_KEY, JSON.stringify(Settings)); } catch (e) { } }
 const DIFF = {
   easy:   { evade: 0.25, react: 1.1, block: 0.10, counter: 0.04, dodge: 0.06, abil: 0.3, m1: 0.55, rest: [1.4, 2.6], breakCombo: 0.45, dmg: 0.6, speed: 0.82, awaken: false, playerWeight: 1.5, aimErr: 0.35 },
@@ -698,7 +784,7 @@ function floatReward(text) {
   const el = document.createElement('div'); el.className = 'floatRew'; el.textContent = text; el.style.bottom = (190 + (floatQ++ % 3) * 22) + 'px';
   document.body.appendChild(el); setTimeout(() => el.remove(), 1800);
 }
-function applyCosmeticsToMe() { const P = Profiles.cur; if (!G.me) return; G.me.cos = { au: P.eq.aura, ke: P.eq.kill, ti: P.eq.title }; G.me.lv = P.level; }
+function applyCosmeticsToMe() { const P = Profiles.cur; if (!G.me) return; G.me.cos = { au: P.eq.aura, ke: P.eq.kill, ti: P.eq.title, av: P.avatar.e }; G.me.lv = P.level; }
 function playKillEffect(kind, p) {
   switch (kind) {
     case 'confetti': for (const c of [0xff4a6a, 0xffd040, 0x4dff9a, 0x5ab8ff, 0xc58bff]) burst(p, c, 10, 12, 0.18, 1.4, { g: 14, up: 10, drag: 1, dark: true }); break;
@@ -1723,7 +1809,7 @@ function makePlate() {
 function drawPlate(f) {
   const kd = f.ld === 0 ? f.lk.toFixed(2) : (f.lk / f.ld).toFixed(2);
   const bounty = G.stats && stat(f.id).streak >= 5;
-  const key = `${f.name}|${kd}|${Math.ceil(f.hp)}|${f.maxHp}|${f.awakened}|${f.alive}|${f.cos.ti}|${f.lv}|${bounty}|${f.ms}`;
+  const key = `${f.cos.av}|${f.name}|${kd}|${Math.ceil(f.hp)}|${f.maxHp}|${f.awakened}|${f.alive}|${f.cos.ti}|${f.lv}|${bounty}|${f.ms}`;
   if (key === f.plate.key) return; f.plate.key = key;
   const g = f.plate.c.getContext('2d'); g.clearRect(0, 0, 256, 124);
   g.fillStyle = f.boss ? 'rgba(60,0,0,0.6)' : 'rgba(0,0,0,0.5)'; g.beginPath(); g.roundRect(8, 4, 240, 114, 14); g.fill();
@@ -1731,7 +1817,7 @@ function drawPlate(f) {
   g.font = '800 15px "Segoe UI", Arial, sans-serif'; g.fillStyle = '#ffd36a';
   g.fillText(f.boss ? '☠ RAID BOSS ☠' : (bounty ? '💰 BOUNTY 💰 ' : '') + (f.cos.ti ? `« ${f.cos.ti} »` : ''), 128, 24);
   g.font = '800 27px "Segoe UI", Arial, sans-serif'; g.fillStyle = f.boss ? '#ff5050' : f.awakened ? MOVESETS[f.ms].css : '#ffffff';
-  g.fillText(f.name.slice(0, 18), 128, 52);
+  g.fillText((f.cos.av ? f.cos.av + ' ' : '') + f.name.slice(0, 18), 128, 52);
   g.font = '700 16px "Segoe UI", Arial, sans-serif'; g.fillStyle = '#cfd3df';
   g.fillText(f.boss ? `${Math.ceil(f.hp)} / ${f.maxHp} HP` : `Lv ${f.lv} · ${MOVESETS[f.ms].name.toUpperCase()} · K/D ${kd}`, 128, 76);
   const w = 200, hpk = clamp(f.hp / f.maxHp, 0, 1);
@@ -2007,6 +2093,10 @@ function onDeath(m) {
   const tag = !selfKO && kfr ? `<span class="kfTag" style="border-color:${colorOf(m.k)}">${kfr.boss ? '☠' : MOVESETS[kfr.ms].awk.i} ${escapeHtml(src || 'KO')}</span>` : '';
   if (Settings.killfeed) feed(selfKO ? `<span style="color:${colorOf(m.id)}">${escapeHtml(nameOf(m.id))}</span> was knocked out${src ? ` <span class="kfTag">${escapeHtml(src)}</span>` : ''}` : `<span style="color:${colorOf(m.k)}">${escapeHtml(nameOf(m.k))}</span> ${tag} ✖ <span style="color:${colorOf(m.id)}">${escapeHtml(nameOf(m.id))}</span>`);
   if (f) playKillEffect(kfr && !selfKO ? kfr.cos.ke : 'none', chest(f));
+  if (f && kfr && !selfKO && !kfr.boss && !f.boss && CINE[kfr.ms]) {
+    cineFx(kfr.ms, f.pos.clone(), f.id);   // everyone sees the finisher
+    if (Settings.cine && gameTime - lastCine > 5 && (m.k === myId || m.id === myId)) startCine(kfr.ms, f.pos, m.id === myId);
+  }
   // assists: anyone (but the killer) who hit the victim in the last 12s
   const log = G.dmgLog[m.id] || {}; delete G.dmgLog[m.id];
   if (G.me && m.id !== myId && m.k !== myId && log[myId] != null && gameTime - log[myId] < 12) { reward(15, 5, 'Assist'); }
@@ -2041,6 +2131,7 @@ function onWin(m) {
   G.matchOver = true;
   const me = G.me && m.id === G.me.id;
   showBanner(me ? 'VICTORY!' : `${m.name} WINS!`, me ? '#ffd36a' : '#ff6b6b', 4.5);
+  if (G.session) G.session.res = me ? 'Win' : 'Loss';
   const P = Profiles.cur; if (G.gm !== 'training') { if (me) { P.wins++; reward(80, 40, 'Victory'); } else P.losses++; Profiles.save(); }
   const modeAt = G.mode;
   setTimeout(() => {
@@ -2848,7 +2939,7 @@ function aiIntent(f, dt) {
 /* ======================= NETWORK ======================= */
 const PREFIX = 'cursedclash-v1-';
 const CODE_CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
-const PUBLIC_ID = 'jjs-public-arena-host-9942';
+const PUBLIC_ID = 'jjs-public-arena-host-9942', PUBLIC_SHARDS = 5;
 const Net = {
   peer: null, conns: new Map(), host: null, isHost: false, online: false, code: '', id: 'me',
   isPublic: false, wantPublic: false, retryTimer: 0, migrating: false, ping: 0, welcomed: false, specIds: new Set(),
@@ -2895,57 +2986,84 @@ const Net = {
     this.isHost = false; this.beginMigration();
   },
   /* ---------- Public lobby: claim the fixed host ID, or join whoever holds it ---------- */
-  publicLobby(onReady, onErr, attempt = 0) {
+  /* ---------- Public lobby: claim the fixed host ID, or join whoever holds it ----------
+     Lobbies are "shards": jjs-public-arena-host-9942, -2, -3 … Everyone tries #1 first; if its host is
+     frozen/unreachable or the lobby is full, we fall through to the next one, so one stuck tab can't block everybody. */
+  shard: 0, shardFails: {}, status: null,
+  lobbyId(sh) { return sh ? `${PUBLIC_ID}-${sh + 1}` : PUBLIC_ID; },
+  setStatus(t) { if (this.status) this.status(t); },
+  publicLobby(onReady, onErr, attempt = 0, shard = this.shard) {
     if (typeof Peer === 'undefined') { onErr({ type: 'nopeer' }); return; }
-    this.wantPublic = true; this.isPublic = true;
-    const peer = new Peer(PUBLIC_ID, { debug: 1 }); let settled = false;
+    this.wantPublic = true; this.isPublic = true; this.shard = shard;
+    this.setStatus(`Looking for Public Lobby #${shard + 1}…`);
+    const peer = new Peer(this.lobbyId(shard), { debug: 1 }); let settled = false;
+    // the broker must answer within 7s, otherwise retry (this was the "Finding lobby…" forever bug)
+    const to = setTimeout(() => { if (settled) return; settled = true; try { peer.destroy(); } catch (_) { } this.retryPublic(onReady, onErr, attempt, { type: 'broker-timeout' }, shard); }, 7000);
     peer.on('open', id => {
       if (settled || !this.wantPublic) { try { peer.destroy(); } catch (_) { } return; }
-      settled = true; this.peer = peer; this.id = id; this.isHost = true; this.online = true; this.code = 'PUBLIC';
+      settled = true; clearTimeout(to); this.peer = peer; this.id = id; this.isHost = true; this.online = true; this.code = 'PUBLIC'; this.shardFails = {};
       onReady('host');
     });
     this.attachHost(peer);
     peer.on('error', e => {
-      // Two hosts (we lost the signaling server and someone else claimed the ID): hand everyone to the other host
       if (settled && this.peer === peer && this.isHost && e.type === 'unavailable-id') { this.stepDown(); return; }
-      if (settled) return; settled = true;
+      if (settled) return; settled = true; clearTimeout(to);
       try { peer.destroy(); } catch (_) { }
       if (!this.wantPublic) return;
-      if (e.type === 'unavailable-id') this.joinPublic(onReady, onErr, attempt);   // someone is hosting: join them
-      else this.retryPublic(onReady, onErr, attempt, e);
+      if (e.type === 'unavailable-id') this.joinPublic(onReady, onErr, attempt, shard);
+      else this.retryPublic(onReady, onErr, attempt, e, shard);
     });
   },
-  joinPublic(onReady, onErr, attempt) {
+  joinPublic(onReady, onErr, attempt, shard) {
+    this.setStatus(`Lobby #${shard + 1} found — connecting to its host…`);
     const peer = new Peer({ debug: 1 }); let done = false;
-    const retry = e => {
+    const fail = e => {
       if (done) return; done = true; clearTimeout(to);
       try { peer.destroy(); } catch (_) { }
-      this.retryPublic(onReady, onErr, attempt, e);
+      if (!this.wantPublic) return;
+      // host exists but won't answer (frozen tab) or lobby full → move on to the next lobby after 2 strikes
+      const n = (this.shardFails[shard] = (this.shardFails[shard] || 0) + 1);
+      if (!this.migrating && (e.type === 'full' || n >= 2) && shard < PUBLIC_SHARDS - 1) {
+        if (e.type !== 'full') { try { localStorage.setItem('cursedclash_deadShard', JSON.stringify({ s: shard, until: Date.now() + 120000 })); } catch (_) { } }
+        this.setStatus(e.type === 'full' ? `Lobby #${shard + 1} is full — trying Lobby #${shard + 2}…` : `Lobby #${shard + 1}'s host isn't responding — trying Lobby #${shard + 2}…`);
+        clearTimeout(this.retryTimer); this.retryTimer = setTimeout(() => this.publicLobby(onReady, onErr, attempt + 1, shard + 1), 300);
+        return;
+      }
+      this.retryPublic(onReady, onErr, attempt, e, shard);
     };
-    const to = setTimeout(() => retry({ type: 'timeout' }), 8000);
+    const to = setTimeout(() => fail({ type: 'timeout' }), 6500);
     peer.on('open', id => {
-      if (!this.wantPublic) { retry({ type: 'cancelled' }); return; }
-      const conn = peer.connect(PUBLIC_ID, { reliable: true, serialization: 'json' });
+      if (!this.wantPublic) { fail({ type: 'cancelled' }); return; }
+      const conn = peer.connect(this.lobbyId(shard), { reliable: true, serialization: 'json' });
+      let full = false;
       conn.on('open', () => {
-        if (done) return; done = true; clearTimeout(to);
-        this.peer = peer; this.id = id; this.host = conn; conn._seen = performance.now(); this.online = true; this.isHost = false; this.code = 'PUBLIC'; this.welcomed = false;
-        onReady('client');
+        // wait for the host's first message so a full lobby can bounce us before we "join"
+        const wt = setTimeout(() => fail({ type: 'no-welcome' }), 5000);
+        conn.once('data', m => {
+          clearTimeout(wt); if (done) return;
+          if (m && m.t === 'full') { full = true; fail({ type: 'full' }); return; }
+          done = true; clearTimeout(to);
+          this.peer = peer; this.id = id; this.host = conn; conn._seen = performance.now(); this.online = true; this.isHost = false; this.code = 'PUBLIC'; this.welcomed = false; this.shardFails = {};
+          onReady('client');
+          this.onData(m, conn);
+        });
       });
-      conn.on('data', m => this.onData(m, conn));
-      conn.on('close', () => { if (this.host === conn) this.onHostLost(); });
-      conn.on('error', () => { if (!done) retry({ type: 'conn' }); else if (this.host === conn) this.onHostLost(); });
+      conn.on('data', m => { if (done && this.host === conn) this.onData(m, conn); });
+      conn.on('close', () => { if (this.host === conn) this.onHostLost(); else if (!full) fail({ type: 'conn-closed' }); });
+      conn.on('error', () => { if (!done) fail({ type: 'conn' }); else if (this.host === conn) this.onHostLost(); });
     });
     peer.on('error', e => {
-      if (!done) retry(e);
+      if (!done) fail(e);
       else if (this.host && this.peer === peer && ['network', 'disconnected', 'server-error', 'socket-closed', 'peer-unavailable'].includes(e.type)) this.onHostLost();
     });
   },
-  retryPublic(onReady, onErr, attempt, e) {
+  retryPublic(onReady, onErr, attempt, e, shard = this.shard) {
     if (!this.wantPublic) return;
-    if (!this.migrating && attempt >= 10) { this.wantPublic = false; onErr(e && e.type === 'unavailable-id' ? { type: 'lobby' } : (e || { type: 'lobby' })); return; }
+    if (!this.migrating && attempt >= 8) { this.wantPublic = false; onErr(e || { type: 'lobby' }); return; }
     clearTimeout(this.retryTimer);
-    const delay = attempt < 5 ? 1000 + Math.random() * 1000 : 2000 + Math.random() * 2000;   // never give up while in the lobby
-    this.retryTimer = setTimeout(() => this.publicLobby(onReady, onErr, attempt + 1), delay);
+    const delay = attempt < 4 ? 900 + Math.random() * 900 : 2000 + Math.random() * 2000;
+    this.setStatus(`${e && e.type === 'broker-timeout' ? 'Lobby server is slow to answer' : 'Lobby busy'} — retrying (${attempt + 2}/8)…`);
+    this.retryTimer = setTimeout(() => this.publicLobby(onReady, onErr, attempt + 1, shard), delay);
   },
   // Host vanished: tear down and race to become the new host after 1-2 s
   onHostLost() {
@@ -2992,7 +3110,7 @@ const Net = {
     this.conns.delete(conn.peer); const m = { t: 'leave', id: conn.peer }; this.send(m); handleNet(m);
   },
   leave() {
-    this.wantPublic = false; this.isPublic = false; this.migrating = false; clearTimeout(this.retryTimer);
+    this.wantPublic = false; this.isPublic = false; this.migrating = false; clearTimeout(this.retryTimer); this.shard = 0; this.shardFails = {}; this.status = null;
     if (this.online) { try { this.send({ t: 'leave', id: this.id }); } catch (e) { } }
     this.online = false;
     for (const c of this.conns.values()) { try { c.close(); } catch (e) { } }
@@ -3091,7 +3209,7 @@ function updateRemote(m) {
   f.netPos.copy(toV(m.p)); if (m.v) f.netVel.copy(toV(m.v)); f.netYaw = +m.y || 0; f.netT = performance.now();
   if (f.animId !== m.ai) { f.anim = m.a; f.animT = 0; f.animId = m.ai; }
   f.hp = +m.hp; f.maxHp = +m.mh || 100; f.slowT = m.sl ? 0.2 : 0; f.lv = m.lv | 0 || 1; f.boss = m.id === 'boss'; if (f.boss) f.enraged = !!m.aw;
-  if (m.co && typeof m.co === 'object') f.cos = { au: AURAS[m.co.au] ? m.co.au : 'none', ke: KILLFX[m.co.ke] ? m.co.ke : 'none', ti: TITLES.some(t => t.n === m.co.ti) ? m.co.ti : '' };
+  if (m.co && typeof m.co === 'object') f.cos = { au: AURAS[m.co.au] ? m.co.au : 'none', ke: KILLFX[m.co.ke] ? m.co.ke : 'none', ti: TITLES.some(t => t.n === m.co.ti) ? m.co.ti : '', av: AVATARS.includes(m.co.av) ? m.co.av : '' };
   f.alive = !!m.al; f.blocking = !!m.b; f.awakened = !!m.aw; f.meter = +m.m || 0; f.netCounter = !!m.c;
   if (typeof m.u === 'string' && m.u.length <= 16) f.uid = m.u;
   f.lk = m.lk | 0; f.ld = m.ld | 0; f.ping = m.pg | 0; f.isHostPeer = m.pg === -1;
@@ -3197,6 +3315,7 @@ function toggleLockOn() {
   const a = findAim(me, 45, 0.2); const t = a.o || nearestEnemy(me, 30); if (t) { G.lockT = t.id; SFX.play('click'); }
 }
 function updateCamera(dt) {
+  if (G.cine) { cineCamera(dt); return; }
   const f = camSubject(); const tgt = f.pos.clone(); tgt.y += f.alive ? 3.0 * (f.boss ? 2.4 : 1) : 1.2;
   if (camera.fov !== Settings.fov) { camera.fov = Settings.fov; camera.updateProjectionMatrix(); }
   if (G.lockT) {
@@ -3347,7 +3466,7 @@ function clearWorld() {
   for (const n of nums) { scene.remove(n.s); n.s.material.map.dispose(); n.s.material.dispose(); } nums.length = 0;
 }
 function startGame(mode, opts = {}) {
-  SFX.init(); clearWorld(); resetArena(); setPaused(false); wasLocked = false; comboN = 0; comboT = 0; $('combo').style.opacity = 0;
+  SFX.init(); endCine(); clearWorld(); resetArena(); setPaused(false); wasLocked = false; comboN = 0; comboT = 0; $('combo').style.opacity = 0;
   G.scores = {}; G.stats = {}; G.matchOver = false; G.hitstop = 0; G.shake = 0;
   toggleEmotes(false); showLeaderboard(false); $('announce').innerHTML = ''; deathKey = '';
   const P = Profiles.cur; P.lastMoveset = selectedMs; Profiles.save();
@@ -3359,6 +3478,7 @@ function startGame(mode, opts = {}) {
   clearPickups(); clearCraters(); pickupTimer = 8; meteorTimer = 90; G.bossNext = Settings.bossRaid ? nowS() + 45 : 0;
   if (G.mode === 'solo' || mode === 'host' || (mode === 'public' && Net.isHost)) { G_env.idx = (Math.random() * 3) | 0; setEnv(localEnvChoice(), true); }
   ensureQuests();
+  G.session = { start: Date.now(), gm: G.gm, where: mode === 'training' ? 'Training' : G.mode === 'solo' ? 'Solo vs AI' : mode === 'public' ? 'Public Lobby' : 'Room ' + (Net.code || ''), res: null };
   const myId = G.mode === 'solo' ? 'me' : Net.id;
   G.me = new Fighter(myId, P.name, selectedMs, 'local'); G.me.lk = P.kills; G.me.ld = P.deaths; G.me.uid = Math.random().toString(36).slice(2, 12);
   G.fighters.set(myId, G.me); applyCosmeticsToMe(); respawn(G.me);
@@ -3375,12 +3495,13 @@ function startGame(mode, opts = {}) {
   $('roomBox').classList.toggle('hidden', G.mode === 'solo');
   $('btnCopyRoom').classList.toggle('hidden', mode === 'public');
   $('roomCode').textContent = Net.code || '----';
-  $('modeInfo').textContent = GM_NAMES[G.gm] + (mode === 'public' ? ' · Endless' : '');
+  $('modeInfo').textContent = GM_NAMES[G.gm] + (mode === 'public' ? ` · Public Lobby #${Net.shard + 1}` : '');
   $('trainHint').classList.toggle('hidden', G.gm !== 'training'); syncTouch(); Ambient.sync(); closeChat(); $('chatLog').innerHTML = '';
   showBanner(mode === 'training' ? 'TRAINING · ESC FOR OPTIONS' : mode === 'solo' ? GM_NAMES[G.gm].toUpperCase() : mode === 'public' ? (Net.isHost ? 'PUBLIC LOBBY · YOU ARE HOST' : 'JOINED PUBLIC LOBBY') : mode === 'host' ? `ROOM ${Net.code}` : 'JOINED!', '#ffffff', 1.8);
   document.activeElement && document.activeElement.blur && document.activeElement.blur();
 }
 function backToMenu(msg) {
+  recordSession(); endCine();
   Net.leave(); clearWorld(); clearPickups(); clearCraters(); G.frozen = false; G.duel = null; G.koth = null; kothVis.g.visible = false; G.gm = 'ffa'; Ambient.sync(); setEnv('noon');
   G.mode = 'menu'; G.matchOver = false; syncTouch(); closeChat(); $('reticle').style.display = 'none'; G.paused = false; $('pause').classList.add('hidden'); $('deathScreen').classList.add('hidden'); toggleEmotes(false); showLeaderboard(false); lockRing.visible = false; resetArena(); startDemo(); demoT = 0;
   if (document.pointerLockElement) document.exitPointerLock();
@@ -3393,9 +3514,9 @@ function backToMenu(msg) {
 function setMsg(t, err) { const el = $('profileMsg'); el.textContent = t; el.className = 'msg' + (err ? ' err' : ''); }
 function setNetMsg(t, err) { const el = $('netMsg'); el.textContent = t; el.className = 'msg' + (err ? ' err' : ''); }
 function refreshProfileUI() {
-  const sel = $('profileSelect'); sel.innerHTML = '';
-  for (const n of Object.keys(Profiles.data.profiles).sort((a, b) => a.localeCompare(b))) { const o = document.createElement('option'); o.value = n; o.textContent = n; if (n === Profiles.data.current) o.selected = true; sel.appendChild(o); }
   const p = Profiles.cur; const games = p.wins + p.losses;
+  $('acAv').textContent = p.avatar.e; $('acAv').style.background = p.avatar.c + '33'; $('acAv').style.color = p.avatar.c;
+  $('acName').textContent = p.name; $('acSub').textContent = `${p.pin ? '🔒 ' : ''}Lv ${p.level} · ${fmtDur(p.playTime)} played`;
   const wr = games ? Math.round(p.wins / games * 1000) / 10 + '%' : '—';
   const kd = p.deaths ? (p.kills / p.deaths).toFixed(2) : p.kills.toFixed(2);
   $('statsBox').innerHTML = [['WINS', p.wins], ['LOSSES', p.losses], ['KILLS', p.kills], ['DEATHS', p.deaths], ['WIN RATE', wr], ['K/D', kd], ['BEST STREAK', p.bestStreak], ['FAVORITE', Profiles.favorite(p)]].map(([a, b]) => `<div class="stat"><span>${a}</span><b>${b}</b></div>`).join('');
@@ -3417,29 +3538,211 @@ function renderCards() {
     c.appendChild(el);
   }
 }
-$('profileSelect').onchange = e => { Profiles.data.current = e.target.value; Profiles.save(); refreshProfileUI(); setMsg(''); };
-$('btnCreate').onclick = () => { const err = Profiles.create($('newName').value); if (err) setMsg(err, true); else { $('newName').value = ''; refreshProfileUI(); setMsg('Profile created.'); } };
-$('newName').addEventListener('keydown', e => { if (e.key === 'Enter') $('btnCreate').click(); });
-let delArm = 0;
-$('btnDelete').onclick = () => {
-  const b = $('btnDelete');
-  if (Date.now() - delArm > 3000) { delArm = Date.now(); b.textContent = 'Confirm?'; setTimeout(() => b.textContent = 'Delete', 3000); return; }
-  const name = Profiles.data.current; const err = Profiles.remove(name); b.textContent = 'Delete'; delArm = 0;
-  if (err) setMsg(err, true); else { refreshProfileUI(); setMsg(`Deleted ${name}.`); }
+/* ======================= ACCOUNTS: LOGIN · ACCOUNT PANEL · TRANSFER · HISTORY ======================= */
+const fmtDur = sec => { sec = sec | 0; const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60); return h ? `${h}h ${m}m` : m ? `${m}m ${sec % 60}s` : `${sec}s`; };
+const fmtDate = t => t ? new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ' ' + new Date(t).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) : '—';
+function avHtml(p) { return `<div class="av" style="background:${p.avatar.c}33;color:${p.avatar.c}">${p.avatar.e}</div>`; }
+function loginMsg(t, err) { const el = $('loginMsg'); el.textContent = t || ''; el.className = 'msg' + (err ? ' err' : ''); }
+function showLogin(open = true) {
+  $('login').classList.toggle('hidden', !open); if (!open) return;
+  $('loginForm').classList.add('hidden'); $('loginMain').classList.remove('hidden'); loginMsg('');
+  $('lgRemember').checked = !!Profiles.data.remember;
+  const grid = $('accGrid'); grid.innerHTML = '';
+  const list = Object.values(Profiles.data.profiles).sort((a, b) => (b.lastPlayed || 0) - (a.lastPlayed || 0));
+  for (const p of list) {
+    const c = document.createElement('div'); c.className = 'accCard';
+    c.innerHTML = `${avHtml(p)}<b>${p.pin ? '🔒 ' : ''}${escapeHtml(p.name)}</b><span>Lv ${p.level} · ${p.lastPlayed ? 'played ' + fmtDate(p.lastPlayed) : 'new'}</span>`;
+    c.onclick = () => p.pin ? pinPrompt(p) : loginAs(p.name);
+    grid.appendChild(c);
+  }
+  $('lgPickLabel').style.display = list.length ? '' : 'none';
+  const n = document.createElement('div'); n.className = 'accCard new'; n.innerHTML = '<div style="font-size:34px">＋</div>SIGN UP'; n.onclick = newAccountForm; grid.appendChild(n);
+}
+$('lgLogin').onclick = () => loginForm();
+$('lgSignup').onclick = () => newAccountForm();
+function loginForm() {
+  $('loginMain').classList.add('hidden'); const f = $('loginForm'); f.classList.remove('hidden');
+  f.innerHTML = `<b style="font-size:18px">Log in</b>
+    <input id="liName" maxlength="16" placeholder="Username" autocomplete="username">
+    <input id="liPass" type="password" maxlength="64" placeholder="Password" autocomplete="current-password" style="margin-top:6px;width:100%">
+    <div class="row" style="margin-top:12px"><button class="btn" id="liBack">Back</button><button class="btn green" style="flex:1" id="liGo">Log in</button></div>`;
+  $('liBack').onclick = () => showLogin(true); setTimeout(() => $('liName').focus(), 0);
+  const go = async () => {
+    const name = $('liName').value.trim(), p = Profiles.data.profiles[name];
+    if (!p) { loginMsg('No account with that username on this device. Tap Sign Up, or Import a save code from another device.', true); return; }
+    if (p.pin && !await checkPin(p, $('liPass').value)) { loginMsg('Wrong password.', true); return; }
+    loginAs(name);
+  };
+  $('liGo').onclick = go; $('liPass').onkeydown = e => { if (e.key === 'Enter') go(); }; $('liName').onkeydown = e => { if (e.key === 'Enter') $('liPass').focus(); };
+}
+function loginAs(name) {
+  if (!Profiles.data.profiles[name]) return;
+  Profiles.data.current = name; Profiles.data.remember = $('lgRemember').checked; Profiles.cur.lastPlayed = Date.now(); Profiles.save(); Backups.push(Profiles.cur);
+  showLogin(false); refreshProfileUI(); setMsg(`Welcome, ${name}!`); SFX.init(); SFX.play('sting');
+}
+function pinPrompt(p) {
+  $('loginMain').classList.add('hidden'); const f = $('loginForm'); f.classList.remove('hidden');
+  f.innerHTML = `<div style="display:flex;gap:12px;align-items:center">${avHtml(p)}<div><b style="font-size:18px">${escapeHtml(p.name)}</b><div style="font-size:12px;color:#9aa">Enter your password</div></div></div>
+    <input id="pinIn" type="password" maxlength="64" autocomplete="current-password" placeholder="Password" style="font-size:18px;text-align:center">
+    <div class="row" style="margin-top:10px"><button class="btn" id="pinBack">Back</button><button class="btn green" style="flex:1" id="pinGo">Log in</button></div>`;
+  let tries = 0;
+  const go = async () => { const ok = await checkPin(p, $('pinIn').value); if (ok) loginAs(p.name); else { tries++; loginMsg(tries >= 3 ? 'Wrong password. Forgot it? Restore the account from a save code or backup file.' : 'Wrong password.', true); $('pinIn').value = ''; } };
+  $('pinGo').onclick = go; $('pinIn').onkeydown = e => { if (e.key === 'Enter') go(); }; $('pinBack').onclick = () => showLogin(true); setTimeout(() => $('pinIn').focus(), 0);
+}
+function pickerHtml(sel) {
+  return `<div style="font-size:11px;color:#8f96ad;font-weight:800;letter-spacing:2px;margin-top:10px">AVATAR</div><div class="pickRow" id="pkE">${AVATARS.map(e => `<button data-e="${e}" class="${e === sel.e ? 'on' : ''}">${e}</button>`).join('')}</div>
+  <div class="pickRow" id="pkC">${AV_COLORS.map(c => `<button data-c="${c}" class="${c === sel.c ? 'on' : ''}" style="background:${c}"></button>`).join('')}</div>`;
+}
+function wirePicker(sel, onChange) {
+  for (const b of $('pkE').children) b.onclick = () => { sel.e = b.dataset.e; for (const x of $('pkE').children) x.classList.toggle('on', x === b); onChange && onChange(); };
+  for (const b of $('pkC').children) b.onclick = () => { sel.c = b.dataset.c; for (const x of $('pkC').children) x.classList.toggle('on', x === b); onChange && onChange(); };
+}
+function newAccountForm() {
+  $('loginMain').classList.add('hidden'); const f = $('loginForm'); f.classList.remove('hidden');
+  const sel = { e: AVATARS[(Math.random() * AVATARS.length) | 0], c: AV_COLORS[(Math.random() * AV_COLORS.length) | 0] };
+  f.innerHTML = `<b style="font-size:18px">Sign up</b>
+    <input id="naName" maxlength="16" placeholder="Username (2–16 characters)" autocomplete="username">${pickerHtml(sel)}
+    <div style="font-size:11px;color:#8f96ad;font-weight:800;letter-spacing:2px;margin-top:10px">PASSWORD (AT LEAST 4 CHARACTERS)</div>
+    <input id="naPin" type="password" maxlength="64" autocomplete="new-password" placeholder="Password"><input id="naPin2" type="password" maxlength="64" autocomplete="new-password" placeholder="Repeat password">
+    <div class="row" style="margin-top:12px"><button class="btn" id="naBack">Back</button><button class="btn green" style="flex:1" id="naGo">Sign up &amp; play</button></div>`;
+  wirePicker(sel);
+  $('naBack').onclick = () => showLogin(true); setTimeout(() => $('naName').focus(), 0);
+  $('naGo').onclick = async () => {
+    const name = $('naName').value.trim(), pin = $('naPin').value;
+    if (!/^.{4,64}$/.test(pin)) { loginMsg('Password must be at least 4 characters.', true); return; }
+    if (pin !== $('naPin2').value) { loginMsg("Passwords don't match.", true); return; }
+    const err = Profiles.create(name); if (err) { loginMsg(err, true); return; }
+    const p = Profiles.data.profiles[name]; p.avatar = { ...sel }; p.pin = await makePin(pin);
+    Profiles.save(); loginAs(name);
+  };
+}
+// device-to-device transfer over PeerJS (6-digit code, direct WebRTC, nothing stored on any server)
+const XFER = 'cursedclash-xfer-';
+let xferPeer = null;
+function stopXfer() { if (xferPeer) { try { xferPeer.destroy(); } catch (e) { } xferPeer = null; } }
+function sendAccount(out) {
+  stopXfer(); if (typeof Peer === 'undefined') { out('PeerJS did not load.', true); return; }
+  const code = String(100000 + Math.floor(Math.random() * 900000)), peer = new Peer(XFER + code, { debug: 0 }); xferPeer = peer;
+  out('Opening a transfer code…');
+  peer.on('open', () => out(`<div class="xferCode">${code}</div>On your other device: title screen → ⇄ Switch → <b>Receive from another device</b> → enter this code. Expires in 3 minutes.`));
+  peer.on('connection', conn => { conn.on('open', () => { conn.send({ t: 'acct', code: Profiles.exportCode(Profiles.cur) }); out('✅ Account sent! You can close this.'); setTimeout(stopXfer, 3000); }); });
+  peer.on('error', e => out(e.type === 'unavailable-id' ? 'Code collision — press Send again.' : `Transfer error (${e.type}).`, true));
+  setTimeout(() => { if (xferPeer === peer) { stopXfer(); out('Transfer code expired.', true); } }, 180000);
+}
+function receiveAccount(code, out, done) {
+  stopXfer(); if (!/^\d{6}$/.test(code)) { out('Enter the 6-digit code shown on the other device.', true); return; }
+  if (typeof Peer === 'undefined') { out('PeerJS did not load.', true); return; }
+  const peer = new Peer({ debug: 0 }); xferPeer = peer; out('Connecting…');
+  const to = setTimeout(() => { if (xferPeer === peer) { stopXfer(); out('No device answered that code.', true); } }, 15000);
+  peer.on('open', () => {
+    const c = peer.connect(XFER + code, { reliable: true, serialization: 'json' });
+    c.on('data', m => { if (!m || m.t !== 'acct') return; clearTimeout(to); const r = Profiles.importCode(String(m.code || '')); stopXfer(); if (r.err) out(r.err, true); else { out(`✅ Received "${escapeHtml(r.name)}"${r.existed ? ' (replaced the local copy)' : ''}.`); done && done(r.name); } });
+  });
+  peer.on('error', e => { if (e.type === 'peer-unavailable') { clearTimeout(to); stopXfer(); out('No device is sending with that code.', true); } });
+}
+function importPanel(out, done) {
+  return {
+    html: `<textarea id="imCode" placeholder="Paste a CC2: (or older CC1:) save code"></textarea><div class="row" style="margin-top:6px"><button class="btn" id="imCodeGo">Import code</button><button class="btn" id="imFile">📂 Load backup file…</button></div>`,
+    wire() {
+      $('imCodeGo').onclick = () => { const r = Profiles.importCode($('imCode').value || ''); if (r.err) out(r.err, true); else { out(`Imported "${escapeHtml(r.name)}"${r.existed ? ' (replaced the local copy)' : ''}.`); done && done(r.name); } };
+      $('imFile').onclick = () => {
+        const fi = $('fileIn'); fi.value = '';
+        fi.onchange = () => { const file = fi.files[0]; if (!file) return; file.text().then(t => { let r; try { const o = JSON.parse(t); r = o && o.code ? Profiles.importCode(o.code) : Profiles.importObj(o); } catch (e) { r = Profiles.importCode(t); } if (r.err) out(r.err, true); else { out(`Imported "${escapeHtml(r.name)}" from file.`); done && done(r.name); } }); };
+        fi.click();
+      };
+    }
+  };
+}
+$('lgImport').onclick = () => {
+  $('loginMain').classList.add('hidden'); const f = $('loginForm'); f.classList.remove('hidden');
+  const ip = importPanel((t, e) => loginMsg(t, e), () => setTimeout(() => showLogin(true), 900));
+  f.innerHTML = `<b style="font-size:18px">Import an account</b>${ip.html}<div class="row" style="margin-top:10px"><button class="btn" id="imBack">Back</button></div>`; ip.wire(); $('imBack').onclick = () => showLogin(true);
 };
-$('btnExport').onclick = () => { const code = Profiles.exportCode(Profiles.cur); $('saveCode').value = code; copyText(code).then(() => setMsg('Save code generated and copied to clipboard.')); };
-$('btnImport').onclick = () => {
-  const v = $('saveCode').value; if (!v.trim()) { setMsg('Paste a save code first.', true); return; }
-  const r = Profiles.importCode(v); if (r.err) { setMsg(r.err, true); return; }
-  refreshProfileUI(); setMsg(r.existed ? `Overwrote profile "${r.name}" from save code.` : `Imported profile "${r.name}".`);
+$('lgReceive').onclick = () => {
+  $('loginMain').classList.add('hidden'); const f = $('loginForm'); f.classList.remove('hidden');
+  f.innerHTML = `<b style="font-size:18px">Receive from another device</b><div style="font-size:12px;color:#9aa;margin-top:4px">On the other device open 👤 Account → Save &amp; Transfer → Send to another device.</div>
+    <input id="rcCode" maxlength="6" inputmode="numeric" placeholder="6-digit code" style="letter-spacing:8px;font-size:22px;text-align:center"><div class="row" style="margin-top:10px"><button class="btn" id="rcBack">Back</button><button class="btn green" style="flex:1" id="rcGo">Receive</button></div><div id="rcOut" class="msg"></div>`;
+  const out = (t, e) => { $('rcOut').innerHTML = t; $('rcOut').className = 'msg' + (e ? ' err' : ''); };
+  $('rcGo').onclick = () => receiveAccount($('rcCode').value.trim(), out, () => setTimeout(() => showLogin(true), 1200)); $('rcBack').onclick = () => { stopXfer(); showLogin(true); };
 };
+$('lgRemember').onchange = () => { Profiles.data.remember = $('lgRemember').checked; Profiles.save(); };
+
+/* ---------- Account panel ---------- */
+let acctTab = 'overview';
+function acctMsg(t, err) { const el = $('acctMsg'); el.innerHTML = t || ''; el.className = 'msg' + (err ? ' err' : ''); }
+function openAccount(tab) { acctTab = tab || acctTab; $('accountModal').classList.remove('hidden'); acctMsg(''); renderAccount(); }
+function renderAccount() {
+  const P = Profiles.cur, body = $('acctBody'); for (const b of $('acctTabs').children) b.classList.toggle('on', b.dataset.t === acctTab);
+  if (acctTab === 'overview') {
+    const sel = { ...P.avatar }, games = P.wins + P.losses;
+    body.innerHTML = `<div class="acctChip">${avHtml(P)}<div style="flex:1"><b>${escapeHtml(P.name)}</b><span>Created ${fmtDate(P.created)} · ${fmtDur(P.playTime)} played · ${P.history.length} recent matches</span></div></div>
+      <div class="row"><input id="rnName" maxlength="16" value="${escapeHtml(P.name)}"><button class="btn" id="rnGo">Rename</button></div>${pickerHtml(sel)}
+      <div class="stats">${[['LEVEL', P.level], ['COINS', P.coins + ' 🪙'], ['WIN RATE', games ? Math.round(P.wins / games * 100) + '%' : '—'], ['RANKED', `${P.duel.rp} RP`], ['PARRIES', P.ach.parries], ['PROPS BROKEN', P.ach.props], ['KOTH SECONDS', P.ach.koth], ['BOSSES', P.ach.bossKills]].map(([a, b]) => `<div class="stat"><span>${a}</span><b>${b}</b></div>`).join('')}</div>`;
+    wirePicker(sel, () => { P.avatar = { ...sel }; Profiles.save(); refreshProfileUI(); renderAccount(); acctMsg('Avatar updated.'); });
+    $('rnGo').onclick = () => { const err = Profiles.rename(P.name, $('rnName').value); if (err) { acctMsg(err, true); return; } refreshProfileUI(); renderAccount(); acctMsg(`Renamed to ${escapeHtml(Profiles.cur.name)}. Friends see the new name on their next refresh.`); };
+  } else if (acctTab === 'security') {
+    body.innerHTML = `<div class="progRow"><div class="top"><span>${P.pin ? '🔒 Password is set' : '🔓 No password'}</span></div><div style="font-size:12px;color:#9aa;margin-top:4px">Your password stops other people using this browser from playing on (or deleting) your account, and is asked for at login. It's stored hashed on this device. It is a lock, not encryption: anyone with access to the browser's storage could still copy the save data.</div></div>
+      ${P.pin ? '<input id="secOld" type="password" maxlength="64" autocomplete="current-password" placeholder="Current password" style="width:100%">' : ''}
+      <input id="secNew" type="password" maxlength="64" autocomplete="new-password" placeholder="New password (4+ characters)" style="margin-top:6px;width:100%"><input id="secNew2" type="password" maxlength="64" autocomplete="new-password" placeholder="Repeat new password" style="margin-top:6px;width:100%">
+      <div class="row" style="margin-top:8px"><button class="btn green" id="secSet">${P.pin ? 'Change password' : 'Set password'}</button>${P.pin ? '<button class="btn" id="secRemove">Remove password</button>' : ''}</div>
+      <div class="setRow" style="margin-top:12px"><label style="width:auto">Remember me on this device (skip the login screen)</label><input type="checkbox" id="secRem" ${Profiles.data.remember ? 'checked' : ''}></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="secLogout">⇥ Log out</button><button class="btn red" id="secDelete">Delete account…</button></div>`;
+    const needOld = async () => !P.pin || await checkPin(P, ($('secOld') || {}).value || '');
+    $('secSet').onclick = async () => { const n = $('secNew').value; if (!/^.{4,64}$/.test(n)) { acctMsg('Password must be at least 4 characters.', true); return; } if (n !== $('secNew2').value) { acctMsg("New passwords don't match.", true); return; } if (!await needOld()) { acctMsg('Current password is wrong.', true); return; } P.pin = await makePin(n); Profiles.save(); refreshProfileUI(); renderAccount(); acctMsg('Password saved.'); };
+    if ($('secRemove')) $('secRemove').onclick = async () => { if (!await needOld()) { acctMsg('Enter your current password to remove it.', true); return; } P.pin = null; Profiles.save(); refreshProfileUI(); renderAccount(); acctMsg('Password removed.'); };
+    $('secRem').onchange = () => { Profiles.data.remember = $('secRem').checked; Profiles.save(); };
+    $('secLogout').onclick = () => { Profiles.data.remember = false; Profiles.save(); $('accountModal').classList.add('hidden'); showLogin(true); };
+    let armed = 0;
+    $('secDelete').onclick = async () => {
+      if (Object.keys(Profiles.data.profiles).length <= 1) { acctMsg('This is the only account on this device — create another one first.', true); return; }
+      if (!await needOld()) { acctMsg('Enter your current password to delete this account.', true); return; }
+      if (Date.now() - armed > 4000) { armed = Date.now(); acctMsg('Press Delete again within 4 seconds to permanently delete this account. Export a save code first if you might want it back.', true); return; }
+      const name = P.name; Profiles.remove(name); $('accountModal').classList.add('hidden'); showLogin(true); loginMsg(`Deleted ${name}.`);
+    };
+  } else if (acctTab === 'data') {
+    const ip = importPanel((t, e) => acctMsg(t, e), () => refreshProfileUI());
+    const bks = Backups.list(P.name);
+    body.innerHTML = `<h2>SAVE CODE</h2><div class="row"><button class="btn" id="dtExport">📋 Copy save code</button><button class="btn" id="dtFile">⬇ Download backup file</button></div><textarea id="dtCode" readonly placeholder="Your CC2 save code appears here"></textarea>
+      <h2 style="margin-top:12px">MOVE TO ANOTHER DEVICE</h2><div class="row"><button class="btn green" id="dtSend">📲 Send to another device</button></div><div id="dtXfer" class="msg"></div>
+      <h2 style="margin-top:12px">IMPORT</h2>${ip.html}
+      <h2 style="margin-top:12px">AUTOMATIC BACKUPS</h2>${bks.length ? bks.map((b, i) => `<div class="row" style="align-items:center"><span style="flex:1;font-size:12px">${fmtDate(b.t)}</span><button class="btn small" data-bk="${i}">Restore</button></div>`).join('') : '<div class="msg" style="color:#9aa">No backups yet — one is made every time you log in or finish a match.</div>'}`;
+    ip.wire();
+    $('dtExport').onclick = () => { const c = Profiles.exportCode(P); $('dtCode').value = c; copyText(c).then(() => acctMsg('Save code copied. It has a checksum, so a damaged code is rejected instead of corrupting your account.')); };
+    $('dtFile').onclick = () => { const blob = new Blob([JSON.stringify({ game: 'Cursed Clash', v: GAME_VERSION, saved: new Date().toISOString(), code: Profiles.exportCode(P) }, null, 1)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `cursed-clash-${P.name.replace(/[^A-Za-z0-9_-]/g, '')}.json`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800); acctMsg('Backup file downloaded.'); };
+    $('dtSend').onclick = () => sendAccount((t, e) => { $('dtXfer').innerHTML = t; $('dtXfer').className = 'msg' + (e ? ' err' : ''); });
+    for (const b of body.querySelectorAll('[data-bk]')) b.onclick = () => { const bk = bks[+b.dataset.bk]; const r = Profiles.importCode(bk.code); if (r.err) acctMsg(r.err, true); else { refreshProfileUI(); renderAccount(); acctMsg(`Restored the backup from ${fmtDate(bk.t)}.`); } };
+  } else {
+    body.innerHTML = P.history.length ? `<div class="histRow h"><span>WHEN</span><span>MODE</span><span>MOVESET</span><span>K / D</span><span>RESULT</span></div>` + P.history.map(h => `<div class="histRow"><span>${fmtDate(h.d)}<br><span style="color:#778">${fmtDur(h.dur)}</span></span><span>${escapeHtml(h.gm)}<br><span style="color:#778">${escapeHtml(h.w)}</span></span><span style="color:${MOVESETS[h.ms].css}">${MOVESETS[h.ms].name}</span><span>${h.k} / ${h.de}</span><span style="color:${h.res === 'Win' ? '#7cf29a' : h.res === 'Loss' ? '#ff6b6b' : '#ccc'}">${h.res}</span></div>`).join('') : '<div class="msg" style="color:#9aa">No matches yet. Your last 25 matches show up here.</div>';
+  }
+}
+$('btnAccount').onclick = () => openAccount('overview');
+$('btnSwitch').onclick = () => showLogin(true);
+$('btnCloseAccount').onclick = () => { stopXfer(); $('accountModal').classList.add('hidden'); };
+for (const b of $('acctTabs').children) b.onclick = () => { acctTab = b.dataset.t; acctMsg(''); renderAccount(); };
+// match history + play time
+function recordSession() {
+  const S = G.session, me = G.me; if (!S || !me) return; G.session = null;
+  const dur = Math.round((Date.now() - S.start) / 1000); if (dur < 15) return;
+  const P = Profiles.cur, st = stat(me.id);
+  P.playTime += dur; P.lastPlayed = Date.now();
+  P.history.unshift({ d: Date.now(), gm: GM_NAMES[S.gm] || S.gm, w: S.where, ms: me.ms, k: st.k, de: st.d, res: S.res || '—', dur });
+  P.history = P.history.slice(0, 25); Profiles.save(); Backups.push(P);
+}
+
 $('btnSolo').onclick = () => { SFX.init(); setNetMsg(''); startGame('solo', { dummies: +$('dummyCount').value }); };
 let netBusy = false;
-$('btnPublic').onclick = () => {
-  if (netBusy) return; SFX.init(); netBusy = true; setNetMsg('Finding the public lobby…');
-  Net.publicLobby(role => { netBusy = false; setNetMsg(''); startGame('public'); },
-    e => { netBusy = false; Net.leave(); setNetMsg(e.type === 'nopeer' ? 'PeerJS failed to load — check your connection.' : 'Could not reach the public lobby right now. Try again in a few seconds.', true); });
-};
+let publicSearching = false;
+function endPublicSearch() { publicSearching = false; netBusy = false; $('btnPublic').textContent = 'PLAY PUBLIC LOBBY'; }
+function startPublicSearch(shard = 0) {
+  if (publicSearching) { Net.leave(); endPublicSearch(); setNetMsg('Search cancelled.'); return; }
+  try { const ds = JSON.parse(localStorage.getItem('cursedclash_deadShard') || 'null'); if (ds && ds.until > Date.now() && ds.s === shard && shard < PUBLIC_SHARDS - 1) shard++; } catch (_) { }
+  if (netBusy) return; SFX.init(); netBusy = true; publicSearching = true;
+  $('btnPublic').textContent = '✕ CANCEL SEARCH'; setNetMsg('Contacting the lobby server…');
+  Net.status = t => { if (publicSearching) setNetMsg(t); };
+  Net.publicLobby(role => { endPublicSearch(); Net.status = null; setNetMsg(''); startGame('public'); },
+    e => { endPublicSearch(); Net.leave(); setNetMsg(e.type === 'nopeer' ? 'PeerJS failed to load — check your connection.' : e.type === 'broker-timeout' ? "Can't reach the PeerJS lobby server (blocked network or ad-blocker?). Try again, or Host Room instead." : 'Could not get into a public lobby right now. Try again in a few seconds.', true); }, 0, shard);
+}
+$('btnPublic').onclick = () => startPublicSearch(0);
 $('btnHost').onclick = () => {
   if (netBusy) return; SFX.init(); netBusy = true; setNetMsg('Creating room…');
   Net.hostRoom(code => { netBusy = false; setNetMsg(''); startGame('host'); copyText(code); },
@@ -3576,7 +3879,7 @@ function updateControlsText() {
 function initSettingsUI() {
   const sens = $('setSens'), vol = $('setVol'), sh = $('setShadows'), sk = $('setShake'), low = $('setLow');
   const bindChk = (id, key, after) => { const el = $(id); el.checked = !!Settings[key]; el.onchange = () => { Settings[key] = el.checked; saveSettings(); after && after(); }; };
-  bindChk('setFps', 'fps'); bindChk('setDmg', 'dmgNums'); bindChk('setKf', 'killfeed'); bindChk('setWeather', 'weather'); bindChk('setAmb', 'ambient', () => { SFX.init(); Ambient.sync(); }); bindChk('setTouch', 'touch', syncTouch); bindChk('setChatMute', 'chatMute'); bindChk('setProf', 'profanity');
+  bindChk('setFps', 'fps'); bindChk('setDmg', 'dmgNums'); bindChk('setKf', 'killfeed'); bindChk('setWeather', 'weather'); bindChk('setAmb', 'ambient', () => { SFX.init(); Ambient.sync(); }); bindChk('setTouch', 'touch', syncTouch); bindChk('setChatMute', 'chatMute'); bindChk('setCine', 'cine'); bindChk('setProf', 'profanity');
   const sfx = $('setSfx'), fov = $('setFov'), tod = $('setTod');
   sfx.value = Settings.sfx; fov.value = Settings.fov; tod.value = Settings.tod;
   const upd2 = () => { $('setSfxV').textContent = Math.round(Settings.sfx * 100); $('setFovV').textContent = Settings.fov; };
@@ -3602,7 +3905,7 @@ const FRIEND_PREFIX = 'cursedclash-friend-';
 const fmtCode = c => c ? c.slice(0, 4) + '-' + c.slice(4) : '--------';
 function myStatus() {
   const P = Profiles.cur;
-  return { t: 's', name: P.name, code: P.friendCode, ms: G.me ? G.me.ms : selectedMs, state: G.mode === 'menu' ? 'menu' : G.mode === 'solo' ? 'solo' : Net.isPublic ? 'lobby' : 'room', room: Net.isPublic ? 'PUBLIC' : (Net.code || '') };
+  return { t: 's', name: P.name, code: P.friendCode, ms: G.me ? G.me.ms : selectedMs, state: G.mode === 'menu' ? 'menu' : G.mode === 'solo' ? 'solo' : Net.isPublic ? 'lobby' : 'room', room: Net.isPublic ? 'PUBLIC' + (Net.shard ? '-' + (Net.shard + 1) : '') : (Net.code || '') };
 }
 const Presence = {
   peer: null, ready: false, inUse: false, statuses: {}, code: null, timer: 0,
@@ -3656,7 +3959,7 @@ function statusText(st) {
     case 'offline': return ['Offline', ''];
     case 'menu': return ['Online · on the title screen', 'on'];
     case 'solo': return ['Playing solo vs AI' + ms, 'play'];
-    case 'lobby': return ['In the Public Lobby' + ms, 'play'];
+    case 'lobby': return [`In Public Lobby #${(/^PUBLIC-(\d+)$/.exec(st.room || '') || [0, 1])[1]}` + ms, 'play'];
     case 'room': return [`In private room ${st.room}` + ms, 'play'];
   }
   return ['Online', 'on'];
@@ -3682,7 +3985,7 @@ function renderFriends() {
 function joinFriend(st) {
   if (!st || G.mode !== 'menu') return;
   $('friendsModal').classList.add('hidden');
-  if (st.state === 'lobby') $('btnPublic').click();
+  if (st.state === 'lobby') { const m = /^PUBLIC-(\d+)$/.exec(st.room || ''); startPublicSearch(m ? Math.min(PUBLIC_SHARDS - 1, (+m[1]) - 1) : 0); }
   else if (st.state === 'room') { $('joinCode').value = st.room; $('btnJoin').click(); }
 }
 function initFriendsUI() {
@@ -3708,6 +4011,19 @@ function initFriendsUI() {
 
 /* ======================= UPDATE LOG ======================= */
 const CHANGELOG = [
+  { v: '3.2', title: 'Log In & Sign Up', date: 'Dec 21, 2026', notes: [
+    '<b>Login screen:</b> clear <b>Log In</b> and <b>Sign Up</b> buttons. Sign up with a username and password; log in with them, or tap your account.',
+    '<b>Passwords:</b> accounts now use a password (any 4+ characters) instead of a numeric PIN. It is stored hashed on your device and asked for at login.',
+    'All your stats, level, coins, unlocks and match history are saved to the account as before.',
+    'Note: with no server, accounts live in this browser — use ⬇ backup / 📲 Send to another device to move one. Older PIN-locked accounts keep working; their PIN is now their password.'
+  ] },
+  { v: '3.1', title: 'Accounts & Finishers', date: 'Dec 21, 2026', notes: [
+    '<b>Public Lobby fix:</b> "Finding the public lobby…" no longer hangs. Every step now has a timeout, you see live status, and you can cancel. If Lobby #1\'s host is frozen or the lobby is full, you\'re moved to Lobby #2, #3… automatically.',
+    '<b>New account system:</b> a "Who\'s playing?" login screen with avatars, optional PIN lock and Remember me, plus an Account panel (rename, avatar, PIN, log out, delete).',
+    '<b>Saves:</b> checksummed CC2 save codes (damaged codes are rejected), downloadable backup files, automatic backups you can restore, and <b>Send to another device</b> with a 6-digit code.',
+    '<b>Match history and play time:</b> your last 25 matches with mode, moveset, K/D and result.',
+    '<b>Kill cutscenes:</b> a cinematic finisher for every moveset when you KO someone (Black Flash Finish, Void Erasure, Thousand Cuts, Shadow Hunt, Jackpot, Crimson Requiem, 24 Frames, Thunderfall, Eternal Winter, Event Horizon). Everyone nearby sees the finisher VFX. Toggle it in Settings; Space skips.'
+  ] },
   { v: '3.0', title: 'The Arena Expansion', date: 'Dec 21, 2026', notes: [
     '<b>New modes:</b> 1v1 Ranked Duel (Best of 5, 3-2-1 countdown, RP rating), King of the Hill (rotating hill, XP and coins every second you hold it), Training / Sandbox (Idle, Blocking, Counter-Attacking and Dodging dummies, Infinite Cooldowns, Instant Awakening, Hitbox Visualizer) and Raid Boss events (giant boss with telegraphed rings and a phase-2 enrage).',
     '<b>3 new movesets:</b> Tempest (Stormcaller), Frost Monarch and Void User (Gravity), each with its own awakening. 10 movesets total.',
@@ -4040,6 +4356,7 @@ function onDuelMsg(m) {
   else if (m.ph === 'over') {
     D.t = 6; G.frozen = false; const me = G.me && m.win === G.me.id, inMatch = G.me && (G.me.id === D.a || G.me.id === D.b);
     showBanner(m.win ? (me ? (m.forfeit ? 'OPPONENT LEFT — YOU WIN' : 'DUEL WON!') : `${nameOf(m.win)} WINS THE DUEL`) : 'DUEL ENDED', me ? '#ffd36a' : '#ff6b6b', 4);
+    if (inMatch && G.session) G.session.res = me ? 'Win' : 'Loss';
     if (inMatch && G.mode === 'online') {
       const P = Profiles.cur; if (me) { P.duel.w++; P.duel.rp += 25; reward(100, 60, 'Duel Win'); questEvent('duelwin'); } else { P.duel.l++; P.duel.rp = Math.max(0, P.duel.rp - 20); }
       Profiles.save(); toast(`Ranked duel: ${me ? '+25' : '-20'} RP → ${P.duel.rp} RP (${P.duel.w}W / ${P.duel.l}L)`);
@@ -4205,6 +4522,70 @@ function onBossDefeated() {
   if (isAuth()) { G.bossNext = nowS() + 600; setTimeout(() => { if (G.fighters.has('boss')) { removeFighter('boss'); if (G.mode === 'online') Net.send({ t: 'leave', id: 'boss' }); } }, 4000); }
 }
 
+/* ======================= KILL CUTSCENES (one per moveset) ======================= */
+const CINE = {
+  vessel:     { t: 'BLACK FLASH FINISH', s: 'Cursed energy erupts in a single frame', c: '#ff3b2b', ov: 'radial-gradient(ellipse at center,transparent 35%,rgba(120,0,0,.55))' },
+  honored:    { t: 'VOID ERASURE', s: 'Everything and nothing, all at once', c: '#7cc8ff', ov: 'radial-gradient(ellipse at center,rgba(60,20,120,.15),rgba(10,0,40,.75))' },
+  king:       { t: 'THOUSAND CUTS', s: 'Dismantled where they stood', c: '#ff3355', ov: 'radial-gradient(ellipse at center,transparent 40%,rgba(90,0,10,.6))' },
+  shadows:    { t: 'SHADOW HUNT', s: 'The pack drags them under', c: '#9f90ff', ov: 'radial-gradient(ellipse at center,transparent 30%,rgba(5,0,15,.85))' },
+  gambler:    { t: 'JACKPOT!', s: 'The house always wins', c: '#4dff9a', ov: 'radial-gradient(ellipse at center,transparent 45%,rgba(0,60,20,.5))' },
+  blood:      { t: 'CRIMSON REQUIEM', s: 'Every drop answers the call', c: '#ff3a4e', ov: 'linear-gradient(rgba(140,0,20,.35),rgba(60,0,10,.55))' },
+  projection: { t: '24 FRAMES', s: 'Frozen between seconds', c: '#5ef0ff', ov: 'repeating-linear-gradient(90deg,rgba(0,0,0,.85) 0 14px,transparent 14px 28px) top/100% 5vh no-repeat,repeating-linear-gradient(90deg,rgba(0,0,0,.85) 0 14px,transparent 14px 28px) bottom/100% 5vh no-repeat' },
+  tempest:    { t: 'THUNDERFALL', s: 'The sky passes judgment', c: '#9fe4ff', ov: 'linear-gradient(rgba(20,40,70,.45),transparent 60%)' },
+  frost:      { t: 'ETERNAL WINTER', s: 'Shattered into a thousand stars', c: '#c8f2ff', ov: 'radial-gradient(ellipse at center,transparent 40%,rgba(200,240,255,.55))' },
+  gravity:    { t: 'EVENT HORIZON', s: 'Crushed past the point of return', c: '#b48bff', ov: 'radial-gradient(circle at center,rgba(0,0,0,.0) 20%,rgba(20,0,40,.8))' }
+};
+let lastCine = -99;
+function cineFx(ms, p, victimId) { // 3D finisher — runs on EVERY client from onDeath, so everyone sees it
+  const at = (t, fn) => schedule(t, fn), P = (dx = 0, dy = 0, dz = 0) => arr(V(p.x + dx, p.y + dy, p.z + dz));
+  switch (ms) {
+    case 'vessel': at(0.15, () => spawnFx('blackflash', { p: P(0, 1.6) })); at(0.55, () => spawnFx('blackflash', { p: P(0.6, 2.2, -0.4) })); at(0.95, () => { spawnFx('blackflash', { p: P(0, 1.8) }); fxRing(V(p.x, 0.2, p.z), 0xff2020, 0.5, 12, 0.6); }); break;
+    case 'honored': at(0.1, () => { fxSphere(V(p.x, p.y + 2, p.z), 0x05000c, 0.5, 9, 1.3, 0.85, false); burst(V(p.x, p.y + 2, p.z), 0xffffff, 40, 10, 0.08, 1.6, { drag: 0.5 }); }); at(0.4, () => fxRing(V(p.x, p.y + 2, p.z), 0x7cc8ff, 1, 14, 0.9, true, 0)); at(1.0, () => spawnFx('voidburst', { p: P(0, 2), big: 1 })); break;
+    case 'king': for (let i = 0; i < 22; i++) at(0.05 + i * 0.045, () => fxStreak(V(p.x + rand(-2, 2), p.y + rand(0.5, 3.5), p.z + rand(-2, 2)), V(rand(-1, 1), rand(-1, 1), rand(-1, 1)).normalize(), i % 3 ? 0xffffff : 0xff2244, rand(3, 6), 0.12, 0.3)); at(1.1, () => spawnFx('worldslash', { p: P(0, 1.8) })); break;
+    case 'shadows': at(0.05, () => spawnFx('shadowsink', { id: victimId, p: P() })); at(0.2, () => spawnFx('wolf', { p: P(-9, 0, 0), d: [1, 0, 0] })); at(0.45, () => spawnFx('wolf', { p: P(9, 0, 2), d: [-1, 0, 0] })); at(0.7, () => spawnFx('wolf', { p: P(0, 0, -9), d: [0, 0, 1] })); at(1.05, () => { spawnFx('shadowpop', { p: P() }); burst(V(p.x, p.y + 1, p.z), 0x0a0812, 40, 10, 0.4, 1, { dark: true, up: 8 }); }); break;
+    case 'gambler': at(0.1, () => spawnFx('coins', { p: P(0, 3) })); at(0.9, () => { spawnFx('jackpot', { p: P() }); for (let i = 0; i < 4; i++) burst(V(p.x, p.y + 4, p.z), 0xffd040, 20, 14, 0.2, 1.6, { g: 18, up: 12, drag: 0.6 }); }); break;
+    case 'blood': for (let i = 0; i < 14; i++) at(0.05 + i * 0.04, () => { const a = rand(0, 6.3); burst(V(p.x + Math.sin(a) * 7, p.y + rand(0.5, 4), p.z + Math.cos(a) * 7), 0xc0001c, 3, 0.1, 0.3, 0.6, { pull: V(p.x, p.y + 2, p.z), drag: 0, dark: true }); }); at(0.95, () => spawnFx('supernova', { p: P(0, 2) })); break;
+    case 'projection': for (let i = 0; i < 6; i++) at(0.08 + i * 0.13, () => { const a = i / 6 * Math.PI * 2; fxFrame(V(p.x + Math.sin(a) * 2.2, p.y, p.z + Math.cos(a) * 2.2), a, 0x5ef0ff, 0.9); }); at(0.9, () => spawnFx('freeze', { id: victimId, life: 1.2 })); at(1.1, () => { spawnFx('framehit', { p: P(0, 2) }); burst(V(p.x, p.y + 2, p.z), 0x5ef0ff, 30, 12, 0.18, 0.7); }); break;
+    case 'tempest': for (let i = 0; i < 6; i++) at(0.1 + i * 0.15, () => spawnFx('strike', { p: P(rand(-2.5, 2.5), 0, rand(-2.5, 2.5)) })); at(0.3, () => spawnFx('tornado', { p: P(), life: 1.4 })); at(1.0, () => spawnFx('strike', { p: P() })); break;
+    case 'frost': at(0.05, () => spawnFx('icecube', { id: victimId, life: 1.0 })); at(0.15, () => spawnFx('glacier', { p: P(), r: 5 })); at(1.05, () => { spawnFx('absolutezero', { p: P() }); burst(V(p.x, p.y + 2, p.z), 0xe6fbff, 50, 16, 0.2, 1.1, { g: 12 }); }); break;
+    case 'gravity': at(0.05, () => spawnFx('singularity', { p: P(0, 3), life: 1.1 })); at(1.1, () => spawnFx('voidburst', { p: P(0, 3), big: 1 })); break;
+  }
+}
+function startCine(ms, p, asVictim) {
+  const C = CINE[ms]; if (!C) return;
+  G.cine = { ms, p: p.clone(), t: 0, dur: 2.0, ang0: camCtl.yaw + (asVictim ? Math.PI : 0), dir: Math.random() < 0.5 ? 1 : -1, victim: asVictim };
+  lastCine = gameTime;
+  $('cineBars').classList.add('on'); $('cineSkip').style.display = 'block'; document.body.classList.add('cine');
+  const ov = $('cineOverlay'); ov.style.background = C.ov; ov.style.transition = 'opacity .25s'; ov.style.opacity = 1;
+  const tx = $('cineText'); tx.querySelector('b').textContent = C.t; tx.querySelector('b').style.color = C.c; tx.querySelector('span').textContent = asVictim ? 'YOU WERE FINISHED' : C.s.toUpperCase();
+  setTimeout(() => { if (G.cine) tx.classList.add('on'); }, 250);
+  if (ms === 'gambler') { const r = $('slotReels'); r.style.display = 'flex'; const sym = ['7', '🍒', '💎', 'BAR', '🔔', '⭐']; let n = 0; const iv = setInterval(() => { n++; [...r.children].forEach((d, i) => d.textContent = n > 6 + i * 3 ? '7' : sym[(Math.random() * sym.length) | 0]); if (n > 14) clearInterval(iv); }, 60); }
+  SFX.play(ms === 'gambler' ? 'sting' : 'awaken');
+}
+function endCine() {
+  if (!G.cine) return; G.cine = null;
+  document.body.classList.remove('cine'); $('cineBars').classList.remove('on'); $('cineText').classList.remove('on'); $('cineSkip').style.display = 'none'; $('cineOverlay').style.opacity = 0; $('slotReels').style.display = 'none';
+  camera.up.set(0, 1, 0);
+}
+function updateCine(rdt) { if (!G.cine) return; G.cine.t += rdt; if (G.cine.t >= G.cine.dur) endCine(); }
+function cineCamera(dt) {
+  const C = G.cine, k = Math.min(1, C.t / C.dur), ms = C.ms;
+  let ang = C.ang0 + C.t * 0.9 * C.dir, r = lerp(10, 6, Math.min(1, k * 1.4)), h = 2.6;
+  if (ms === 'projection') { ang = C.ang0 + Math.floor(C.t / 0.22) * 0.6 * C.dir; r = 7; }
+  else if (ms === 'gravity') { r = lerp(13, 3.8, k); h = 1.5 + k * 3; }
+  else if (ms === 'tempest') { h = 0.6; r = lerp(9, 6.5, k); }
+  else if (ms === 'vessel') { r = k < 0.25 ? lerp(12, 4.2, k / 0.25) : 4.2 + (k - 0.25) * 4; }
+  else if (ms === 'honored') { ang = C.ang0 + C.t * 0.35 * C.dir; h = 3.4; }
+  else if (ms === 'frost') { h = 4 - k * 2; }
+  const tgt = V(C.p.x, C.p.y + 1.6, C.p.z);
+  camera.position.set(tgt.x + Math.sin(ang) * r, Math.max(0.4, C.p.y + h), tgt.z + Math.cos(ang) * r);
+  if (ms === 'gravity') camera.up.set(Math.sin(k * 1.2) * 0.25, 1, 0).normalize(); else camera.up.set(0, 1, 0);
+  camera.lookAt(tgt); camLook.copy(tgt);
+  if (ms === 'vessel' && C.t > 0.1 && C.t < 1.2 && Math.floor(C.t * 10) % 4 === 0) camera.position.add(V(rand(-1, 1), rand(-1, 1), rand(-1, 1)).multiplyScalar(0.25));
+}
+addEventListener('keydown', e => { if (G.cine && (e.code === 'Space' || e.code === 'Escape' || e.code === 'Enter')) { e.preventDefault(); endCine(); } }, true);
+addEventListener('mousedown', () => { if (G.cine && G.cine.t > 0.4) endCine(); }, true);
+
 /* ======================= MAIN LOOP ======================= */
 let last = performance.now(), netAcc = 0, menuT = 0;
 function loop(now) {
@@ -4222,12 +4603,14 @@ function loop(now) {
   }
   if (G.paused && G.mode === 'solo') { updateHUD(0); renderer.render(scene, camera); return; }
   let dt = rdt; if (G.hitstop > 0) { G.hitstop -= rdt; dt = rdt * 0.06; }
+  if (G.cine && G.mode === 'solo' && G.cine.t < 1.5) dt *= 0.35;
+  updateCine(rdt); if (G.cine && G.me && G.me.alive && !G.cine.victim) G.me.iframeT = Math.max(G.me.iframeT, 0.25);
   gameTime += dt;
   updateRepairs(rdt);
   updateSchedule(dt);
   const me = G.me;
   if (isAuth()) { hostEnvTick(rdt); hostPickupTick(rdt); hostMeteorTick(rdt); bossHostTick(); if (G.gm === 'duel') duelHostTick(rdt); if (G.gm === 'koth') kothHostTick(rdt); }
-  const it = G.frozen || chatOpen ? (localIntent(rdt), emptyIntent()) : localIntent(rdt);
+  const it = G.frozen || chatOpen || G.cine ? (localIntent(rdt), emptyIntent()) : localIntent(rdt);
   curBreaker = me; simFighter(me, dt, it); curBreaker = null;
   if (G.gm === 'training') { if (G.train.infcd) { me.cd = [0, 0, 0, 0]; me.dashCd = 0; } if (G.train.instaw && !me.awakened) me.meter = 100; }
   if (me.lastActionFrame === frame) clearBuffers(me.lastActionKind);
@@ -4250,11 +4633,12 @@ initProgressUI();
 initTouch();
 setEnv('noon', true);
 checkTitles();
+if (!Profiles.data.remember || !Profiles.cur) showLogin(true); else { Profiles.cur.lastPlayed = Date.now(); Profiles.save(); Backups.push(Profiles.cur); }
 $('btnResume').onclick = () => { setPaused(false); if (!lockFailed) requestLock(); };
 $('btnPauseLeave').onclick = () => { setPaused(false); backToMenu(''); };
 refreshProfileUI();
 startDemo();
-window.addEventListener('beforeunload', () => { Presence.stop(); Net.leave(); });
+window.addEventListener('beforeunload', () => { recordSession(); Presence.stop(); Net.leave(); });
 window.__ldStep && window.__ldStep(85, 'COMPILING SHADERS');
 if (typeof Peer === 'undefined') setNetMsg('PeerJS did not load — online play unavailable. Solo still works.', true);
 setTimeout(() => {
@@ -4262,7 +4646,7 @@ setTimeout(() => {
   requestAnimationFrame(loop);
   setTimeout(() => window.__ldDone && window.__ldDone(), 120);
 }, 30);
-window.__game = { G_env, combatants, MOVESETS, spawnBoss, startMeteor, hostSpawnPickup, setEnv, pickups, onChat, saveKOCard, randomOpenSpot, lmb: () => { buf.m1 = 0.3; }, G, Net, Profiles, camCtl, Settings, DIFF, dealHit, Presence, stat, breakBlock, blocks: () => blocks, startGame, backToMenu };
+window.__game = { startCine, Backups, showLogin, G_env, combatants, MOVESETS, spawnBoss, startMeteor, hostSpawnPickup, setEnv, pickups, onChat, saveKOCard, randomOpenSpot, lmb: () => { buf.m1 = 0.3; }, G, Net, Profiles, camCtl, Settings, DIFF, dealHit, Presence, stat, breakBlock, blocks: () => blocks, startGame, backToMenu };
 </script>
 </body>
 </html>
