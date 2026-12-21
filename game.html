@@ -244,6 +244,17 @@ textarea{width:100%;height:70px;resize:none;font-family:Consolas,monospace;font-
 #cineSkip{position:fixed;right:18px;bottom:calc(11vh + 10px);z-index:17;font-size:11px;color:#aaa;font-weight:700;letter-spacing:2px;display:none}
 #slotReels{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:17;display:none;gap:10px;pointer-events:none}
 #slotReels div{width:90px;height:110px;background:linear-gradient(#222,#000);border:4px solid #ffd36a;border-radius:12px;font-size:70px;font-weight:900;color:#4dff9a;display:flex;align-items:center;justify-content:center;text-shadow:0 0 18px #4dff9a}
+#btnAdmin{display:none;background:#2a1844;border:1px solid #6a4caf}#btnAdmin.show{display:inline-block}
+#adminModal .panel{width:min(640px,95vw)}
+#adminModal h2{font-size:11px;letter-spacing:2px;color:#b89cff;margin:12px 0 6px}
+.admGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.admT{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#161326;border:1px solid rgba(160,120,255,.2);border-radius:9px;padding:8px 10px;font-size:12px;font-weight:700;cursor:pointer}
+.admT.on{background:#3a2a66;border-color:#9f6bff}
+.admT .pip{width:30px;height:16px;border-radius:9px;background:#333;position:relative;flex:none;transition:background .15s}
+.admT.on .pip{background:#9f6bff}.admT .pip:after{content:'';position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:left .15s}.admT.on .pip:after{left:16px}
+.admBtns{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
+.admBtns .btn{padding:8px 6px;font-size:12px}
+#adminModal select,#adminModal input{font-size:12px;padding:6px 8px}
 #loadErr{position:fixed;left:50%;top:10px;transform:translateX(-50%);background:#a22;padding:8px 14px;border-radius:8px;z-index:50;font-weight:700}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
@@ -295,7 +306,7 @@ textarea{width:100%;height:70px;resize:none;font-family:Consolas,monospace;font-
     <div class="panel">
       <h2>PLAY</h2>
       <div class="setRow"><label>MODE</label><div class="modeBtns" id="modeBtns"><button class="btn" data-m="ffa">FFA</button><button class="btn" data-m="duel">1v1 Duel</button><button class="btn" data-m="koth">KOTH</button></div></div>
-      <div class="setRow"><label>RAID BOSS</label><input type="checkbox" id="setBoss"><span style="font-weight:600;color:#9aa">Giant boss event every 10 min (you host)</span></div>
+      <div class="setRow" id="bossSetRow"><label>👑 RAID BOSS</label><input type="checkbox" id="setBoss"><span style="font-weight:600;color:#9aa">Admin only · hourly giant boss while you host</span></div>
       <div class="setRow"><label>BOT DIFFICULTY</label><div class="diffBtns" id="diffBtns"><button class="btn" data-d="easy">Easy</button><button class="btn" data-d="normal">Normal</button><button class="btn" data-d="hard">Hard</button></div></div>
       <div class="row"><select id="dummyCount"><option value="1">1 AI Dummy</option><option value="2">2 AI Dummies</option><option value="3">3 AI Dummies</option></select></div>
       <button class="btn big red" id="btnSolo">PLAY VS AI DUMMY</button>
@@ -316,6 +327,7 @@ textarea{width:100%;height:70px;resize:none;font-family:Consolas,monospace;font-
     <button class="btn small" id="btnLeave">⟵ Leave</button>
     <div class="chip hidden" id="roomBox">Room <b id="roomCode">----</b><button class="btn small" id="btnCopyRoom">Copy</button></div>
     <div class="chip" id="netInfo">Solo</div>
+    <button class="btn small" id="btnAdmin">👑 ADMIN</button>
     <div class="chip" id="modeInfo">Free-for-All</div>
     <div class="chip" id="zoneInfo">CENTRAL COURTYARD</div>
     <div class="chip" id="rebuildInfo">🧱 Arena intact</div>
@@ -353,7 +365,7 @@ textarea{width:100%;height:70px;resize:none;font-family:Consolas,monospace;font-
     <div class="msGrid" style="justify-content:flex-start"><button class="btn" data-sp="idle">+ Idle</button><button class="btn" data-sp="block">+ Blocking</button><button class="btn" data-sp="counter">+ Counter-Attacking</button><button class="btn" data-sp="dodge">+ Dodging</button><button class="btn" id="btnClearDummies">Clear Dummies</button></div>
     <div class="setRow"><label>Infinite CDs</label><input type="checkbox" id="tInf"><label style="width:auto;margin-left:10px">Instant Awakening</label><input type="checkbox" id="tAwk"><label style="width:auto;margin-left:10px">Hitboxes</label><input type="checkbox" id="tHit"></div>
   </div>
-  <div id="bossBox" class="hidden"><h2 style="margin-top:14px">RAID BOSS</h2><div class="setRow"><label>Boss events</label><input type="checkbox" id="pBoss"><button class="btn small" id="btnSummon">Summon now</button></div></div>
+  <div id="bossBox" class="hidden"><h2 style="margin-top:14px">👑 ADMIN</h2><div class="setRow"><label>Hourly boss</label><input type="checkbox" id="pBoss"><button class="btn small green" id="btnSummon">Summon</button><button class="btn small red" id="btnUnsummon">Unsummon</button></div><button class="btn" id="btnOpenAdmin" style="width:100%;margin-top:6px;background:#3a2a66">⚙ OPEN ADMIN PANEL</button></div>
   <div class="row" style="margin-top:12px"><button class="btn" style="flex:1" id="btnKOCard">📸 Save KO Card</button><button class="btn" style="flex:1" id="btnPauseSettings">⚙ SETTINGS</button></div>
   <button class="btn big" id="btnPauseLeave">LEAVE MATCH</button>
 </div></div>
@@ -398,7 +410,7 @@ textarea{width:100%;height:70px;resize:none;font-family:Consolas,monospace;font-
     <div style="font-size:11px;letter-spacing:2px;color:#8f96ad;font-weight:800;margin-bottom:8px" id="lgPickLabel">OR TAP AN ACCOUNT ON THIS DEVICE</div>
     <div class="accGrid" id="accGrid"></div>
     <div class="row" style="justify-content:center"><button class="btn" id="lgImport">📥 Import save code / file</button><button class="btn" id="lgReceive">📲 Receive from another device</button></div>
-    <label style="font-size:12px;color:#9aa;font-weight:700;display:inline-flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="lgRemember"> Remember me on this device (skip this screen)</label>
+    <label style="font-size:12px;color:#9aa;font-weight:700;display:inline-flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="lgRemember"> Stay logged in on this device</label>
   </div>
   <div id="loginForm" class="formBox hidden"></div>
   <div class="msg" id="loginMsg" style="text-align:center"></div>
@@ -410,6 +422,20 @@ textarea{width:100%;height:70px;resize:none;font-family:Consolas,monospace;font-
 </div></div>
 <input type="file" id="fileIn" accept=".json,.txt,application/json" class="hidden">
 <div id="cineBars"></div><div id="cineOverlay"></div><div id="cineText"><b></b><span></span></div><div id="cineSkip">PRESS SPACE TO SKIP</div><div id="slotReels"><div>7</div><div>7</div><div>7</div></div>
+<div id="adminModal" class="modal hidden"><div class="panel">
+  <h1>👑 ADMIN PANEL <button class="btn small" id="btnCloseAdmin">Close ✕</button></h1>
+  <div style="font-size:12px;color:#9aa;margin-bottom:6px">Cheats affect you and the world. Full control works in Solo, Training and rooms you host.</div>
+  <h2>TOGGLES</h2><div class="admGrid" id="admToggles"></div>
+  <h2>SELF</h2><div class="admBtns"><button class="btn green" id="aHeal">❤ Full Heal</button><button class="btn" id="aAwaken">⭐ Awaken Now</button><button class="btn" id="aTpCenter">🎯 TP to Center</button><button class="btn" id="aReset">♻ Reset Cooldowns</button></div>
+  <div class="setRow" style="margin-top:6px"><label>Become</label><select id="aMsSel" style="flex:1"></select><button class="btn" id="aSetMs">Switch moveset now</button></div>
+  <h2>BOTS</h2><div class="setRow"><select id="aBotMs" style="flex:1"></select><select id="aBotBeh" style="flex:1"><option value="normal">Fights</option><option value="idle">Idle</option><option value="block">Blocking</option><option value="counter">Counter</option><option value="dodge">Dodging</option></select></div>
+  <div class="admBtns" style="margin-top:6px"><button class="btn" id="aSpawnBot">＋ Spawn Bot</button><button class="btn" id="aSpawn3">＋ Spawn 3</button><button class="btn red" id="aClearBots">✖ Clear Bots</button></div>
+  <h2>BOSS &amp; EVENTS</h2><div class="admBtns"><button class="btn green" id="aBoss">☠ Summon Boss</button><button class="btn red" id="aUnboss">Unsummon Boss</button><button class="btn" id="aMeteor">☄ Drop Meteor</button><button class="btn" id="aOrb">🟣 Mega Orb</button></div>
+  <h2>WORLD</h2><div class="admBtns" id="admWeather"></div>
+  <div class="admBtns" style="margin-top:6px"><button class="btn" id="aRepair">🧱 Repair Arena</button><button class="btn" id="aBroadcast">📣 Broadcast</button></div>
+  <h2>ECONOMY (your account)</h2><div class="admBtns"><button class="btn" id="aCoins">+1000 🪙</button><button class="btn" id="aXp">+Level</button><button class="btn" id="aUnlockAll">Unlock all cosmetics</button></div>
+  <div class="msg" id="admMsg"></div>
+</div></div>
 <div id="toast"></div>
 <div id="hitArcs"></div>
 <div id="countdown"></div>
@@ -462,7 +488,7 @@ const dirFromYaw = y => V(Math.sin(y), 0, Math.cos(y));
 const yawFromDir = d => Math.atan2(d.x, d.z);
 function angleLerp(a, b, t) { let d = b - a; d = Math.atan2(Math.sin(d), Math.cos(d)); return a + d * t; }
 function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-let G_env;
+let G_env, G_adm;
 const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function distPointSeg(p, a, b) { const ab = b.clone().sub(a); const t = clamp(p.clone().sub(a).dot(ab) / ab.lengthSq(), 0, 1); return a.clone().addScaledVector(ab, t).distanceTo(p); }
 function copyText(text) {
@@ -482,7 +508,12 @@ const MOVESETS = {
       { n: 'Divergent Fist', cd: 7, d: 'Punch with delayed second impact', i: '✊' },
       { n: 'Manji Kick', cd: 12, d: 'Counter stance into launching kick', i: '🦵' }
     ],
-    awk: { n: 'Black Flash', d: 'Divergent Fist becomes Black Flash; stronger Cursed Strike', i: '⚫' }, awkSlot: { 2: 'Black Flash' }
+    awk: { n: 'Black Flash', d: 'Divergent Fist becomes Black Flash; stronger Cursed Strike', i: '⚫' }, awkSlot: { 2: 'Black Flash' }, awkAbilities: [
+      { n: 'Black Flash', cd: 5, d: 'Instant black-flash lunge', i: '⚫' },
+      { n: 'Divergent Barrage', cd: 6, d: 'Flurry ending in a black flash', i: '✊' },
+      { n: 'Cleaving Spin', cd: 7, d: 'Spinning cursed-energy cleave', i: '💢' },
+      { n: 'Manji Reversal', cd: 8, d: 'Counter into a launching kick', i: '🦵' }
+    ]
   },
   honored: {
     name: 'Honored', tag: 'Limitless · control space at any range',
@@ -493,7 +524,12 @@ const MOVESETS = {
       { n: 'Rapid Punches', cd: 11, d: 'Teleport to target, then flurry', i: '🤜' },
       { n: 'Limitless Dodge', cd: 12, d: 'Counter: blink behind and strike', i: '♾️' }
     ],
-    awk: { n: 'Hollow Purple', d: 'Reversal Red becomes a devastating purple blast', i: '🟣' }, awkSlot: { 1: 'Hollow Purple' }
+    awk: { n: 'Hollow Purple', d: 'Reversal Red becomes a devastating purple blast', i: '🟣' }, awkSlot: { 1: 'Hollow Purple' }, awkAbilities: [
+      { n: 'Hollow Purple', cd: 7, d: 'Imaginary-mass blast', i: '🟣' },
+      { n: 'Blue Collapse', cd: 6, d: 'Attractive orb that implodes', i: '🔵' },
+      { n: 'Red Nova', cd: 7, d: 'Repelling nova around you', i: '🔴' },
+      { n: 'Void Step', cd: 8, d: 'Teleport flurry', i: '♾️' }
+    ]
   },
   king: {
     name: 'King', tag: 'Slasher · cuts through everything',
@@ -504,7 +540,12 @@ const MOVESETS = {
       { n: 'Rush', cd: 9, d: 'Dash through; delayed slashes', i: '💨' },
       { n: 'World Guard', cd: 12, d: 'Counter: slashing knockback burst', i: '🛡️' }
     ],
-    awk: { n: 'Flame Arrow', d: 'Dismantle becomes an exploding flaming arrow', i: '🏹' }, awkSlot: { 0: 'Flame Arrow' }
+    awk: { n: 'Flame Arrow', d: 'Dismantle becomes an exploding flaming arrow', i: '🏹' }, awkSlot: { 0: 'Flame Arrow' }, awkAbilities: [
+      { n: 'Flame Arrow', cd: 6, d: 'Exploding flaming arrow', i: '🏹' },
+      { n: 'Dismantle Fan', cd: 6, d: 'Three fanned flying slashes', i: '⚔️' },
+      { n: 'Cleave Storm', cd: 7, d: 'Rush and carve the target', i: '🗡️' },
+      { n: 'Fuga', cd: 8, d: 'Fire-burst counter', i: '🔥' }
+    ]
   },
   shadows: {
     name: 'Ten Shadows', tag: 'Summoner · shikigami from the dark',
@@ -515,7 +556,12 @@ const MOVESETS = {
       { n: 'Lightning Dive', cd: 10, d: 'Leap and crash down in a lightning AoE', i: '⚡' },
       { n: 'Shadow Dodge', cd: 10, d: 'Sink into shadow (i-frames), burst out', i: '🌑' }
     ],
-    awk: { n: 'Mahoraga Wheel', d: 'Adapts: take 40% less damage; Lightning Dive becomes Mahoraga Slam', i: '☸️' }, awkSlot: { 2: 'Mahoraga Slam' }
+    awk: { n: 'Mahoraga Wheel', d: 'Adapts: take 40% less damage; Lightning Dive becomes Mahoraga Slam', i: '☸️' }, awkSlot: { 2: 'Mahoraga Slam' }, awkAbilities: [
+      { n: 'Mahoraga Slam', cd: 7, d: 'Wheel-charged ground slam', i: '☸️' },
+      { n: 'Divine Dogs', cd: 6, d: 'Twin shadow-wolf dashes', i: '🐺' },
+      { n: 'Nue Dive', cd: 7, d: 'Lightning dive from above', i: '⚡' },
+      { n: 'Adaptation', cd: 8, d: 'Adaptive counter stance', i: '🌑' }
+    ]
   },
   gambler: {
     name: 'Gambler', tag: 'Trickster · traps, bounces and fever',
@@ -526,7 +572,12 @@ const MOVESETS = {
       { n: 'Punch Flurry', cd: 9, d: 'Rapid forward punch barrage', i: '👊' },
       { n: 'Fever Counter', cd: 12, d: 'Counter: strike back and gain meter', i: '🎰' }
     ],
-    awk: { n: 'Jackpot', d: 'Regenerate HP constantly and abilities recharge 2.5x faster', i: '💰' }, awkSlot: {}
+    awk: { n: 'Jackpot', d: 'Regenerate HP constantly and abilities recharge 2.5x faster', i: '💰' }, awkSlot: {}, awkAbilities: [
+      { n: 'All-In Ball', cd: 6, d: 'Giant bouncing reserve ball', i: '🎱' },
+      { n: 'Double Shutter', cd: 7, d: 'Two snapping traps', i: '🚪' },
+      { n: 'Fever Barrage', cd: 6, d: 'Long rushing punch barrage', i: '👊' },
+      { n: 'Lucky Seven', cd: 8, d: 'Seven chaotic projectiles', i: '🎰' }
+    ]
   },
   blood: {
     name: 'Blood Manipulator', tag: 'Ranged · pierce and pressure',
@@ -537,7 +588,12 @@ const MOVESETS = {
       { n: 'Flowing Red Scale', cd: 14, d: 'Speed and damage boost for 6s', i: '💢' },
       { n: 'Supernova', cd: 12, d: 'Blood orbs explode all around you', i: '✴️' }
     ],
-    awk: { n: 'Wide Beam', d: 'Piercing Blood becomes a massive wide beam', i: '🌋' }, awkSlot: { 0: 'Wide Piercing Blood' }
+    awk: { n: 'Wide Beam', d: 'Piercing Blood becomes a massive wide beam', i: '🌋' }, awkSlot: { 0: 'Wide Piercing Blood' }, awkAbilities: [
+      { n: 'Wide Piercing Blood', cd: 7, d: 'Enormous wide beam', i: '🌋' },
+      { n: 'Crimson Storm', cd: 5, d: 'Rapid blood-orb barrage', i: '🩸' },
+      { n: 'Blood Edge', cd: 8, d: 'Dash into a supernova', i: '💢' },
+      { n: 'Piercing Rain', cd: 7, d: 'Blood orbs rain from above', i: '🔴' }
+    ]
   },
   projection: {
     name: 'Projection', tag: 'Speedster · 24 frames per second',
@@ -548,7 +604,12 @@ const MOVESETS = {
       { n: 'Multi-Angle', cd: 11, d: 'Strike from five angles around a target', i: '🌀' },
       { n: 'Afterimage', cd: 11, d: 'Counter: leave an afterimage and strike', i: '👥' }
     ],
-    awk: { n: 'Hyper Speed', d: 'Move and recover far faster; faster M1s', i: '⏩' }, awkSlot: {}
+    awk: { n: 'Hyper Speed', d: 'Move and recover far faster; faster M1s', i: '⏩' }, awkSlot: {}, awkAbilities: [
+      { n: 'Max Frames', cd: 6, d: 'Five-step frame blitz', i: '🎞️' },
+      { n: 'Freeze Burst', cd: 7, d: 'Freeze everyone nearby', i: '🧊' },
+      { n: 'All-Angle', cd: 7, d: 'Strike from every angle', i: '🌀' },
+      { n: 'Afterimage Cut', cd: 8, d: 'Afterimage counter', i: '👥' }
+    ]
   },
   tempest: {
     name: 'Tempest', tag: 'Stormcaller · wind and lightning',
@@ -559,7 +620,12 @@ const MOVESETS = {
       { n: 'Tornado Lift', cd: 10, d: 'Twister that lifts and juggles enemies', i: '🌪️' },
       { n: 'Thunder Step', cd: 8, d: 'Blink forward, shocking everyone passed', i: '🌩️' }
     ],
-    awk: { n: 'Supercell Domain', d: 'Lightning strikes nearby enemies; Wind Blade becomes Storm Blade', i: '⛈️' }, awkSlot: { 0: 'Storm Blade' }
+    awk: { n: 'Supercell Domain', d: 'Lightning strikes nearby enemies; Wind Blade becomes Storm Blade', i: '⛈️' }, awkSlot: { 0: 'Storm Blade' }, awkAbilities: [
+      { n: 'Storm Blade', cd: 6, d: 'Lightning-charged wind blade', i: '⛈️' },
+      { n: 'Chain Lightning', cd: 6, d: 'Tether that forks to others', i: '⚡' },
+      { n: 'Hurricane', cd: 8, d: 'Enormous lifting tornado', i: '🌪️' },
+      { n: 'Thunder God', cd: 7, d: 'Long blinking thunder line', i: '🌩️' }
+    ]
   },
   frost: {
     name: 'Frost Monarch', tag: 'Controller · slow, freeze, shatter',
@@ -570,7 +636,12 @@ const MOVESETS = {
       { n: 'Glacier Spike', cd: 10, d: 'Ice pillar erupts under the target', i: '🏔️' },
       { n: 'Cryoshield', cd: 12, d: 'Counter: freeze the attacker solid', i: '🛡️' }
     ],
-    awk: { n: 'Absolute Zero', d: 'Freezes everything nearby; all hits slow; Glacier Spike becomes Glacial Cathedral', i: '❄️' }, awkSlot: { 2: 'Glacial Cathedral' }
+    awk: { n: 'Absolute Zero', d: 'Freezes everything nearby; all hits slow; Glacier Spike becomes Glacial Cathedral', i: '❄️' }, awkSlot: { 2: 'Glacial Cathedral' }, awkAbilities: [
+      { n: 'Glacial Cathedral', cd: 7, d: 'Huge erupting spike field', i: '❄️' },
+      { n: 'Blizzard', cd: 6, d: 'Volley of ice lances', i: '🧊' },
+      { n: 'Permafrost', cd: 7, d: 'Slowing frost shockwave', i: '⛸️' },
+      { n: 'Zero Freeze', cd: 8, d: 'Freeze-solid counter', i: '🛡️' }
+    ]
   },
   gravity: {
     name: 'Void User', tag: 'Gravity · pull, crush, float',
@@ -581,7 +652,80 @@ const MOVESETS = {
       { n: 'Pebble Barrage', cd: 8, d: 'Rip up stones and fire them', i: '🪨' },
       { n: 'Zero-G Float', cd: 10, d: 'Launch yourself and nearby foes, float down slowly', i: '🪐' }
     ],
-    awk: { n: 'Singularity', d: 'Black hole pulls everyone in then detonates; Gravity Well becomes Event Horizon', i: '🕳️' }, awkSlot: { 0: 'Event Horizon' }
+    awk: { n: 'Singularity', d: 'Black hole pulls everyone in then detonates; Gravity Well becomes Event Horizon', i: '🕳️' }, awkSlot: { 0: 'Event Horizon' }, awkAbilities: [
+      { n: 'Event Horizon', cd: 8, d: 'Black hole that implodes', i: '🕳️' },
+      { n: 'Meteor Crush', cd: 7, d: 'Gravity-slammed meteor', i: '⬇️' },
+      { n: 'Asteroid Field', cd: 6, d: 'Storm of hurled stones', i: '🪨' },
+      { n: 'Collapse', cd: 7, d: 'Pull-in then float nova', i: '🪐' }
+    ]
+  },
+  flame: {
+    name: 'Disaster Flame', tag: 'Volcano · eruptions and meteors',
+    shirt: 0x3a1410, pants: 0x1c0c08, accent: 0xff6a1a, skin: 0xe8b48c, glow: 0xff6a1a, css: '#ff8a3c',
+    abilities: [
+      { n: 'Ember Shot', cd: 6, d: 'Blast of fire in a cone', i: '🔥' },
+      { n: 'Eruption', cd: 9, d: 'Volcano erupts under the target', i: '🌋' },
+      { n: 'Fire Dash', cd: 8, d: 'Dash leaving a burning trail', i: '💨' },
+      { n: 'Ember Guard', cd: 12, d: 'Counter: burst of flame', i: '🛡️' }
+    ],
+    awk: { n: 'Maximum Meteor', d: 'Eruption becomes a falling meteor; everything burns hotter', i: '☄️' }, awkSlot: { 1: 'Maximum Meteor' },
+    awkAbilities: [
+      { n: 'Great Ember', cd: 5, d: 'Wide searing blast', i: '🔥' },
+      { n: 'Maximum Meteor', cd: 7, d: 'Call a meteor onto the target', i: '☄️' },
+      { n: 'Fire Nova', cd: 6, d: 'Explosive ring of flame', i: '🌋' },
+      { n: 'Inferno Guard', cd: 8, d: 'Counter: fiery eruption', i: '🛡️' }
+    ]
+  },
+  soul: {
+    name: 'Soul Shaper', tag: 'Transfiguration · touch and reshape',
+    shirt: 0x6a6f78, pants: 0x3a3f48, accent: 0x5ab8ff, skin: 0xcfd4dc, glow: 0x5ab8ff, css: '#8fb8e0',
+    abilities: [
+      { n: 'Soul Touch', cd: 7, d: 'Reshaping touch that stuns hard', i: '👐' },
+      { n: 'Body Repel', cd: 9, d: 'Shove everyone back around you', i: '💥' },
+      { n: 'Clone Rush', cd: 8, d: 'Blitz through with an afterimage', i: '👥' },
+      { n: 'Lapse Guard', cd: 12, d: 'Counter: blink and strike', i: '🌀' }
+    ],
+    awk: { n: 'Instant Spirit Body', d: 'Perfect body: faster, harder-hitting touches', i: '✨' }, awkSlot: {},
+    awkAbilities: [
+      { n: 'Transfigure Barrage', cd: 5, d: 'Rapid reshaping blows', i: '👐' },
+      { n: 'Soul Wave', cd: 6, d: 'Wave of distorted souls', i: '🌊' },
+      { n: 'Polymorph Slam', cd: 7, d: 'Leap and reshape the ground', i: '💥' },
+      { n: 'Spirit Guard', cd: 8, d: 'Counter: afterimage strike', i: '🌀' }
+    ]
+  },
+  reaper: {
+    name: 'Reaper', tag: 'Death · drain and reap souls',
+    shirt: 0x14121c, pants: 0x0c0a12, accent: 0x9f90ff, skin: 0xc8c2d4, glow: 0x9f90ff, css: '#a99cff',
+    abilities: [
+      { n: 'Reaping Slash', cd: 6, d: 'Wide scythe arc of dark energy', i: '🌙' },
+      { n: 'Soul Drain', cd: 9, d: 'Pull a soul in and leech it', i: '💜' },
+      { n: 'Death Spin', cd: 8, d: 'Spinning scythe around you', i: '🌀' },
+      { n: 'Grim Guard', cd: 12, d: 'Counter: reap the attacker', i: '🛡️' }
+    ],
+    awk: { n: 'Soul Harvest', d: 'Drains heal you; scythes cut wider and deeper', i: '☠️' }, awkSlot: {},
+    awkAbilities: [
+      { n: "Reaper's Scythe", cd: 5, d: 'Huge soul-rending slash', i: '🌙' },
+      { n: 'Mass Drain', cd: 6, d: 'Pull in everyone near and leech', i: '💜' },
+      { n: 'Death Nova', cd: 7, d: 'Explosion of reaping energy', i: '💀' },
+      { n: 'Grim Counter', cd: 8, d: 'Counter: soul-rend', i: '🛡️' }
+    ]
+  },
+  boogie: {
+    name: 'Boogie', tag: 'Rhythm · swap, smash, keep the beat',
+    shirt: 0x202830, pants: 0x14181e, accent: 0xff8a3c, skin: 0xd8a884, glow: 0xff8a3c, css: '#ff9a4c',
+    abilities: [
+      { n: 'Boogie Clap', cd: 8, d: 'Clap: swap places with the target', i: '👏' },
+      { n: 'Heavy Blow', cd: 7, d: 'Launching haymaker', i: '🥊' },
+      { n: 'Battering Rush', cd: 9, d: 'Rush in with pummeling blows', i: '💨' },
+      { n: 'Beat Guard', cd: 12, d: 'Counter: rhythmic knockback', i: '🛡️' }
+    ],
+    awk: { n: 'Perfect Rhythm', d: 'Faster claps and M1s; harder smashes', i: '🎵' }, awkSlot: {},
+    awkAbilities: [
+      { n: 'Clap Barrage', cd: 5, d: 'Swap and pummel repeatedly', i: '👏' },
+      { n: 'Finisher Smash', cd: 6, d: 'Ground-shaking haymaker', i: '🥊' },
+      { n: 'Rush Storm', cd: 7, d: 'Dash through with a flurry', i: '💨' },
+      { n: 'Encore Guard', cd: 8, d: 'Counter: double knockback', i: '🛡️' }
+    ]
   }
 };
 const MS_KEYS = Object.keys(MOVESETS);
@@ -590,6 +734,8 @@ const ARENA = 78;
 
 /* ======================= PROFILES ======================= */
 const SAVE_KEY = 'cursedclash_profiles_v1';
+const OWNER_KEY = 'cursed-owner-2026';   // CHANGE THIS to your own secret, keep it private — only someone who types it can unlock Admin
+function isAdmin() { return !!(Profiles.cur && Profiles.cur.admin); }
 const AVATARS = ['🔥', '⚡', '🌀', '👑', '🐺', '🎲', '🩸', '🎞️', '🌪️', '❄️', '🕳️', '👊', '🗡️', '🐉', '💀', '🌸'];
 const AV_COLORS = ['#ff5a3c', '#ffd36a', '#4dff9a', '#5ab8ff', '#a77bff', '#ff4fa0', '#7fe0ff', '#e8e8e8'];
 function cyrb53(str, seed = 0) { let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed; for (let i = 0; i < str.length; i++) { const ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return 4294967296 * (2097151 & h2) + (h1 >>> 0); }
@@ -610,7 +756,12 @@ const Profiles = {
     for (const k of Object.keys(this.data.profiles)) this.data.profiles[k] = this.sanitize(this.data.profiles[k], k);
     if (!Object.keys(this.data.profiles).length) { const n = 'Player' + Math.floor(1000 + Math.random() * 9000); this.data.profiles[n] = this.blank(n); this.data.current = n; }
     if (!this.data.profiles[this.data.current]) this.data.current = Object.keys(this.data.profiles)[0];
-    if (typeof this.data.remember !== 'boolean') this.data.remember = false;
+    if (typeof this.data.remember !== 'boolean') this.data.remember = true;
+    if (typeof this.data.loggedInOnce !== 'boolean') this.data.loggedInOnce = false;
+    if (this.data.rememberV !== 2) {   // upgrade: existing players who've already played stay logged in
+      const played = Object.values(this.data.profiles).some(x => (x.level > 1) || (x.kills > 0) || (x.playTime > 0) || (x.history && x.history.length));
+      this.data.remember = true; this.data.loggedInOnce = played; this.data.rememberV = 2;
+    }
     this.save();
   },
   rename(oldN, newN) {
@@ -623,7 +774,7 @@ const Profiles = {
     const b = this.blank(name);
     if (!p || typeof p !== 'object') return b;
     const num = v => (typeof v === 'number' && isFinite(v) && v >= 0) ? Math.floor(v) : 0;
-    b.wins = num(p.wins); b.losses = num(p.losses); b.kills = num(p.kills); b.deaths = num(p.deaths); b.bestStreak = num(p.bestStreak);
+    b.wins = num(p.wins); b.losses = num(p.losses); b.kills = num(p.kills); b.deaths = num(p.deaths); b.bestStreak = num(p.bestStreak); b.admin = p.admin === true;
     if (typeof p.friendCode === 'string' && /^[A-Z0-9]{8}$/.test(p.friendCode)) b.friendCode = p.friendCode;
     if (p.avatar && AVATARS.includes(p.avatar.e)) b.avatar.e = p.avatar.e;
     if (p.avatar && AV_COLORS.includes(p.avatar.c)) b.avatar.c = p.avatar.c;
@@ -675,6 +826,7 @@ const Profiles = {
     return this.importObj(obj);
   },
   importObj(obj) {
+    if (obj && typeof obj === 'object') delete obj.admin;
     if (!obj || typeof obj.name !== 'string' || !this.validName(obj.name.trim())) return { err: 'Save code has no valid username' };
     const name = obj.name.trim();
     const existed = !!this.data.profiles[name];
@@ -712,16 +864,23 @@ function keyName(code) {
 }
 
 /* ======================= PROGRESSION, QUESTS & COSMETICS ======================= */
-const AURAS = { none: { n: 'None', price: 0 }, flame: { n: 'Flame', price: 400, c: [0xff7a1a, 0xffd040] }, void: { n: 'Void', price: 600, c: [0x2a0a4a, 0x8a4dff], dark: true }, lightning: { n: 'Lightning', price: 600, c: [0xfff27a, 0x7fd8ff] }, sakura: { n: 'Sakura', price: 500, c: [0xffa6c9, 0xffffff] }, glitch: { n: 'Glitch', price: 800, c: [0x00ffcc, 0xff00aa] }, ice: { n: 'Ice', price: 500, c: [0xbfefff, 0x7fd4ff] } };
-const KILLFX = { none: { n: 'Default', price: 0 }, confetti: { n: 'Confetti Burst', price: 300 }, lightning: { n: 'Lightning Strike', price: 450 }, soul: { n: 'Soul Shatter', price: 550 }, ring: { n: 'Ring Shockwave', price: 350 } };
-const SOUNDPACKS = { default: { n: 'Default', price: 0 }, retro: { n: 'Retro', price: 250 }, bass: { n: 'Heavy Bass', price: 300 }, glass: { n: 'Glass', price: 300 } };
+const AURAS = { none: { n: 'None', price: 0 }, flame: { n: 'Flame', price: 400, c: [0xff7a1a, 0xffd040] }, void: { n: 'Void', price: 600, c: [0x2a0a4a, 0x8a4dff], dark: true }, lightning: { n: 'Lightning', price: 600, c: [0xfff27a, 0x7fd8ff] }, sakura: { n: 'Sakura', price: 500, c: [0xffa6c9, 0xffffff] }, glitch: { n: 'Glitch', price: 800, c: [0x00ffcc, 0xff00aa] }, ice: { n: 'Ice', price: 500, c: [0xbfefff, 0x7fd4ff] }, shadow: { n: 'Shadow', price: 650, c: [0x15121f, 0x6a5cff], dark: true }, toxic: { n: 'Toxic', price: 550, c: [0x8aff2a, 0x3dff8a] }, gold: { n: 'Golden', price: 1000, c: [0xffd040, 0xffffff] }, star: { n: 'Starlight', price: 750, c: [0xffffff, 0x9fd8ff] }, rainbow: { n: 'Rainbow', price: 1200, c: [0xff4a6a, 0x5ab8ff], rainbow: true }, inferno: { n: 'Inferno', price: 900, c: [0xff2010, 0xffb020], dark: true } };
+const KILLFX = { none: { n: 'Default', price: 0 }, confetti: { n: 'Confetti Burst', price: 300 }, lightning: { n: 'Lightning Strike', price: 450 }, soul: { n: 'Soul Shatter', price: 550 }, ring: { n: 'Ring Shockwave', price: 350 }, explosion: { n: 'Explosion', price: 500 }, freeze: { n: 'Flash Freeze', price: 500 }, meteor: { n: 'Meteor Drop', price: 700 }, portal: { n: 'Void Portal', price: 650 }, blackhole: { n: 'Black Hole', price: 900 } };
+const SOUNDPACKS = { default: { n: 'Default', price: 0 }, retro: { n: 'Retro', price: 250 }, bass: { n: 'Heavy Bass', price: 300 }, glass: { n: 'Glass', price: 300 }, arcade: { n: 'Arcade', price: 350 }, anime: { n: 'Anime Impact', price: 400 }, cyber: { n: 'Cyber', price: 400 } };
 const TITLES = [
   { n: 'Rookie', req: 'Default title', ok: () => true },
   { n: 'Streak Hunter', req: 'Reach a 5-killstreak', ok: p => p.bestStreak >= 5 },
   { n: 'Arena Destroyer', req: 'Break 200 props', ok: p => p.ach.props >= 200 },
   { n: 'Parry Master', req: 'Land 50 perfect parries', ok: p => p.ach.parries >= 50 },
   { n: 'Stormborn', req: 'Reach level 10', ok: p => p.level >= 10 },
-  { n: 'Boss Slayer', req: 'Help defeat a Raid Boss', ok: p => p.ach.bossKills >= 1 }
+  { n: 'Boss Slayer', req: 'Help defeat a Raid Boss', ok: p => p.ach.bossKills >= 1 },
+  { n: 'Prop Hunter', req: 'Break 50 props', ok: p => p.ach.props >= 50 },
+  { n: 'Hill King', req: 'Hold KOTH for 200s total', ok: p => p.ach.koth >= 200 },
+  { n: 'Veteran', req: 'Reach level 25', ok: p => p.level >= 25 },
+  { n: 'Duelist', req: 'Win 10 ranked duels', ok: p => p.duel.w >= 10 },
+  { n: 'Collector', req: 'Grab 50 power-ups', ok: p => p.ach.pickups >= 50 },
+  { n: 'High Roller', req: 'Bank 5000 coins total', ok: p => (p.coins + p.level * 50) >= 5000 },
+  { n: 'Cursed Legend', req: 'Reach level 50', ok: p => p.level >= 50 }
 ];
 const QUEST_POOL = [
   { id: 'parry', n: 'Land 5 Perfect Parries', ev: 'parry', goal: 5, xp: 150, c: 70 },
@@ -791,6 +950,11 @@ function playKillEffect(kind, p) {
     case 'lightning': for (let i = 0; i < 4; i++) fxBolt(p.clone().add(V(rand(-1, 1), 16, rand(-1, 1))), p.clone(), 0xfff27a, 0.4, 0.16); flashLight(p, 0xfff27a, 160, 20, 0.35); break;
     case 'soul': { const sp = p.clone(); burst(sp, 0x9fe8ff, 24, 6, 0.2, 1.2, { up: 6, drag: 1 }); fxSphere(sp, 0xd8f4ff, 0.5, 3, 0.5, 0.6); fxRing(sp, 0x9fe8ff, 0.4, 4, 0.6, true, Math.random() * 3); break; }
     case 'ring': fxRing(V(p.x, Math.max(0.2, p.y - 2), p.z), 0xffffff, 0.5, 9, 0.6); fxRing(V(p.x, Math.max(0.2, p.y - 2), p.z), 0xffd36a, 0.5, 6, 0.45); break;
+    case 'explosion': spawnFx('explosion', { p: arr(V(p.x, Math.max(1, p.y), p.z)) }); break;
+    case 'freeze': { fxSphere(p, 0xcff6ff, 0.4, 3, 0.4, 0.6); burst(p, 0xe6fbff, 24, 10, 0.2, 0.7, { g: 10 }); fxRing(V(p.x, Math.max(0.2, p.y - 2), p.z), 0x9fe8ff, 0.5, 5, 0.5); break; }
+    case 'meteor': { const sky = V(p.x + 6, p.y + 20, p.z + 4); fxStreak(sky, p.clone().sub(sky).normalize(), 0xff7a1a, 5, 0.4, 0.3, p.clone().sub(sky).multiplyScalar(2)); schedule(0.25, () => spawnFx('explosion', { p: arr(V(p.x, Math.max(1, p.y), p.z)) })); break; }
+    case 'portal': { fxRing(p, 0x8a4dff, 0.3, 4, 0.5, true, Math.random() * 6); fxSphere(p, 0x05000c, 0.3, 2.5, 0.4, 0.85, false); burst(p, 0x8a4dff, 20, 8, 0.18, 0.6, { pull: p, drag: 0.5 }); break; }
+    case 'blackhole': { spawnFx('singularity', { p: arr(V(p.x, p.y + 1, p.z)), life: 0.9 }); schedule(0.9, () => spawnFx('voidburst', { p: arr(V(p.x, p.y + 1, p.z)), big: 1 })); break; }
   }
 }
 function updateAura(f, dt) {
@@ -798,8 +962,12 @@ function updateAura(f, dt) {
   f.auraT = (f.auraT || 0) - dt; if (f.auraT > 0) return; f.auraT = 0.06;
   const p = f.pos.clone().add(V(rand(-0.8, 0.8), rand(0.1, 3.4), rand(-0.8, 0.8)));
   if (f.cos.au === 'glitch') { const m = new THREE.Mesh(boxGeo, matAdd(a.c[Math.random() < 0.5 ? 0 : 1])); m.position.copy(p); m.scale.set(rand(0.1, 0.6), 0.06, 0.06); scene.add(m); setTimeout(() => scene.remove(m), 90); return; }
-  if (f.cos.au === 'lightning' && Math.random() < 0.15) { fxBolt(p, p.clone().add(V(rand(-1, 1), rand(-1, 1), rand(-1, 1))), a.c[0], 0.12, 0.05); return; }
-  burst(p, a.c[Math.random() < 0.6 ? 0 : 1], 1, 1, f.cos.au === 'sakura' ? 0.14 : 0.12, f.cos.au === 'sakura' ? 1.2 : 0.7, { up: f.cos.au === 'sakura' ? -1 : 3, drag: 1, dark: !!a.dark, g: f.cos.au === 'sakura' ? 2 : 0 });
+  if ((f.cos.au === 'lightning' || f.cos.au === 'inferno') && Math.random() < 0.15) { fxBolt(p, p.clone().add(V(rand(-1, 1), rand(-1, 1), rand(-1, 1))), a.c[0], 0.12, 0.05); return; }
+  let col = a.c[Math.random() < 0.6 ? 0 : 1];
+  if (a.rainbow) col = new THREE.Color().setHSL((performance.now() / 1200 + f.pos.x * 0.1) % 1, 1, 0.6).getHex();
+  if (f.cos.au === 'star') { const m = new THREE.Mesh(boxGeo, matAdd(col)); m.position.copy(p); m.scale.setScalar(rand(0.08, 0.18)); m.rotation.set(rand(0, 6), rand(0, 6), rand(0, 6)); scene.add(m); let t = 0; addFx({ update(dt) { t += dt; m.material && (m.scale.multiplyScalar(0.92)); if (t > 0.5) { scene.remove(m); return false; } return true; } }); return; }
+  const slow = f.cos.au === 'sakura' || f.cos.au === 'toxic';
+  burst(p, col, 1, 1, slow ? 0.14 : 0.12, slow ? 1.2 : 0.7, { up: f.cos.au === 'sakura' ? -1 : f.cos.au === 'toxic' ? 1 : 3, drag: 1, dark: !!a.dark, g: f.cos.au === 'sakura' ? 2 : f.cos.au === 'toxic' ? -1 : 0 });
 }
 function hitIndicator(from) {
   const d = from.clone().sub(G.me.pos); d.y = 0; if (d.lengthSq() < 0.01) return;
@@ -873,7 +1041,8 @@ const SFX = {
 };
 
 // equipped hit-sound pack (plays on hits YOU land)
-function playHitSound(heavy) { const pk = Profiles.cur.eq.sound; if (pk === 'retro') SFX.play(heavy ? 'retroH' : 'retro'); else if (pk === 'bass') SFX.play(heavy ? 'bassH' : 'bass'); else if (pk === 'glass') SFX.play(heavy ? 'glassH' : 'glass'); }
+const HIT_PACKS = { retro: ['retro', 'retroH'], bass: ['bass', 'bassH'], glass: ['glass', 'glassH'], arcade: ['beep', 'go'], anime: ['slash', 'heavy'], cyber: ['zap', 'boom'] };
+function playHitSound(heavy) { const pk = HIT_PACKS[Profiles.cur.eq.sound]; if (pk) SFX.play(pk[heavy ? 1 : 0]); }
 // optional ambient background synth: slow pad + sparse arpeggio, fully procedural
 const Ambient = {
   on: false, nodes: [], timer: 0,
@@ -1144,31 +1313,32 @@ let blocks = [];
 let curBreaker = null;
 const SPAWNS = [[0, 10], [10, -6], [-10, -6], [0, -24], [22, 22], [-22, 22], [22, -22], [-22, -22], [0, 36], [-18, 64], [18, 64],
   [-62, 0], [-66, 36], [-66, -36], [30, 0], [64, 40], [64, -40], [56, 0], [0, -40], [-28, -60], [28, -62], [-60, 62], [60, 62], [60, -62], [-60, -62]].map(([x, z]) => V(x, 0, z));
-function addBlock(x, y, z, sx, sy, sz) {
+const SOLID_MAT = new THREE.MeshStandardMaterial({ map: blockTex, color: 0x9ea19c, roughness: 0.9, metalness: 0.15 });
+function addBlock(x, y, z, sx, sy, sz, solid) {
   const id = blocks.length;
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), blockMats[id % 3]);
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), solid ? SOLID_MAT : blockMats[id % 3]);
   mesh.position.set(x, y + sy / 2, z); mesh.castShadow = !Settings.low; mesh.receiveShadow = true; scene.add(mesh);
-  blocks.push({ id, x, y, z, sx, sy, sz, mesh, alive: true });
+  blocks.push({ id, x, y, z, sx, sy, sz, mesh, alive: true, solid: !!solid });
 }
 function building(cx, cz, W, D, H, door, stairs) {
   // walls (one tall block per segment), flat roof slabs, exterior staircase to the roof
   const segX = W / 4, segZ = (D - 2) / 4;
   for (let i = 0; i < 4; i++) {
     const x = cx - W / 2 + segX / 2 + segX * i;
-    if (!(door === 'S' && (i === 1 || i === 2))) addBlock(x, 0, cz - D / 2 + 0.5, segX, H, 1);
-    if (!(door === 'N' && (i === 1 || i === 2))) addBlock(x, 0, cz + D / 2 - 0.5, segX, H, 1);
+    if (!(door === 'S' && (i === 1 || i === 2))) addBlock(x, 0, cz - D / 2 + 0.5, segX, H, 1, true);
+    if (!(door === 'N' && (i === 1 || i === 2))) addBlock(x, 0, cz + D / 2 - 0.5, segX, H, 1, true);
     const z = cz - D / 2 + 1 + segZ / 2 + segZ * i;
-    if (!(door === 'W' && (i === 1 || i === 2))) addBlock(cx - W / 2 + 0.5, 0, z, 1, H, segZ);
-    if (!(door === 'E' && (i === 1 || i === 2))) addBlock(cx + W / 2 - 0.5, 0, z, 1, H, segZ);
+    if (!(door === 'W' && (i === 1 || i === 2))) addBlock(cx - W / 2 + 0.5, 0, z, 1, H, segZ, true);
+    if (!(door === 'E' && (i === 1 || i === 2))) addBlock(cx + W / 2 - 0.5, 0, z, 1, H, segZ, true);
   }
-  for (const ox of [-1, 1]) for (const oz of [-1, 1]) addBlock(cx + ox * W / 4, H, cz + oz * D / 4, W / 2, 0.6, D / 2);
+  for (const ox of [-1, 1]) for (const oz of [-1, 1]) addBlock(cx + ox * W / 4, H, cz + oz * D / 4, W / 2, 0.6, D / 2, true);
   const steps = Math.round(H / 0.6);
   for (let i = 0; i < steps; i++) {
     const hgt = 0.6 * (i + 1);
-    if (stairs === 'E') addBlock(cx + W / 2 + 1.1, 0, cz - D / 2 + 0.7 + i * 1.2, 2.2, hgt, 1.2);
-    else if (stairs === 'W') addBlock(cx - W / 2 - 1.1, 0, cz - D / 2 + 0.7 + i * 1.2, 2.2, hgt, 1.2);
-    else if (stairs === 'N') addBlock(cx - W / 2 + 0.7 + i * 1.2, 0, cz + D / 2 + 1.1, 1.2, hgt, 2.2);
-    else addBlock(cx - W / 2 + 0.7 + i * 1.2, 0, cz - D / 2 - 1.1, 1.2, hgt, 2.2);
+    if (stairs === 'E') addBlock(cx + W / 2 + 1.1, 0, cz - D / 2 + 0.7 + i * 1.2, 2.2, hgt, 1.2, true);
+    else if (stairs === 'W') addBlock(cx - W / 2 - 1.1, 0, cz - D / 2 + 0.7 + i * 1.2, 2.2, hgt, 1.2, true);
+    else if (stairs === 'N') addBlock(cx - W / 2 + 0.7 + i * 1.2, 0, cz + D / 2 + 1.1, 1.2, hgt, 2.2, true);
+    else addBlock(cx - W / 2 + 0.7 + i * 1.2, 0, cz - D / 2 - 1.1, 1.2, hgt, 2.2, true);
   }
 }
 function buildArena() {
@@ -1179,8 +1349,8 @@ function buildArena() {
   for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + Math.PI / 8, x = Math.sin(a) * 17, z = Math.cos(a) * 17; for (let k = 0; k < 3; k++) addBlock(x, k * 2, z, 2, 2, 2); }
   for (const [cx, cz, alongX] of [[0, 26, true], [0, -26, true], [26, 0, false], [-26, 0, false]])
     for (let r = 0; r < 2; r++) for (let i = -1; i <= 1; i++) addBlock(cx + (alongX ? i * 2.2 : 0), r * 1.6, cz + (alongX ? 0 : i * 2.2), alongX ? 2.2 : 1, 1.6, alongX ? 1 : 2.2);
-  for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) addBlock(i * 1.6, 0, j * 1.6, 1.6, 1.2, 1.6);
-  addBlock(0, 1.2, 0, 1.4, 1.6, 1.4); addBlock(0, 2.8, 0, 1.4, 1.6, 1.4); addBlock(0, 4.4, 0, 1.2, 1.2, 1.2);
+  for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) addBlock(i * 1.6, 0, j * 1.6, 1.6, 1.2, 1.6, true);
+  addBlock(0, 1.2, 0, 1.4, 1.6, 1.4, true); addBlock(0, 2.8, 0, 1.4, 1.6, 1.4, true); addBlock(0, 4.4, 0, 1.2, 1.2, 1.2, true);
   // NORTH MARKET: three rooftop buildings + stalls
   building(-25, 56, 12, 12, 4.8, 'S', 'E'); building(0, 62, 12, 10, 6.0, 'S', 'W'); building(25, 56, 12, 12, 4.8, 'S', 'W');
   for (let i = 0; i < 6; i++) { const x = -30 + i * 12, z = 40 + (i % 2) * 3; addBlock(x, 0, z, 2.4, 1.1, 1.4); if (i % 2) addBlock(x, 1.1, z, 1.2, 1.1, 1.2); }
@@ -1188,7 +1358,7 @@ function buildArena() {
   building(-56, 20, 14, 12, 6.0, 'E', 'S'); building(-56, -20, 14, 12, 6.0, 'E', 'N');
   for (let i = 0; i < 4; i++) addBlock(-42, 0, -6 + i * 4, 1.6, 1.6, 1.6);
   // EAST PILLAR GROVE
-  for (const x of [42, 52, 62, 72]) for (const z of [-27, -9, 9, 27]) { const tall = 2 + ((x + z) & 1); for (let k = 0; k < tall; k++) addBlock(x + (z % 2), k * 2, z, 2, 2, 2); }
+  for (const x of [42, 52, 62, 72]) for (const z of [-27, -9, 9, 27]) { const tall = 2 + ((x + z) & 1); for (let k = 0; k < tall; k++) addBlock(x + (z % 2), k * 2, z, 2, 2, 2, k < tall - 1); }
   // SOUTH RUINS: broken wall runs and rubble
   for (let i = 0; i < 12; i++) {
     const x = -54 + rng() * 108, z = -40 - rng() * 32, alongX = rng() < 0.5, len = 2 + ((rng() * 3) | 0), rows = 1 + ((rng() * 2) | 0);
@@ -1200,7 +1370,7 @@ function buildArena() {
     for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; addBlock(fx + Math.sin(a) * 6, 0, fz + Math.cos(a) * 6, 1.5, 0.9, 1.5); }
   // scattered crates
   let placed = 0, guard = 0;
-  while (placed < 22 && guard++ < 900) {
+  while (placed < 12 && guard++ < 900) {
     const x = (rng() - 0.5) * 150, z = (rng() - 0.5) * 150;
     if (SPAWNS.some(s => Math.hypot(s.x - x, s.z - z) < 4) || PADS.some(p => Math.hypot(p.x - x, p.z - z) < 3)) continue;
     if (blocks.some(b => Math.abs(b.x - x) < b.sx / 2 + 2.2 && Math.abs(b.z - z) < b.sz / 2 + 2.2)) continue;
@@ -1235,7 +1405,7 @@ function updateDebris(dt) {
 }
 function clearDebris() { for (const d of debris) scene.remove(d.m); debris.length = 0; }
 function breakBlock(id, imp, seed, broadcast) {
-  const b = blocks[id]; if (!b || !b.alive) return;
+  const b = blocks[id]; if (!b || !b.alive || b.solid) return;
   b.alive = false; b.brokenAt = nowS(); scene.remove(b.mesh);
   if (broadcast && curBreaker && curBreaker === G.me) { questEvent('prop'); Profiles.cur.ach.props++; }
   spawnDebris(b, imp, seed);
@@ -1779,6 +1949,29 @@ function buildModel(ms) {
     for (const x of [-0.19, 0.19]) { const lens = box(0.26, 0.16, 0.03, mat(0x111111)); lens.position.set(x, 0.5, 0.455); head.add(lens); }
     const tie = box(0.14, 0.8, 0.02, accent); tie.position.set(0, 0.85, 0.34); body.add(tie);
     const lapel = box(1.32, 0.3, 0.7, mat(0x1a2236)); lapel.position.y = 1.35; body.add(lapel);
+  } else if (ms === 'flame') {
+    const vol = new THREE.Mesh(new THREE.ConeGeometry(0.5, 0.55, 6), mat(0x2a1008)); vol.position.y = 1.05; vol.castShadow = true; head.add(vol);
+    const lava = box(0.3, 0.12, 0.3, mat(0xff6a1a, 0xff6a1a)); lava.position.y = 1.3; head.add(lava);
+    for (const x of [-0.19, 0.19]) { const e = box(0.1, 0.1, 0.03, mat(0xffd040, 0xffd040)); e.position.set(x, 0.52, 0.44); head.add(e); }
+    const belt = box(1.34, 0.14, 0.72, mat(0xff6a1a, 0xff6a1a)); belt.position.y = 0.1; body.add(belt);
+  } else if (ms === 'soul') {
+    const hair = box(0.92, 0.2, 0.92, mat(0x4a4f58)); hair.position.y = 0.9; head.add(hair);
+    for (const [x, y] of [[-0.2, 0.55], [0.22, 0.4], [0, 0.72]]) { const st = box(0.22, 0.05, 0.03, accent); st.position.set(x, y, 0.44); head.add(st); }
+    const patch = box(0.5, 0.5, 0.03, mat(0x8a8f98)); patch.position.set(0.22, 0.45, 0.43); head.add(patch);
+    const seam = box(1.3, 0.05, 0.72, accent); seam.position.y = 0.55; body.add(seam);
+    const seam2 = box(0.05, 1.3, 0.72, accent); seam2.position.set(0.1, 0.7, 0); body.add(seam2);
+  } else if (ms === 'reaper') {
+    const hood = box(1.0, 0.6, 1.0, mat(0x0c0a14)); hood.position.set(0, 0.7, -0.05); head.add(hood);
+    const brim = box(1.05, 0.14, 0.4, mat(0x0c0a14)); brim.position.set(0, 0.42, 0.34); head.add(brim);
+    for (const x of [-0.19, 0.19]) { const e = box(0.1, 0.12, 0.03, mat(0x9f90ff, 0x9f90ff)); e.position.set(x, 0.5, 0.44); head.add(e); }
+    const cloak = box(1.42, 1.7, 0.14, mat(0x100d18)); cloak.position.set(0, 0.55, -0.42); body.add(cloak);
+    const sc = box(1.3, 0.1, 0.72, accent); sc.position.y = 1.4; body.add(sc);
+  } else if (ms === 'boogie') {
+    const pomp = box(0.9, 0.42, 0.7, mat(0x1a1410)); pomp.position.set(0, 1.0, 0.1); pomp.rotation.x = -0.2; pomp.castShadow = true; head.add(pomp);
+    for (const x of [-0.5, 0.5]) { const cup = box(0.18, 0.4, 0.4, mat(0x111111)); cup.position.set(x, 0.45, 0); head.add(cup); }
+    const band = box(1.02, 0.12, 0.1, accent); band.position.set(0, 0.95, 0); head.add(band);
+    for (const a of [armL, armR]) { const pad = box(0.64, 0.5, 0.64, mat(0x2a3038)); pad.position.y = -0.1; a.add(pad); }
+    const belt = box(1.36, 0.18, 0.72, accent); belt.position.y = 0.1; body.add(belt);
   } else {
     for (const x of [-0.28, 0.28]) { const h = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.42, 6), black); h.position.set(x, 1.0, 0.05); h.rotation.z = -x * 1.1; h.castShadow = true; head.add(h); }
     const sash = box(1.36, 0.22, 0.72, accent); sash.position.y = 0.1; body.add(sash);
@@ -1829,6 +2022,8 @@ function drawPlate(f) {
 /* ======================= FIGHTER ======================= */
 const G = { mode: 'menu', gm: 'ffa', fighters: new Map(), me: null, scores: {}, stats: {}, dmgLog: {}, bossDmg: 0, matchOver: false, hitstop: 0, shake: 0, rebuildAt: 0 };
 const REBUILD_S = 180; const nowS = () => performance.now() / 1000;
+G_adm = { god: false, infcd: false, instaw: false, onepunch: false, fly: false, speed: false, bighead: false, hitbox: false, freezeBots: false, dmgMul: 10 };
+const admOn = k => isAdmin() && G_adm[k];
 class Fighter {
   constructor(id, name, ms, kind) {
     this.id = id; this.name = name; this.ms = MOVESETS[ms] ? ms : 'vessel'; this.kind = kind;
@@ -1899,6 +2094,10 @@ function poseTarget(f) {
     case 'slash': { const k = clamp(t / 0.18, 0, 1); P.ra = [-1.5, 0, -0.25]; P.la = [-0.4, 0, 0.4]; P.by = 1.1 - 2.3 * k; P.bx = 0.15; P.ll = -0.3; P.rl = 0.3; break; }
     case 'bow': P.la = [-1.57, 0, 0.0]; P.ra = [-1.25, 0, 0.85]; P.by = 0.65; P.ll = -0.35; P.rl = 0.35; break;
     case 'awaken': P.la = [0, 0, 2.3]; P.ra = [0, 0, -2.3]; P.hx = -0.45; P.bx = -0.12; break;
+    case 'v_kneel': P.rigY = -0.85; P.ll = -1.5; P.rl = -0.4; P.bx = 0.5; P.hx = 0.5; P.la = [0.2, 0, 0.2]; P.ra = [0.2, 0, -0.2]; break;
+    case 'v_frozen': P.la = [-0.4, 0, 0.9]; P.ra = [-0.4, 0, -0.9]; P.hx = 0.1; P.bx = 0.05; break;
+    case 'v_float': P.rigX = -0.3; P.la = [-1.6, 0, 0.5]; P.ra = [-1.6, 0, -0.5]; P.ll = -0.3; P.rl = -0.5; P.hx = 0.2; break;
+    case 'v_launch': P.rigX = -clamp(t * 6, 0, 1.4); P.la = [-2.4, 0, 0.5]; P.ra = [-2.4, 0, -0.5]; P.ll = -0.6; P.rl = -0.2; P.hx = -0.3; break;
     case 'shadow': P.bx = 0.9; P.la = [1.0, 0, 0.3]; P.ra = [1.0, 0, -0.3]; P.ll = -0.9; P.rl = 0.5; P.rigY = -0.6; break;
     case 'wave': { const s = Math.sin(t * 9); P.ra = [-0.2, 0, -2.6 + s * 0.35]; P.la = [0.05, 0, 0.15]; P.hx = 0.05; P.bz = s * 0.04; break; }
     case 'taunt': { const s = Math.sin(t * 7); P.ra = [-1.5, 0, 0.2]; P.la = [0, 0, 0.5]; P.by = -0.35; P.bx = -0.15 + s * 0.05; P.hx = -0.25; P.ll = -0.2; break; }
@@ -1983,7 +2182,7 @@ function outward(from, o, h, up) { const d = o.pos.clone().sub(from); d.y = 0; i
 /* ---------- Combat core ---------- */
 function dealHit(att, tgt, h) {
   if (!tgt || !tgt.alive) return;
-  let dmg = Math.round(h.dmg * (att.awakened ? 1.15 : 1) * (att.buffT > 0 ? 1.15 : 1) * (att.kind === 'ai' && G.mode === 'solo' && !att.boss ? DIFF[Settings.diff].dmg : 1) * 10) / 10;
+  let dmg = Math.round(h.dmg * (att.kind === 'local' && admOn('onepunch') ? G_adm.dmgMul : 1) * (att.awakened ? 1.15 : 1) * (att.buffT > 0 ? 1.15 : 1) * (att.kind === 'ai' && G.mode === 'solo' && !att.boss ? DIFF[Settings.diff].dmg : 1) * 10) / 10;
   const crit = dmg > 0 && !h.nocrit && Math.random() < 0.07; if (crit) dmg = Math.round(dmg * 15) / 10;
   const msg = { from: att.id, dmg, stun: h.stun ?? 0.5, kb: arr(h.kb || V()), gb: !!h.gb, kind: h.kind || 'ab', hs: h.hs ?? 0.08, fx: h.fx || 'hit', src: h.src || att.curSrc || 'M1', c: crit, co: !!h.counter || (att.counterHitT || 0) > gameTime, pr: !!h.parried, fl: h.float || 0, slow: h.slow || (att.awakened && att.ms === 'frost' ? 1.5 : 0), ns: !!h.nostun };
   if (att.kind === 'local') { G.hitstop = Math.max(G.hitstop, msg.hs); addShake(0.12 + msg.hs * 2.5); }
@@ -1992,6 +2191,7 @@ function dealHit(att, tgt, h) {
 }
 function receiveHit(t, h) {
   if (!t.alive || t.iframeT > 0 || G.matchOver) return;
+  if (t.kind === 'local' && admOn('god')) { if (h.from && G.fighters.get(h.from)) { /* ignore */ } return; }
   const att = G.fighters.get(h.from);
   if (t.counterT > 0 && t.counterType && !h.ns) { t.counterT = 0; if (att && att.alive) triggerCounter(t, att); else t.counterType = null; return; }
   let dmg = h.dmg * (t.awakened && t.ms === 'shadows' ? 0.6 : 1), blocked = false, gbroke = false, parried = false; const kb = toV(h.kb);
@@ -2095,7 +2295,7 @@ function onDeath(m) {
   if (f) playKillEffect(kfr && !selfKO ? kfr.cos.ke : 'none', chest(f));
   if (f && kfr && !selfKO && !kfr.boss && !f.boss && CINE[kfr.ms]) {
     cineFx(kfr.ms, f.pos.clone(), f.id);   // everyone sees the finisher
-    if (Settings.cine && gameTime - lastCine > 5 && (m.k === myId || m.id === myId)) startCine(kfr.ms, f.pos, m.id === myId);
+    if (Settings.cine && gameTime - lastCine > 2.5 && (m.k === myId || m.id === myId)) startCine(kfr.ms, f.pos, m.id === myId, m.k, m.id);
   }
   // assists: anyone (but the killer) who hit the victim in the last 12s
   const log = G.dmgLog[m.id] || {}; delete G.dmgLog[m.id];
@@ -2224,8 +2424,8 @@ function doM1(f, it) {
   f.vel.x += d.x * 4; f.vel.z += d.z * 4;
   SFX.play('whoosh', f.pos);
   startAction(f, {
-    m1: true, dur: (step === 4 ? 0.45 : 0.3) * (f.awakened && f.ms === 'projection' ? 0.65 : 1),
-    anim: step < 4 ? 'm1_' + step : air ? 'slam' : up ? 'uppercut' : 'm1_4',
+    m1: true, dur: (step === 4 ? 0.45 : 0.3) * (f.awakened && (f.ms === 'projection' || f.ms === 'soul' || f.ms === 'boogie') ? 0.65 : 1),
+    anim: step < 4 ? 'm1_' + step : air ? 'slam' : up ? 'uppercut' : 'm1_4', _fast: f.awakened && (f.ms === 'projection' || f.ms === 'soul'),
     ev: [[step === 4 ? 0.15 : 0.09, () => {
       const ts = targetsInCone(f, air ? 4 : 3.5, 0.2);
       for (const o of ts) {
@@ -2248,9 +2448,14 @@ function doAwaken(f) {
   f.awakened = true; f.awakeT = 25; f.meter = 100; f.hp = Math.min(f.maxHp, f.hp + 15); f.iframeT = 1.0; f.lastActionKind = 'awk'; f.curSrc = MOVESETS[f.ms].awk.n; if (f.kind === 'local') questEvent('awaken');
   startAction(f, { dur: 1.0, anim: 'awaken', ctrlVel: true, tick: () => { f.vel.x = 0; f.vel.z = 0; } });
   playFx('awaken', { id: f.id, p: arr(f.pos), c: MOVESETS[f.ms].glow }); if (f.ms === 'gambler') playFx('jackpot', { p: arr(f.pos) });
+  if (f.kind === 'local') buildAbilityBar();
   for (const o of targetsInSphere(f, chest(f), 5)) dealHit(f, o, { dmg: 3, stun: 0.6, kb: outward(f.pos, o, 16, 8), hs: 0.05, fx: 'hit' });
   if (f.ms === 'frost') { playFx('absolutezero', { p: arr(f.pos) }); for (const o of targetsInSphere(f, chest(f), 12)) { dealHit(f, o, { dmg: 6, stun: 2.0, slow: 3, kb: V(), hs: 0.1, fx: 'freezehit' }); playFx('icecube', { id: o.id, life: 2 }); } }
   if (f.ms === 'tempest') playFx('supercell', { id: f.id, life: 25 });
+  if (f.ms === 'soul') f.buffT = 25;
+  if (f.ms === 'flame') playFx('fire', { p: arr(chest(f)) });
+  if (f.ms === 'boogie') f.buffT = 25;
+  if (f.ms === 'reaper') playFx('shadowpop', { p: arr(f.pos) });
   if (f.ms === 'gravity') {
     const d = viewFwd(f), p = f.pos.clone().addScaledVector(d, 9); p.y = f.pos.y + 4;
     playFx('singularity', { p: arr(p), life: 3 });
@@ -2411,7 +2616,7 @@ function updateProjectiles(dt) {
         for (const o of enemies(own)) {
           if (P.hit.has(o)) continue; const rel = chest(o).sub(P.pos); const along = rel.dot(P.dir);
           const lat = rel.clone().addScaledVector(P.dir, -along); lat.y = 0;
-          if (Math.abs(along) < 1.8 && lat.length() < W && Math.abs(rel.y) < 2.8) { P.hit.add(o); dealHit(own, o, { dmg: P.big ? 18 : 10, stun: P.big ? 1.1 : 0.8, kb: P.dir.clone().multiplyScalar(P.big ? 20 : 14).setY(6), hs: P.big ? 0.14 : 0.08, fx: P.big ? 'zaphit' : 'windhit' }); }
+          if (Math.abs(along) < 1.8 && lat.length() < W && Math.abs(rel.y) < 2.8) { P.hit.add(o); dealHit(own, o, { dmg: P.big ? 13 : 10, stun: P.big ? 1.0 : 0.8, kb: P.dir.clone().multiplyScalar(P.big ? 18 : 14).setY(6), hs: P.big ? 0.12 : 0.08, fx: P.big ? 'zaphit' : 'windhit' }); }
         }
         breakBlocksInSphere(P.pos, P.big ? 2.6 : 1.8, 9);
       } else if (P.kind === 'icelance' || P.kind === 'pebble') {
@@ -2781,32 +2986,166 @@ const ABIL = {
       for (const o of targetsInSphere(f, chest(f), 5.5)) dealHit(f, o, { dmg: 4, stun: 1.1, kb: outward(f.pos, o, 4, 15), hs: 0.08, fx: 'voidhit', float: 1.6 });
       startAction(f, { dur: 0.4, anim: 'leap', ctrlVel: true, tick: () => { } });
     }
+  ],
+  flame: [
+    f => { const d = aimFace(f, 12, 0.7); startAction(f, { dur: 0.5, anim: 'point', ev: [[0.15, () => { const c = chest(f).addScaledVector(d, 2); playFx('fire', { p: arr(c) }); for (const o of targetsInCone(f, 7, 0.5)) dealHit(f, o, { dmg: 11, stun: 0.8, kb: d.clone().multiplyScalar(10).setY(5), hs: 0.1, fx: 'fire' }); breakBlocksInSphere(c, 2.5, 8); }]] }); },
+    f => { const aw = f.awakened; const a = findAim(f, 14, 0.6), d = aimFace(f, 14, 0.6), pp = a.o ? a.o.pos.clone() : f.pos.clone().addScaledVector(d, 7); pp.y = a.o ? a.o.pos.y : f.pos.y; const R = aw ? 6 : 3.5; startAction(f, { dur: 0.6, anim: 'point', ev: [[0.05, () => playFx('telegraph', { p: arr(V(pp.x, Math.max(0, pp.y), pp.z)), r: R, t: aw ? 0.5 : 0.4, c: 0xff6a1a })], [aw ? 0.5 : 0.4, () => { if (aw) { const sky = V(pp.x + 5, pp.y + 22, pp.z + 3); fxStreak(sky, pp.clone().sub(sky).normalize(), 0xff7a1a, 6, 0.4, 0.35, pp.clone().sub(sky).multiplyScalar(2.2)); SFX.play('meteor', pp); } schedule(aw ? 0.3 : 0, () => { spawnFx('explosion', { p: arr(V(pp.x, Math.max(1, pp.y), pp.z)) }); for (const o of enemies(f)) if (Math.hypot(o.pos.x - pp.x, o.pos.z - pp.z) < R + 0.6 && Math.abs(o.pos.y - pp.y) < 5) dealHit(f, o, { dmg: aw ? 28 : 16, stun: 1.2, kb: outward(pp, o, aw ? 18 : 12, aw ? 15 : 12), hs: aw ? 0.22 : 0.15, fx: 'fire' }); breakBlocksInSphere(V(pp.x, Math.max(1, pp.y), pp.z), R, aw ? 20 : 14); }); }]] }); },
+    f => { const d = aimFace(f, 14, 0.8); f.iframeT = 0.35; const pts = []; let acc = 0; playFx('dash', { id: f.id, p: arr(f.pos), d: arr(d) }); startAction(f, { dur: 0.45, anim: 'dash', ctrlVel: true, noGrav: true, tick: (dt) => { f.vel.set(d.x * 32, 0, d.z * 32); acc += dt; if (acc > 0.06) { acc = 0; pts.push(f.pos.clone()); burst(f.pos.clone().setY(0.4), 0xff6a1a, 2, 2, 0.14, 0.4, { up: 2 }); } for (const o of targetsInSphere(f, chest(f), 2.2)) dealHit(f, o, { dmg: 7, stun: 0.6, kb: d.clone().multiplyScalar(8).setY(4), hs: 0.07, fx: 'fire' }); }, end: () => { f.vel.multiplyScalar(0.3); for (const pt of pts) schedule(0.1, () => { for (const o of enemies(f)) if (Math.hypot(o.pos.x - pt.x, o.pos.z - pt.z) < 1.6 && o.pos.y < pt.y + 2) dealHit(f, o, { dmg: 2, stun: 0, nostun: true, nocrit: true, hs: 0, fx: 'fire' }); }); } }); },
+    f => counterStance(f, 'world')
+  ],
+  soul: [
+    f => { const d = aimFace(f, 5, 0.5); startAction(f, { dur: 0.45, anim: 'm1_1', ev: [[0.12, () => { for (const o of targetsInCone(f, 3.6, 0.3)) { dealHit(f, o, { dmg: 10, stun: 1.8, kb: d.clone().multiplyScalar(5).setY(4), hs: 0.14, fx: 'voidhit' }); playFx('shadowpop', { p: arr(chest(o)) }); } }]] }); },
+    f => { const c = chest(f); startAction(f, { dur: 0.5, anim: 'awaken', ev: [[0.1, () => { playFx('voidburst', { p: arr(c) }); for (const o of targetsInSphere(f, c, 6)) dealHit(f, o, { dmg: 9, stun: 0.9, kb: outward(f.pos, o, 24, 9), hs: 0.12, fx: 'voidhit' }); breakBlocksInSphere(c, 5, 12); }]] }); },
+    f => { const d = aimFace(f, 14, 0.8), hit = new Set(), ev = []; for (let k = 0; k < 3; k++) ev.push([0.06 + k * 0.1, () => { const from = chest(f); playFx('afterimage', { id: f.id }); playFx('frame', { p: arr(f.pos), y: r2(f.yaw) }); f.pos.addScaledVector(d, 4); for (const o of enemies(f)) if (!hit.has(o) && distPointSeg(chest(o), from, chest(f)) < 2) { hit.add(o); dealHit(f, o, { dmg: 8, stun: 0.9, kb: d.clone().multiplyScalar(8).setY(5), hs: 0.08, fx: 'echo' }); } }]); startAction(f, { dur: 0.5, anim: 'dash', ctrlVel: true, noGrav: true, tick: () => f.vel.set(0, 0, 0), ev }); },
+    f => counterStance(f, 'afterimage')
+  ],
+  reaper: [
+    f => { const d = aimFace(f, 14, 0.7); startAction(f, { dur: 0.5, anim: 'slash', ev: [[0.15, () => { const c = chest(f).addScaledVector(d, 2); playFx('crescent', { id: f.id, p: arr(c) }); for (const o of targetsInCone(f, 6, 0.35)) dealHit(f, o, { dmg: 13, stun: 0.9, kb: d.clone().multiplyScalar(12).setY(5), hs: 0.12, fx: 'voidhit' }); breakBlocksInSphere(c, 3, 10); }]] }); },
+    f => { const d = aimFace(f, 16, 0.85); startAction(f, { dur: 0.7, anim: 'point', ev: [[0.22, () => { const o = chest(f).addScaledVector(d, 1.2), far = o.clone().addScaledVector(d, 16); let tgt = null, best = 99; for (const t of enemies(f)) { const cc = chest(t), along = cc.clone().sub(o).dot(d); if (along < 0 || along > 16.5) continue; if (distPointSeg(cc, o, far) < 2 && along < best) { best = along; tgt = t; } } playFx('tongue', { o: arr(o), e: arr(tgt ? chest(tgt) : far), y: r2(f.yaw) }); if (tgt) { const back = f.pos.clone().sub(tgt.pos).setY(0); const L = back.length(); back.normalize(); dealHit(f, tgt, { dmg: 10, stun: 1.1, kb: back.multiplyScalar(clamp(L * 2.4, 8, 30)).setY(5), hs: 0.12, fx: 'voidhit' }); if (f.awakened) f.hp = Math.min(f.maxHp, f.hp + 8); } }]] }); },
+    f => { const c = chest(f); startAction(f, { dur: 0.6, anim: 'awaken', ctrlVel: true, tick: () => { f.vel.x *= 0.85; f.vel.z *= 0.85; }, ev: [[0.1, () => { playFx('worldslash', { p: arr(c) }); for (const o of targetsInSphere(f, c, 5.5)) dealHit(f, o, { dmg: 12, stun: 1.0, kb: outward(f.pos, o, 18, 9), hs: 0.14, fx: 'voidhit' }); breakBlocksInSphere(c, 5, 14); }]] }); },
+    f => counterStance(f, 'world')
+  ],
+  boogie: [
+    f => { const T = findAim(f, 18, 0.4).o; const d = aimFace(f, 18, 0.4); if (T) { const myOld = f.pos.clone(); playFx('teleport', { p: arr(f.pos) }); f.pos.copy(T.pos); f.pos.y = T.pos.y; playFx('teleport', { p: arr(f.pos) }); const toOld = myOld.clone().sub(T.pos).setY(0).normalize(); f.yaw = yawFromDir(toOld.clone().negate()); dealHit(f, T, { dmg: 9, stun: 1.2, kb: toOld.multiplyScalar(22).setY(7), hs: 0.16, fx: 'heavy' }); SFX.play('heavy', f.pos); } else playFx('teleport', { p: arr(f.pos) }); startAction(f, { dur: 0.4, anim: 'm1_4' }); },
+    f => { const d = aimFace(f, 6, 0.4); startAction(f, { dur: 0.5, anim: 'm1_3', ev: [[0.14, () => { for (const o of targetsInCone(f, 4, 0.3)) dealHit(f, o, { dmg: 15, stun: 1.2, kb: d.clone().multiplyScalar(14).setY(16), hs: 0.18, fx: 'heavy' }); }]] }); },
+    f => { const d = aimFace(f, 12, 0.8); let T = null; const a = startAction(f, { dur: 0.55, anim: 'lunge', ctrlVel: true, tick: (dt, t) => { if (T) { f.vel.x *= 0.7; f.vel.z *= 0.7; return; } if (t < 0.4) { f.vel.x = d.x * 28; f.vel.z = d.z * 28; const ts = targetsInSphere(f, f.pos.clone().addScaledVector(d, 1).setY(f.pos.y + 2), 2); if (ts.length) { T = ts[0]; a.dur = t + 0.7; f.vel.set(0, f.vel.y, 0); for (let kk = 0; kk < 4; kk++) a.ev.push([t + 0.08 + kk * 0.13, () => { f.playAnim(kk % 2 ? 'm1_2' : 'm1_1'); if (T.alive && T.pos.distanceTo(f.pos) < 5) dealHit(f, T, { dmg: kk < 3 ? 4 : 9, stun: kk < 3 ? 0.5 : 1.1, kb: kk < 3 ? V() : d.clone().multiplyScalar(18).setY(8), hs: 0.06, fx: 'hit' }); }]); a.ev.sort((x, y) => x[0] - y[0]); } } else { f.vel.x *= 0.8; f.vel.z *= 0.8; } } }); },
+    f => counterStance(f, 'manji')
+  ]
+};
+/* ======================= AWAKENED MOVESETS (full kit per character while awakened) ======================= */
+function awkFlurry(f, hits, finalDmg, finalFx, hitFx) {
+  const ev = [];
+  for (let k = 0; k < hits; k++) ev.push([0.07 + k * 0.08, () => { const d = dirFromYaw(f.yaw); f.vel.x += d.x * 2; f.vel.z += d.z * 2; for (const o of targetsInCone(f, 4, 0.3)) dealHit(f, o, { dmg: 3.5, stun: 0.45, kb: d.clone().multiplyScalar(2), hs: 0.03, fx: hitFx }); }]);
+  ev.push([0.08 + hits * 0.08, () => { const d = dirFromYaw(f.yaw); for (const o of targetsInCone(f, 4.5, 0.3)) dealHit(f, o, { dmg: finalDmg, stun: 1.3, kb: d.clone().multiplyScalar(26).setY(10), hs: 0.3, fx: finalFx }); }]);
+  startAction(f, { dur: 0.2 + hits * 0.08, anim: 'flurry', ev });
+}
+const AWK_ABIL = {
+  vessel: [
+    f => { const d = aimFace(f, 20, 0.8), hit = new Set(); const a = startAction(f, { dur: 0.55, anim: 'lunge', ctrlVel: true, tick: () => {
+      if (a.done) { f.vel.x *= 0.85; f.vel.z *= 0.85; return; }
+      f.vel.set(d.x * 38, 0, d.z * 38);
+      for (const o of targetsInSphere(f, chest(f).addScaledVector(d, 1.2), 2.2)) if (!hit.has(o)) { hit.add(o); a.done = true; f.vel.multiplyScalar(0.1); playFx('blackflash', { p: arr(chest(o)) }); dealHit(f, o, { dmg: 30, stun: 1.4, gb: true, kb: d.clone().multiplyScalar(28).setY(11), hs: 0.35, fx: 'blackflash' }); }
+    } }); playFx('lunge', { id: f.id, c: 0x220000 }); },
+    f => { aimFace(f, 6, 0.5); const ev = []; for (let k = 0; k < 6; k++) ev.push([0.07 + k * 0.08, () => { const d = dirFromYaw(f.yaw); f.vel.x += d.x * 2; f.vel.z += d.z * 2; for (const o of targetsInCone(f, 4, 0.3)) dealHit(f, o, { dmg: 4, stun: 0.5, kb: d.clone().multiplyScalar(2), hs: 0.04, fx: 'hit' }); }]); ev.push([0.62, () => { const d = dirFromYaw(f.yaw); playFx('blackflash', { p: arr(chest(f).addScaledVector(d, 2)) }); for (const o of targetsInCone(f, 4.5, 0.3)) dealHit(f, o, { dmg: 18, stun: 1.3, kb: d.clone().multiplyScalar(26).setY(10), hs: 0.3, fx: 'blackflash' }); }]); startAction(f, { dur: 0.8, anim: 'flurry', ev }); },
+    f => { const c = chest(f); startAction(f, { dur: 0.6, anim: 'awaken', ctrlVel: true, tick: () => { f.vel.x *= 0.85; f.vel.z *= 0.85; }, ev: [[0.08, () => { playFx('worldslash', { p: arr(c) }); for (const o of targetsInSphere(f, c, 6)) dealHit(f, o, { dmg: 18, stun: 1.1, kb: outward(f.pos, o, 22, 11), hs: 0.2, fx: 'blackflash' }); breakBlocksInSphere(c, 5, 22); }]] }); },
+    f => counterStance(f, 'manji')
+  ],
+  honored: [
+    f => { const d = aimFace(f, 28, 0.9); startAction(f, { dur: 1.1, anim: 'charge', ev: [[0.1, () => playFx('purplecharge', { id: f.id, life: 0.6 })], [0.7, () => { f.playAnim('beam'); spawnProjectile('purple', f, chest(f).addScaledVector(d, 2), d, true); }]] }); },
+    f => { const d = aimFace(f, 16, 0.85); startAction(f, { dur: 0.5, anim: 'point', ev: [[0.18, () => { const p = f.pos.clone().addScaledVector(d, 7); p.y = f.pos.y + 2; playFx('blue', { p: arr(p), life: 1.2 }); let t = 0, tick = 0; addFx({ update(dt) { t += dt; tick -= dt; if (tick <= 0 && f.alive) { tick = 0.25; for (const o of enemies(f)) { const v = p.clone().sub(chest(o)); const L = v.length(); if (L < 8) dealHit(f, o, { dmg: 2, stun: 0.4, kb: v.normalize().multiplyScalar(clamp(L * 2, 3, 14)), hs: 0, fx: 'bluehit', nocrit: true }); } } if (t >= 1.2) { playFx('voidburst', { p: arr(p) }); for (const o of enemies(f)) if (chest(o).distanceTo(p) < 5) dealHit(f, o, { dmg: 14, stun: 1.1, kb: outward(p, o, 18, 9), hs: 0.14, fx: 'bluehit' }); breakBlocksInSphere(p, 4, 12); return false; } return true; } }); }]] }); },
+    f => { const c = chest(f); startAction(f, { dur: 0.5, anim: 'beam', ev: [[0.1, () => { playFx('red', { o: arr(c), d: [0, 0.3, 1], L: 2 }); fxRing(V(c.x, c.y, c.z), 0xff3030, 0.5, 8, 0.4, true, Math.random() * 3); for (const o of targetsInSphere(f, c, 7.5)) dealHit(f, o, { dmg: 15, stun: 1.0, kb: outward(f.pos, o, 28, 9), hs: 0.15, fx: 'redhit' }); breakBlocksInSphere(c, 6.5, 16); }]] }); },
+    f => { const T = findAim(f, 18, 0.3).o; if (T) { const dir = T.pos.clone().sub(f.pos).setY(0).normalize(); playFx('teleport', { p: arr(f.pos) }); f.pos.copy(T.pos).addScaledVector(dir, -1.9); f.pos.y = T.pos.y; f.yaw = yawFromDir(dir); playFx('teleport', { p: arr(f.pos) }); } else aimFace(f, 4, 0.5); const ev = []; for (let k = 0; k < 7; k++) ev.push([0.08 + k * 0.08, () => { const d = dirFromYaw(f.yaw); for (const o of targetsInCone(f, 4, 0.3)) dealHit(f, o, { dmg: 3, stun: 0.4, kb: d.clone().multiplyScalar(1.5), hs: 0.03, fx: 'bluehit' }); }]); ev.push([0.72, () => { const d = dirFromYaw(f.yaw); for (const o of targetsInCone(f, 4.5, 0.3)) dealHit(f, o, { dmg: 9, stun: 1.1, kb: d.clone().multiplyScalar(24).setY(9), hs: 0.16, fx: 'echo' }); }]); startAction(f, { dur: 0.9, anim: 'flurry', ev, ctrlVel: true, noGrav: true, tick: () => { f.vel.set(0, 0, 0); if (T && T.alive) { const v = T.pos.clone().sub(f.pos).setY(0); if (v.length() > 2.3) f.vel.copy(v.normalize().multiplyScalar(14)); } } }); }
+  ],
+  king: [
+    f => { const d = aimFace(f, 22, 0.9); startAction(f, { dur: 1.1, anim: 'bow', ev: [[0.1, () => playFx('firecharge', { id: f.id, life: 0.55 })], [0.65, () => spawnProjectile('arrow', f, chest(f).addScaledVector(d, 1.3), d, true)]] }); },
+    f => { const d = aimFace(f, 20, 0.9); startAction(f, { dur: 0.6, anim: 'slash', ev: [[0.16, () => { SFX.play('slash', f.pos); for (const off of [-0.26, 0, 0.26]) { const dd = dirFromYaw(yawFromDir(d) + off); spawnProjectile('dismantle', f, chest(f).addScaledVector(dd, 1).setY(f.pos.y + 1.9), dd, true); } }]] }); },
+    f => { const d = aimFace(f, 12, 0.8); let T = null; const a = startAction(f, { dur: 0.55, anim: 'lunge', ctrlVel: true, tick: (dt, t) => {
+      if (T) { f.vel.x *= 0.7; f.vel.z *= 0.7; return; }
+      if (t < 0.4) { f.vel.x = d.x * 30; f.vel.z = d.z * 30; const ts = targetsInSphere(f, f.pos.clone().addScaledVector(d, 1).setY(f.pos.y + 2), 2); if (ts.length) { T = ts[0]; a.dur = t + 0.9; f.vel.set(0, f.vel.y, 0); for (let kk = 0; kk < 5; kk++) a.ev.push([t + 0.1 + kk * 0.14, () => { f.playAnim('slash'); if (T.alive && T.pos.distanceTo(f.pos) < 5.5) { dealHit(f, T, { dmg: kk < 4 ? 5 : 10, stun: kk < 4 ? 0.6 : 1.1, kb: kk < 4 ? V() : d.clone().multiplyScalar(18).setY(8), hs: 0.06, fx: 'cleave' }); playFx('cleave', { p: arr(chest(T)) }); } }]); a.ev.sort((x, y) => x[0] - y[0]); } }
+      else { f.vel.x *= 0.8; f.vel.z *= 0.8; }
+    } }); },
+    f => counterStance(f, 'world')
+  ],
+  shadows: [
+    f => { const d = aimFace(f, 16, 0.85); f.vel.set(d.x * 13, 20, d.z * 13); f.onGround = false; const a = startAction(f, { dur: 1.6, anim: 'leap', ctrlVel: true, tick: (dt, t) => {
+      if (a.slammed) { f.vel.x *= 0.8; f.vel.z *= 0.8; return; }
+      if (t > 0.3 && f.vel.y < 0) { if (f.anim !== 'slam') f.playAnim('slam'); f.vel.y -= 40 * dt; }
+      if (t > 0.2 && f.onGround) { a.slammed = true; a.dur = t + 0.4; const c = f.pos.clone(); playFx('mahoraga', { p: arr(c), r: 7.5 }); for (const o of targetsInSphere(f, c.clone().setY(c.y + 1), 7.5)) dealHit(f, o, { dmg: 26, stun: 1.4, kb: outward(c, o, 22, 18), hs: 0.25, fx: 'heavy' }); breakBlocksInSphere(c.clone().setY(c.y + 1), 7, 22); }
+    } }); },
+    f => { const d = aimFace(f, 14, 0.8); for (const sgn of [-1, 1]) { const dd = dirFromYaw(yawFromDir(d) + sgn * 0.25); schedule(sgn > 0 ? 0.15 : 0, () => { playFx('wolf', { id: f.id, p: arr(f.pos), d: arr(dd) }); for (const o of targetsInSphere(f, f.pos.clone().addScaledVector(dd, 4).setY(f.pos.y + 1.6), 3)) dealHit(f, o, { dmg: 11, stun: 0.9, kb: dd.clone().multiplyScalar(14).setY(6), hs: 0.1, fx: 'bite' }); }); } startAction(f, { dur: 0.5, anim: 'dash', ctrlVel: true, tick: () => { f.vel.x = d.x * 10; f.vel.z = d.z * 10; } }); },
+    f => { const d = aimFace(f, 16, 0.85); f.vel.set(d.x * 13, 19, d.z * 13); f.onGround = false; const a = startAction(f, { dur: 1.6, anim: 'leap', ctrlVel: true, tick: (dt, t) => {
+      if (a.slammed) { f.vel.x *= 0.8; f.vel.z *= 0.8; return; }
+      if (t > 0.3 && f.vel.y < 0) { if (f.anim !== 'slam') f.playAnim('slam'); f.vel.y -= 34 * dt; }
+      if (t > 0.2 && f.onGround) { a.slammed = true; a.dur = t + 0.4; const c = f.pos.clone(); playFx('nue', { p: arr(c), r: 6 }); for (const o of targetsInSphere(f, c.clone().setY(c.y + 1), 6)) dealHit(f, o, { dmg: 18, stun: 1.2, kb: outward(c, o, 16, 15), hs: 0.16, fx: 'zaphit' }); breakBlocksInSphere(c.clone().setY(c.y + 1), 5.5, 18); }
+    } }); },
+    f => counterStance(f, 'world')
+  ],
+  gambler: [
+    f => { const d = aimFace(f, 20, 0.85); startAction(f, { dur: 0.45, anim: 'm1_1', ev: [[0.12, () => { const P = spawnProjectile('ball', f, chest(f).addScaledVector(d, 1.2), d, true); if (P) { P.mesh.scale.setScalar(1.8); } }]] }); },
+    f => { const d = aimFace(f, 14, 0.8); startAction(f, { dur: 0.5, anim: 'point', ev: [[0.2, () => { for (const side of [-3, 3]) { const perp = V(Math.cos(f.yaw), 0, -Math.sin(f.yaw)).multiplyScalar(side); const p = f.pos.clone().addScaledVector(d, 6).add(perp); const id = newFxId(); playFx('shutter', { p: arr(p), y: r2(yawFromDir(d)), id, life: 3 }); let t = 0, done = false; addFx({ update(dt) { t += dt; if (!done && f.alive) { const vic = enemies(f).filter(o => Math.hypot(o.pos.x - p.x, o.pos.z - p.z) < 2.6 && Math.abs(o.pos.y - p.y) < 3); if (vic.length) { done = true; playFx('shutterclose', { id, p: arr(p) }); for (const o of vic) dealHit(f, o, { dmg: 13, stun: 1.8, kb: V(), hs: 0.14, fx: 'heavy' }); } } return t < 3 && !done; } }); } }]] }); },
+    f => { aimFace(f, 6, 0.5); const ev = []; for (let k = 0; k < 10; k++) ev.push([0.06 + k * 0.07, () => { const d = dirFromYaw(f.yaw); f.vel.x = d.x * 5; f.vel.z = d.z * 5; for (const o of targetsInCone(f, 4, 0.3)) dealHit(f, o, { dmg: 2, stun: 0.4, kb: d.clone().multiplyScalar(2), hs: 0.02, fx: 'greenhit' }); }]); ev.push([0.8, () => { const d = dirFromYaw(f.yaw); for (const o of targetsInCone(f, 4.5, 0.3)) dealHit(f, o, { dmg: 10, stun: 1.1, kb: d.clone().multiplyScalar(22).setY(9), hs: 0.16, fx: 'heavy' }); playFx('coins', { p: arr(chest(f).addScaledVector(d, 2)) }); }]); startAction(f, { dur: 1.0, anim: 'flurry', ctrlVel: true, ev }); },
+    f => { const d = aimFace(f, 22, 0.85); playFx('jackpot', { p: arr(f.pos) }); const kinds = ['ball', 'bloodorb', 'dismantle']; startAction(f, { dur: 0.7, anim: 'point', ev: [...Array(7)].map((_, k) => [0.1 + k * 0.08, () => { const dd = dirFromYaw(yawFromDir(d) + (Math.random() - 0.5) * 0.6); spawnProjectile(kinds[(Math.random() * kinds.length) | 0], f, chest(f).addScaledVector(dd, 1.2), dd, true); }]) }); }
+  ],
+  blood: [
+    f => { const d = aimFace(f, 40, 0.92); startAction(f, { dur: 1.0, anim: 'beam', ev: [[0.05, () => playFx('redcharge', { id: f.id, life: 0.5 })], [0.5, () => { const o = chest(f).addScaledVector(d, 1), L = 40, end = o.clone().addScaledVector(d, L); playFx('bloodbeam', { o: arr(o), d: arr(d), L, w: 3.4 }); for (const t of enemies(f)) if (distPointSeg(chest(t), o, end) < 4.2) dealHit(f, t, { dmg: 26, stun: 1.3, kb: d.clone().multiplyScalar(30).setY(9), hs: 0.2, fx: 'bloodhit' }); breakBlocksAlongSeg(o, end, 3.4, 18); f.vel.addScaledVector(d, -10); }]] }); },
+    f => { const d = aimFace(f, 22, 0.85); const ev = []; for (let k = 0; k < 8; k++) ev.push([0.08 + k * 0.07, () => { const dd = dirFromYaw(yawFromDir(d) + (k - 4) * 0.08); spawnProjectile('bloodorb', f, chest(f).addScaledVector(dd, 1.2), dd, true); }]); startAction(f, { dur: 0.75, anim: 'point', ev }); },
+    f => { const d = aimFace(f, 12, 0.8); f.buffT = Math.max(f.buffT || 0, 4); const a = startAction(f, { dur: 0.55, anim: 'lunge', ctrlVel: true, tick: (dt, t) => { if (!a.hit && t < 0.4) { f.vel.set(d.x * 32, 0, d.z * 32); if (targetsInSphere(f, chest(f).addScaledVector(d, 1), 2).length || t > 0.35) { a.hit = true; const c = chest(f); playFx('supernova', { p: arr(c) }); for (const o of targetsInSphere(f, c, 7)) dealHit(f, o, { dmg: 20, stun: 1.2, kb: outward(f.pos, o, 20, 11), hs: 0.2, fx: 'bloodhit' }); breakBlocksInSphere(c, 6, 16); f.vel.multiplyScalar(0.1); } } else { f.vel.x *= 0.85; f.vel.z *= 0.85; } } }); },
+    f => { const a = findAim(f, 20, 0.5), c = a.o ? a.o.pos.clone() : f.pos.clone().addScaledVector(aimFace(f, 12, 0.5), 8); startAction(f, { dur: 0.6, anim: 'point', ev: [[0.1, () => { for (let k = 0; k < 8; k++) schedule(k * 0.07, () => { const p = c.clone().add(V(rand(-4, 4), 14, rand(-4, 4))); const P = spawnProjectile('bloodorb', f, p, V(0, -1, 0), true); if (P) P.speed = 40; }); }]] }); }
+  ],
+  projection: [
+    f => { const d = aimFace(f, 16, 0.8), hit = new Set(), ev = []; for (let k = 0; k < 5; k++) ev.push([0.05 + k * 0.1, () => { const from = chest(f); playFx('frame', { p: arr(f.pos), y: r2(f.yaw) }); f.pos.addScaledVector(d, 4.5); for (const o of enemies(f)) if (!hit.has(o) && distPointSeg(chest(o), from, chest(f)) < 2.2) { hit.add(o); dealHit(f, o, { dmg: 8, stun: 0.9, kb: d.clone().multiplyScalar(8).setY(5), hs: 0.08, fx: 'framehit' }); } }]); startAction(f, { dur: 0.65, anim: 'dash', ctrlVel: true, noGrav: true, tick: () => f.vel.set(0, 0, 0), ev }); },
+    f => { const c = chest(f); startAction(f, { dur: 0.6, anim: 'm1_1', ev: [[0.15, () => { playFx('framehit', { p: arr(c) }); for (const o of targetsInSphere(f, c, 6)) { dealHit(f, o, { dmg: 10, stun: 2.2, kb: V(), hs: 0.14, fx: 'framehit' }); playFx('freeze', { id: o.id, life: 2.2 }); } }]] }); },
+    f => { const ev = []; for (let k = 0; k < 6; k++) ev.push([0.08 + k * 0.1, () => { const d = dirFromYaw(f.yaw + k * 1.05); f.yaw += 1.05; playFx('frame', { p: arr(f.pos), y: r2(f.yaw) }); for (const o of targetsInCone(f, 4, 0.1)) dealHit(f, o, { dmg: k < 5 ? 4 : 10, stun: k < 5 ? 0.5 : 1.1, kb: k < 5 ? d.clone().multiplyScalar(2) : d.clone().multiplyScalar(22).setY(9), hs: 0.05, fx: 'framehit' }); }]); startAction(f, { dur: 0.8, anim: 'flurry', ctrlVel: true, noGrav: true, tick: () => f.vel.set(0, 0, 0), ev }); },
+    f => counterStance(f, 'afterimage')
+  ],
+  tempest: [
+    f => { const d = aimFace(f, 24, 0.9); startAction(f, { dur: 0.55, anim: 'slash', ev: [[0.15, () => { SFX.play('wind', f.pos); spawnProjectile('stormblade', f, chest(f).addScaledVector(d, 1).setY(f.pos.y + 1.9), d, true); }]] }); },
+    f => { const d = aimFace(f, 20, 0.85); startAction(f, { dur: 0.7, anim: 'point', ev: [[0.22, () => { const o = chest(f).addScaledVector(d, 1.2), far = o.clone().addScaledVector(d, 20); let tgt = null, best = 99; for (const t of enemies(f)) { const cc = chest(t), along = cc.clone().sub(o).dot(d); if (along < 0 || along > 20.5) continue; if (distPointSeg(cc, o, far) < 2.2 && along < best) { best = along; tgt = t; } } playFx('tether', { o: arr(o), e: arr(tgt ? chest(tgt) : far) }); if (tgt) { const back = f.pos.clone().sub(tgt.pos).setY(0); const L = back.length(); back.normalize(); dealHit(f, tgt, { dmg: 7, stun: 1.1, kb: back.multiplyScalar(clamp(L * 2.2, 8, 28)).setY(6), hs: 0.12, fx: 'zaphit' }); for (const o of enemies(f)) if (o !== tgt && o.pos.distanceTo(tgt.pos) < 7) { playFx('strike', { p: arr(o.pos) }); dealHit(f, o, { dmg: 4, stun: 0.5, kb: V(0, 5, 0), hs: 0.05, fx: 'zaphit', nocrit: true }); } } }]] }); },
+    f => { const a = findAim(f, 14, 0.7), d = aimFace(f, 14, 0.7), p = a.o ? a.o.pos.clone() : f.pos.clone().addScaledVector(d, 7); p.y = Math.max(0, f.pos.y); startAction(f, { dur: 0.55, anim: 'awaken', ev: [[0.12, () => { const life = 2.2; playFx('tornado', { p: arr(p), life }); breakBlocksInSphere(p.clone().setY(p.y + 1.5), 3.4, 14); let t = 0, tick = 0; addFx({ update(dt) { t += dt; tick -= dt; if (tick <= 0 && f.alive) { tick = 0.3; for (const o of enemies(f)) { const dx = o.pos.x - p.x, dz = o.pos.z - p.z; if (Math.hypot(dx, dz) < 5 && o.pos.y < p.y + 11) dealHit(f, o, { dmg: 2, stun: 0.5, kb: V(-dx * 3, 10, -dz * 3), hs: 0.02, fx: 'windhit', nocrit: true }); } } return t < life; } }); }]] }); },
+    f => { const d = aimFace(f, 18, 0.8), a = chest(f); f.iframeT = 0.5; f.pos.addScaledVector(d, 14); f.pos.x = clamp(f.pos.x, -ARENA, ARENA); f.pos.z = clamp(f.pos.z, -ARENA, ARENA); f.yaw = yawFromDir(d); const b = chest(f); playFx('thunderstep', { a: arr(a), b: arr(b) }); for (const o of enemies(f)) if (distPointSeg(chest(o), a, b) < 2.6) dealHit(f, o, { dmg: 13, stun: 1.0, kb: d.clone().multiplyScalar(10).setY(7), hs: 0.14, fx: 'zaphit' }); startAction(f, { dur: 0.3, anim: 'dash', ctrlVel: true, tick: () => f.vel.set(d.x * 4, f.vel.y, d.z * 4) }); }
+  ],
+  frost: [
+    f => { const a = findAim(f, 12, 0.6), d = aimFace(f, 12, 0.6), p = a.o ? a.o.pos.clone() : f.pos.clone().addScaledVector(d, 7); p.y = a.o ? Math.max(0, a.o.pos.y - (a.o.onGround ? 0 : 1)) : f.pos.y; startAction(f, { dur: 0.6, anim: 'point', ev: [[0.05, () => playFx('telegraph', { p: arr(p), r: 6, t: 0.35, c: 0x9fe8ff })], [0.4, () => { playFx('glacier', { p: arr(p), r: 6 }); for (const o of enemies(f)) if (Math.hypot(o.pos.x - p.x, o.pos.z - p.z) < 6.4 && Math.abs(o.pos.y - p.y) < 4) dealHit(f, o, { dmg: 24, stun: 1.2, slow: 2.5, kb: V(0, 24, 0), hs: 0.22, fx: 'freezehit' }); breakBlocksInSphere(p.clone().setY(p.y + 1), 5, 16); }]] }); },
+    f => { const d = aimFace(f, 26, 0.9); const ev = []; for (let k = 0; k < 5; k++) ev.push([0.1 + k * 0.08, () => { const dd = dirFromYaw(yawFromDir(d) + (k - 2) * 0.1); SFX.play('ice', f.pos); spawnProjectile('icelance', f, chest(f).addScaledVector(dd, 1.2), dd, true); }]); startAction(f, { dur: 0.6, anim: 'point', ev }); },
+    f => { const c = chest(f); startAction(f, { dur: 0.5, anim: 'awaken', ev: [[0.1, () => { playFx('absolutezero', { p: arr(c) }); for (const o of targetsInSphere(f, c, 8)) { dealHit(f, o, { dmg: 10, stun: 1.0, slow: 3, kb: outward(f.pos, o, 10, 6), hs: 0.1, fx: 'freezehit' }); playFx('icecube', { id: o.id, life: 1.6 }); } breakBlocksInSphere(c, 6, 14); }]] }); },
+    f => counterStance(f, 'cryo')
+  ],
+  gravity: [
+    f => { const d = aimFace(f, 14, 0.85); startAction(f, { dur: 0.5, anim: 'point', ev: [[0.2, () => { const p = f.pos.clone().addScaledVector(d, 7); p.y = f.pos.y + 1.4; playFx('singularity', { p: arr(p), life: 2.2 }); SFX.play('grav', p); let t = 0, tick = 0; addFx({ update(dt) { t += dt; tick -= dt; if (tick <= 0 && f.alive) { tick = 0.2; for (const o of enemies(f)) { const v = p.clone().sub(chest(o)); const L = v.length(); if (L < 13) dealHit(f, o, { dmg: 2.5, stun: 0.4, kb: v.normalize().multiplyScalar(clamp(L * 2.4, 4, 20)), hs: 0, fx: 'voidhit', nocrit: true }); } } if (t >= 2.2) { playFx('voidburst', { p: arr(p), big: 1 }); for (const o of enemies(f)) if (chest(o).distanceTo(p) < 7) dealHit(f, o, { dmg: 20, stun: 1.3, kb: outward(p, o, 24, 14), hs: 0.22, fx: 'voidhit' }); breakBlocksInSphere(p, 6, 18); return false; } return true; } }); }]] }); },
+    f => { const a = findAim(f, 14, 0.6), d = aimFace(f, 14, 0.6), p = a.o ? a.o.pos.clone() : f.pos.clone().addScaledVector(d, 6); p.y = a.o ? a.o.pos.y : f.pos.y; startAction(f, { dur: 0.75, anim: 'slam', ev: [[0.05, () => playFx('telegraph', { p: arr(V(p.x, Math.max(0, p.y), p.z)), r: 5.5, t: 0.5, c: 0x8a4dff })], [0.55, () => { playFx('gravslam', { p: arr(p) }); spawnFx('explosion', { p: arr(V(p.x, Math.max(1, p.y), p.z)) }); for (const o of enemies(f)) if (Math.hypot(o.pos.x - p.x, o.pos.z - p.z) < 5.9 && o.pos.y < p.y + 7) dealHit(f, o, { dmg: 22, stun: 1.4, kb: V(0, -28, 0), hs: 0.2, fx: 'heavy' }); breakBlocksInSphere(p.clone().setY(p.y + 2), 5, 18); }]] }); },
+    f => { const d = aimFace(f, 24, 0.85); playFx('pebblerise', { id: f.id }); const ev = []; for (let k = 0; k < 10; k++) ev.push([0.25 + k * 0.06, () => { const dd = dirFromYaw(yawFromDir(d) + (Math.random() - 0.5) * 0.5); spawnProjectile('pebble', f, chest(f).add(V(rand(-1, 1), rand(0.5, 1.5), 0)).addScaledVector(dd, 1), dd, true); }]); startAction(f, { dur: 0.95, anim: 'point', ev }); },
+    f => { f.vel.y = 22; f.onGround = false; f.floatT = 2.5; f.iframeT = 0.3; playFx('zerog', { p: arr(f.pos) }); const c = chest(f); for (const o of targetsInSphere(f, c, 7)) dealHit(f, o, { dmg: 10, stun: 1.2, kb: outward(f.pos, o, 6, 16), hs: 0.12, fx: 'voidhit', float: 1.8 }); breakBlocksInSphere(c, 5, 12); startAction(f, { dur: 0.4, anim: 'leap', ctrlVel: true, tick: () => { } }); }
+  ],
+  flame: [
+    f => { const d = aimFace(f, 13, 0.6); startAction(f, { dur: 0.5, anim: 'point', ev: [[0.14, () => { const c = chest(f).addScaledVector(d, 2); playFx('fire', { p: arr(c) }); spawnFx('explosion', { p: arr(c) }); for (const o of targetsInCone(f, 8, 0.4)) dealHit(f, o, { dmg: 16, stun: 1.0, kb: d.clone().multiplyScalar(14).setY(7), hs: 0.14, fx: 'fire' }); breakBlocksInSphere(c, 3.5, 12); }]] }); },
+    f => { const a = findAim(f, 18, 0.6), d = aimFace(f, 18, 0.6), pp = a.o ? a.o.pos.clone() : f.pos.clone().addScaledVector(d, 9); pp.y = a.o ? a.o.pos.y : f.pos.y; startAction(f, { dur: 0.7, anim: 'point', ev: [[0.05, () => playFx('telegraph', { p: arr(V(pp.x, Math.max(0, pp.y), pp.z)), r: 6.5, t: 0.6, c: 0xff5020 })], [0.5, () => { const sky = V(pp.x + 6, pp.y + 26, pp.z + 4); fxStreak(sky, pp.clone().sub(sky).normalize(), 0xff7a1a, 8, 0.5, 0.4, pp.clone().sub(sky).multiplyScalar(2.5)); SFX.play('meteor', pp); schedule(0.35, () => { spawnFx('explosion', { p: arr(V(pp.x, Math.max(1, pp.y), pp.z)) }); spawnFx('shockwave', { p: arr(V(pp.x, Math.max(0.2, pp.y), pp.z)), r: 8, c: 0xff6a1a }); for (const o of enemies(f)) if (Math.hypot(o.pos.x - pp.x, o.pos.z - pp.z) < 7 && Math.abs(o.pos.y - pp.y) < 6) dealHit(f, o, { dmg: 32, stun: 1.4, kb: outward(pp, o, 22, 16), hs: 0.28, fx: 'fire' }); breakBlocksInSphere(V(pp.x, Math.max(1, pp.y), pp.z), 6.5, 22); }); }]] }); },
+    f => { const c = chest(f); startAction(f, { dur: 0.5, anim: 'awaken', ev: [[0.1, () => { spawnFx('explosion', { p: arr(c) }); fxRing(V(c.x, 0.2, c.z), 0xff6a1a, 0.5, 9, 0.5); for (const o of targetsInSphere(f, c, 8)) dealHit(f, o, { dmg: 20, stun: 1.2, kb: outward(f.pos, o, 22, 12), hs: 0.2, fx: 'fire' }); breakBlocksInSphere(c, 6, 16); }]] }); },
+    f => counterStance(f, 'world')
+  ],
+  soul: [
+    f => { aimFace(f, 6, 0.5); const ev = []; for (let k = 0; k < 7; k++) ev.push([0.07 + k * 0.08, () => { const d = dirFromYaw(f.yaw); f.vel.x += d.x * 2; f.vel.z += d.z * 2; for (const o of targetsInCone(f, 4, 0.3)) dealHit(f, o, { dmg: 4, stun: 0.5, kb: d.clone().multiplyScalar(2), hs: 0.04, fx: 'voidhit' }); }]); ev.push([0.65, () => { const d = dirFromYaw(f.yaw); for (const o of targetsInCone(f, 4.5, 0.3)) { dealHit(f, o, { dmg: 14, stun: 1.6, kb: d.clone().multiplyScalar(22).setY(9), hs: 0.2, fx: 'echo' }); playFx('shadowpop', { p: arr(chest(o)) }); } }]); startAction(f, { dur: 0.85, anim: 'flurry', ev }); },
+    f => { const d = aimFace(f, 18, 0.85); startAction(f, { dur: 0.55, anim: 'beam', ev: [[0.18, () => { const o = chest(f).addScaledVector(d, 1), L = 18, end = o.clone().addScaledVector(d, L); playFx('red', { o: arr(o), d: arr(d), L }); for (const t of enemies(f)) if (distPointSeg(chest(t), o, end) < 2.4) dealHit(f, t, { dmg: 18, stun: 1.2, kb: d.clone().multiplyScalar(26).setY(8), hs: 0.16, fx: 'voidhit' }); breakBlocksAlongSeg(o, end, 2, 14); }]] }); },
+    f => { const d = aimFace(f, 14, 0.85); f.vel.set(d.x * 13, 19, d.z * 13); f.onGround = false; const a = startAction(f, { dur: 1.5, anim: 'leap', ctrlVel: true, tick: (dt, t) => { if (a.slammed) { f.vel.x *= 0.8; f.vel.z *= 0.8; return; } if (t > 0.3 && f.vel.y < 0) { if (f.anim !== 'slam') f.playAnim('slam'); f.vel.y -= 34 * dt; } if (t > 0.2 && f.onGround) { a.slammed = true; a.dur = t + 0.4; const c = f.pos.clone(); playFx('voidburst', { p: arr(c.clone().setY(c.y + 1)), big: 1 }); for (const o of targetsInSphere(f, c.clone().setY(c.y + 1), 7)) dealHit(f, o, { dmg: 22, stun: 1.3, kb: outward(c, o, 20, 13), hs: 0.22, fx: 'voidhit' }); breakBlocksInSphere(c.clone().setY(c.y + 1), 6, 18); } } }); },
+    f => counterStance(f, 'afterimage')
+  ],
+  reaper: [
+    f => { const d = aimFace(f, 16, 0.7); startAction(f, { dur: 0.55, anim: 'slash', ev: [[0.15, () => { const c = chest(f).addScaledVector(d, 2); playFx('worldslash', { p: arr(c) }); for (const o of targetsInCone(f, 8, 0.3)) dealHit(f, o, { dmg: 24, stun: 1.2, kb: d.clone().multiplyScalar(22).setY(8), hs: 0.2, fx: 'voidhit' }); breakBlocksInSphere(c, 4, 16); }]] }); },
+    f => { const c = chest(f); startAction(f, { dur: 0.6, anim: 'point', ev: [[0.15, () => { playFx('singularity', { p: arr(c.clone().setY(c.y + 1)), life: 0.8 }); let t = 0, tick = 0; const cp = f; addFx({ update(dt) { t += dt; tick -= dt; if (tick <= 0 && cp.alive) { tick = 0.2; const cc = chest(cp); for (const o of enemies(cp)) { const v = cc.clone().sub(chest(o)); const L = v.length(); if (L < 9) dealHit(cp, o, { dmg: 2.5, stun: 0.4, kb: v.normalize().multiplyScalar(clamp(L * 2.4, 3, 14)), hs: 0, fx: 'voidhit', nocrit: true }); } cp.hp = Math.min(cp.maxHp, cp.hp + 3); } return t < 0.8 && cp.alive; } }); }]] }); },
+    f => { const c = chest(f); startAction(f, { dur: 0.55, anim: 'awaken', ev: [[0.1, () => { playFx('voidburst', { p: arr(c), big: 1 }); for (const o of targetsInSphere(f, c, 8)) dealHit(f, o, { dmg: 22, stun: 1.3, kb: outward(f.pos, o, 24, 12), hs: 0.22, fx: 'voidhit' }); breakBlocksInSphere(c, 6, 18); }]] }); },
+    f => counterStance(f, 'world')
+  ],
+  boogie: [
+    f => { const T = findAim(f, 20, 0.4).o; aimFace(f, 20, 0.4); const ev = []; for (let k = 0; k < 3; k++) ev.push([0.05 + k * 0.22, () => { if (T && T.alive) { const myOld = f.pos.clone(); playFx('teleport', { p: arr(f.pos) }); f.pos.copy(T.pos).add(V(rand(-1, 1), 0, rand(-1, 1))); f.pos.y = T.pos.y; playFx('teleport', { p: arr(f.pos) }); f.yaw = yawFromDir(T.pos.clone().sub(f.pos).setY(0).normalize().negate()); const d = T.pos.clone().sub(f.pos).setY(0).normalize(); dealHit(f, T, { dmg: k < 2 ? 7 : 14, stun: k < 2 ? 0.7 : 1.3, kb: k < 2 ? V() : d.multiplyScalar(22).setY(10), hs: 0.14, fx: 'heavy' }); } }]); startAction(f, { dur: 0.7, anim: 'm1_4', ctrlVel: true, noGrav: true, tick: () => f.vel.set(0, 0, 0), ev }); },
+    f => { const d = aimFace(f, 7, 0.4); startAction(f, { dur: 0.6, anim: 'm1_3', ev: [[0.16, () => { const c = chest(f).addScaledVector(d, 1.5); spawnFx('shockwave', { p: arr(V(c.x, Math.max(0.2, f.pos.y), c.z)), r: 5, c: 0xff8a3c }); for (const o of targetsInCone(f, 5, 0.3)) dealHit(f, o, { dmg: 22, stun: 1.3, kb: d.clone().multiplyScalar(18).setY(18), hs: 0.22, fx: 'heavy' }); breakBlocksInSphere(c, 4, 14); }]] }); },
+    f => { const d = aimFace(f, 16, 0.8), hit = new Set(); const a = startAction(f, { dur: 0.5, anim: 'dash', ctrlVel: true, noGrav: true, tick: (dt, t) => { if (t < 0.35) { f.vel.set(d.x * 38, 0, d.z * 38); for (const o of targetsInSphere(f, chest(f), 2.4)) if (!hit.has(o)) { hit.add(o); dealHit(f, o, { dmg: 10, stun: 0.9, kb: d.clone().multiplyScalar(10).setY(7), hs: 0.1, fx: 'heavy' }); } } else f.vel.multiplyScalar(0.8); } }); f.iframeT = 0.35; playFx('dash', { id: f.id, p: arr(f.pos), d: arr(d) }); },
+    f => counterStance(f, 'manji')
   ]
 };
 function useAbility(f, i) {
-  const def = MOVESETS[f.ms].abilities[i];
-  f.lastActionKind = 'ab';
-  f.curSrc = (f.awakened && MOVESETS[f.ms].awkSlot[i]) || MOVESETS[f.ms].abilities[i].n;
-  ABIL[f.ms][i](f);
+  const M = MOVESETS[f.ms], aw = f.awakened && M.awkAbilities && AWK_ABIL[f.ms];
+  const def = aw ? M.awkAbilities[i] : M.abilities[i];
+  f.lastActionKind = 'ab'; f.curSrc = def.n;
+  (aw ? AWK_ABIL[f.ms][i] : ABIL[f.ms][i])(f);
   f.cd[i] = def.cd;
   if (f.action) f.action.isAbility = true;
 }
 
 /* ---------- Simulation per fighter ---------- */
 function simFighter(f, dt, it) {
+  if (G.cine && (f.id === G.cine.kf || f.id === G.cine.vf)) return;   // frozen & posed by the finisher choreography
   const cdRate = !f.awakened ? 1 : f.ms === 'gambler' ? 2.5 : f.ms === 'projection' ? 1.7 : 1.4;
   for (let i = 0; i < 4; i++) f.cd[i] = Math.max(0, f.cd[i] - dt * cdRate);
   f.buffT = Math.max(0, (f.buffT || 0) - dt); f.lastMove = it.move;
   f.slowT = Math.max(0, (f.slowT || 0) - dt); f.speedT = Math.max(0, (f.speedT || 0) - dt); f.floatT = Math.max(0, (f.floatT || 0) - dt);
   if (f.awakened && f.ms === 'tempest' && f.alive) {
     f.stormT = (f.stormT || 1) - dt;
-    if (f.stormT <= 0) { f.stormT = 1.3; const near = enemies(f).filter(o => o.pos.distanceTo(f.pos) < 22); const o = near[(Math.random() * near.length) | 0];
-      if (o) { playFx('strike', { p: arr(o.pos) }); dealHit(f, o, { dmg: 6, stun: 0.5, kb: V(0, 6, 0), hs: 0.05, fx: 'zaphit', src: 'Supercell' }); } }
+    if (f.stormT <= 0) { f.stormT = 2.6; const near = enemies(f).filter(o => o.pos.distanceTo(f.pos) < 16); const o = near[(Math.random() * near.length) | 0];
+      if (o) { playFx('strike', { p: arr(o.pos) }); dealHit(f, o, { dmg: 3, stun: 0.35, kb: V(0, 4, 0), hs: 0.03, fx: 'zaphit', src: 'Supercell', nocrit: true }); } }
   }
-  if (f.awakened && f.ms === 'gambler' && f.alive) f.hp = Math.min(f.maxHp, f.hp + 6 * dt);
+  if (f.awakened && f.ms === 'gambler' && f.alive) f.hp = Math.min(f.maxHp, f.hp + 3.5 * dt);
   f.dashCd = Math.max(0, f.dashCd - dt); f.m1Cd = Math.max(0, f.m1Cd - dt); f.stunT = Math.max(0, f.stunT - dt);
   f.iframeT = Math.max(0, f.iframeT - dt); f.counterT = Math.max(0, f.counterT - dt); f.comboTimer += dt;
-  if (f.awakened) { f.awakeT -= dt; f.meter = Math.max(0, f.awakeT / 25 * 100); if (f.awakeT <= 0) { f.awakened = false; f.meter = 0; } }
+  if (f.awakened) { f.awakeT -= dt; f.meter = Math.max(0, f.awakeT / 25 * 100); if (f.awakeT <= 0) { f.awakened = false; f.meter = 0; if (f.kind === 'local') buildAbilityBar(); } }
   if (!f.alive) {
     const k = Math.exp(-dt * 3); f.vel.x *= k; f.vel.z *= k; physics(f, dt, true);
     f.respawnT -= dt; if (f.respawnT <= 0 && !G.matchOver) respawn(f);
@@ -2826,8 +3165,8 @@ function simFighter(f, dt, it) {
     else if (it.m1 && f.m1Cd <= 0) doM1(f, it);
   }
   tickAction(f, dt);
-  if (!f.boss && gameTime - f.lastHurt > 5 && f.hp < f.maxHp) f.hp = Math.min(f.maxHp, f.hp + 4 * dt);
-  const speed = 10 * (f.awakened ? (f.ms === 'projection' ? 1.6 : 1.12) : 1) * (f.buffT > 0 ? 1.45 : 1) * (f.slowT > 0 ? 0.55 : 1) * (f.speedT > 0 ? 1.4 : 1) * (f.boss ? (f.enraged ? 0.75 : 0.55) : 1) * (f.kind === 'ai' && G.mode !== 'online' ? DIFF[G.mode === 'menu' ? 'normal' : Settings.diff].speed : 1);
+  if (!f.boss && gameTime - f.lastHurt > 9 && f.hp < f.maxHp) f.hp = Math.min(f.maxHp, f.hp + 1.4 * dt);
+  const speed = 10 * (f.kind === 'local' && admOn('speed') ? 2.2 : 1) * (f.awakened ? (f.ms === 'projection' ? 1.6 : 1.12) : 1) * (f.buffT > 0 ? 1.45 : 1) * (f.slowT > 0 ? 0.55 : 1) * (f.speedT > 0 ? 1.4 : 1) * (f.boss ? (f.enraged ? 0.75 : 0.55) : 1) * (f.kind === 'ai' && G.mode !== 'online' ? DIFF[G.mode === 'menu' ? 'normal' : Settings.diff].speed : 1);
   const mv = it.move;
   const free = f.stunT <= 0 && (!f.action || f.action.move);
   if (free) {
@@ -2844,7 +3183,7 @@ function simFighter(f, dt, it) {
       else if (mv.lengthSq() > 0.01) f.yaw = angleLerp(f.yaw, yawFromDir(mv), 1 - Math.exp(-dt * 14));
     } else f.yaw = angleLerp(f.yaw, f.aiYaw, 1 - Math.exp(-dt * 10));
   }
-  physics(f, dt, !(f.action && f.action.noGrav));
+  if (f.kind === 'local' && admOn('fly') && f.alive) { f.vel.y = it.jump ? 16 : keys[KB.block] ? -16 : f.vel.y * Math.exp(-dt * 8); physics(f, dt, false); } else physics(f, dt, !(f.action && f.action.noGrav));
   if (!f.action) {
     const hs = Math.hypot(f.vel.x, f.vel.z);
     if (f.stunT > 0) { if (!['knock', 'hurt', 'guardbreak'].includes(f.anim)) f.setAnim('hurt'); }
@@ -2875,7 +3214,11 @@ const AI_RANGE = {
   projection: [[2, 12], [0, 3.5], [1, 12], null],
   tempest: [[3, 20], [3, 17], [2, 11], null],
   frost: [[3, 24], [1, 9], [2, 11], null],
-  gravity: [[3, 12], [2, 11], [3, 22], null]
+  gravity: [[3, 12], [2, 11], [3, 22], null],
+  flame: [[1, 10], [3, 15], [1, 12], null],
+  soul: [[0, 4], [0, 5], [2, 13], null],
+  reaper: [[1, 12], [2, 15], [1, 11], null],
+  boogie: [[2, 16], [0, 5], [2, 11], null]
 };
 function aiIntent(f, dt) {
   if (f.boss) return bossIntent(f, dt);
@@ -3338,7 +3681,9 @@ const slotEls = [];
 function buildAbilityBar() {
   const bar = $('abilityBar'); bar.innerHTML = ''; slotEls.length = 0;
   const M = G.me ? MOVESETS[G.me.ms] : MOVESETS.vessel;
-  const defs = [[KB.ab1, M.abilities[0].i], [KB.ab2, M.abilities[1].i], [KB.ab3, M.abilities[2].i], [KB.ab4, M.abilities[3].i], [KB.awaken, M.awk.i], [KB.dash, '💨']];
+  const aw = G.me && G.me.awakened && M.awkAbilities;
+  const ab = aw ? M.awkAbilities : M.abilities;
+  const defs = [[KB.ab1, ab[0].i], [KB.ab2, ab[1].i], [KB.ab3, ab[2].i], [KB.ab4, ab[3].i], [KB.awaken, M.awk.i], [KB.dash, '💨']];
   for (const [k, ic] of defs) {
     const el = document.createElement('div'); el.className = 'slot';
     el.innerHTML = `<span class="ico">${ic}</span><div class="cdov"></div><span class="key">${escapeHtml(keyName(k))}</span><span class="nm"></span><span class="cdn"></span>`;
@@ -3367,14 +3712,16 @@ function updateHUD(dt) {
   }
   $('hpNameL').textContent = f.name; $('hpNameR').innerHTML = `<span style="color:${M.css}">${M.name.toUpperCase()}</span>`;
   for (let i = 0; i < 4; i++) {
-    const nm = f.awakened && M.awkSlot[i] ? M.awkSlot[i] : M.abilities[i].n;
-    const cd = f.cd[i], mx = M.abilities[i].cd;
-    setSlot(slotEls[i], nm, cd / mx, cd > 0 ? Math.ceil(cd) : '', (f.awakened && M.awkSlot[i]) ? 'awk' : cd <= 0 ? 'ready' : '');
+    const awk = f.awakened && M.awkAbilities;
+    const nm = awk ? M.awkAbilities[i].n : M.abilities[i].n;
+    const cd = f.cd[i], mx = awk ? M.awkAbilities[i].cd : M.abilities[i].cd;
+    setSlot(slotEls[i], nm, cd / mx, cd > 0 ? Math.ceil(cd) : '', awk ? 'awk' : cd <= 0 ? 'ready' : '');
   }
   if (f.awakened) setSlot(slotEls[4], 'AWAKENED', 0, Math.ceil(f.awakeT), 'awk');
   else setSlot(slotEls[4], M.awk.n, 1 - f.meter / 100, f.meter >= 100 ? '' : Math.floor(f.meter) + '%', f.meter >= 100 ? 'ready' : '');
   setSlot(slotEls[5], 'Dash', f.dashCd / (f.dashMax || 2), f.dashCd > 0 ? f.dashCd.toFixed(1) : '', f.dashCd <= 0 ? 'ready' : '');
   $('lockHint').classList.toggle('hidden', camCtl.locked || camCtl.rdrag || G.matchOver);
+  $('btnAdmin').classList.toggle('show', isAdmin());
   $('respawnText').textContent = '';
   updateDeathScreen();
   sbAcc += dt;
@@ -3452,6 +3799,7 @@ function updateVisuals(f, dt) {
     m.shirt.emissive.setHex(M.glow); m.shirt.emissiveIntensity = 0.35 + Math.sin(performance.now() / 120) * 0.1;
     if (Math.random() < dt * 40) burst(f.pos.clone().add(V(rand(-0.8, 0.8), rand(0.2, 3.4), rand(-0.8, 0.8))), Math.random() < 0.7 ? M.glow : (f.ms === 'vessel' ? 0x111111 : 0xffffff), 1, 1.5, 0.18, 0.6, { up: 4, drag: 1, dark: f.ms === 'vessel' && Math.random() < 0.3 });
   } else { m.shirt.emissiveIntensity = 0; }
+  if (f.kind === 'local') { const bh = admOn('bighead') ? 2.4 : 1; m.head.scale.setScalar(m.head.scale.x + (bh - m.head.scale.x) * Math.min(1, dt * 10)); }
   if (f.flashT > 0) { f.flashT -= dt; for (const mt of m.mats) { mt.emissive.setHex(0xffffff); mt.emissiveIntensity = Math.max(0, f.flashT) * 7; } }
   else if (f.flashT > -1) { f.flashT = -2; for (const mt of m.mats) { if (mt !== m.shirt || !f.awakened) { mt.emissive.setHex(0x000000); mt.emissiveIntensity = 0; } } }
   drawPlate(f);
@@ -3473,9 +3821,10 @@ function startGame(mode, opts = {}) {
   G.mode = (mode === 'solo' || mode === 'training') ? 'solo' : 'online'; G.hitstop = 0;
   G.gm = mode === 'training' ? 'training' : (mode === 'solo' || mode === 'host') ? Settings.gmode : 'ffa';
   G.frozen = false; G.dmgLog = {}; G.bossDmg = 0; G.specId = null; G.lockT = null; G.sessionBest = 0; G.lastKO = null;
+  for (const k in G_adm) if (typeof G_adm[k] === 'boolean') G_adm[k] = false;
   if (G.gm === 'duel') duelReset(); else G.duel = null;
   if (G.gm === 'koth') kothReset(); else G.koth = null;
-  clearPickups(); clearCraters(); pickupTimer = 8; meteorTimer = 90; G.bossNext = Settings.bossRaid ? nowS() + 45 : 0;
+  clearPickups(); clearCraters(); pickupTimer = 8; meteorTimer = 90; G.bossNext = (Settings.bossRaid && isAdmin()) ? nowS() + 3600 : 0;
   if (G.mode === 'solo' || mode === 'host' || (mode === 'public' && Net.isHost)) { G_env.idx = (Math.random() * 3) | 0; setEnv(localEnvChoice(), true); }
   ensureQuests();
   G.session = { start: Date.now(), gm: G.gm, where: mode === 'training' ? 'Training' : G.mode === 'solo' ? 'Solo vs AI' : mode === 'public' ? 'Public Lobby' : 'Room ' + (Net.code || ''), res: null };
@@ -3503,7 +3852,7 @@ function startGame(mode, opts = {}) {
 function backToMenu(msg) {
   recordSession(); endCine();
   Net.leave(); clearWorld(); clearPickups(); clearCraters(); G.frozen = false; G.duel = null; G.koth = null; kothVis.g.visible = false; G.gm = 'ffa'; Ambient.sync(); setEnv('noon');
-  G.mode = 'menu'; G.matchOver = false; syncTouch(); closeChat(); $('reticle').style.display = 'none'; G.paused = false; $('pause').classList.add('hidden'); $('deathScreen').classList.add('hidden'); toggleEmotes(false); showLeaderboard(false); lockRing.visible = false; resetArena(); startDemo(); demoT = 0;
+  G.mode = 'menu'; G.matchOver = false; syncTouch(); closeChat(); $('reticle').style.display = 'none'; $('adminModal').classList.add('hidden'); for (const k in G_adm) if (typeof G_adm[k] === 'boolean') G_adm[k] = false; G.paused = false; $('pause').classList.add('hidden'); $('deathScreen').classList.add('hidden'); toggleEmotes(false); showLeaderboard(false); lockRing.visible = false; resetArena(); startDemo(); demoT = 0;
   if (document.pointerLockElement) document.exitPointerLock();
   $('hud').classList.add('hidden'); $('title').classList.remove('hidden'); $('banner').style.opacity = 0;
   refreshProfileUI();
@@ -3521,6 +3870,8 @@ function refreshProfileUI() {
   const kd = p.deaths ? (p.kills / p.deaths).toFixed(2) : p.kills.toFixed(2);
   $('statsBox').innerHTML = [['WINS', p.wins], ['LOSSES', p.losses], ['KILLS', p.kills], ['DEATHS', p.deaths], ['WIN RATE', wr], ['K/D', kd], ['BEST STREAK', p.bestStreak], ['FAVORITE', Profiles.favorite(p)]].map(([a, b]) => `<div class="stat"><span>${a}</span><b>${b}</b></div>`).join('');
   if (Presence.code !== p.friendCode) Presence.start(); renderFriends();
+  if ($('bossSetRow')) $('bossSetRow').style.display = p.admin ? '' : 'none';
+  if (!p.admin && Settings.bossRaid) { Settings.bossRaid = false; saveSettings(); if ($('setBoss')) $('setBoss').checked = false; }
   $('lvlText').textContent = `Lv ${p.level} · « ${p.eq.title} »`; $('coinText').textContent = `${p.coins} 🪙`;
   $('lvlFill').style.width = Math.min(100, p.xp / xpToNext(p.level) * 100) + '%'; $('xpText').textContent = `${p.xp} / ${xpToNext(p.level)} XP · Duel ${p.duel.w}W-${p.duel.l}L · ${p.duel.rp} RP`;
   selectedMs = MS_KEYS.includes(p.lastMoveset) ? p.lastMoveset : selectedMs; renderCards();
@@ -3546,7 +3897,7 @@ function loginMsg(t, err) { const el = $('loginMsg'); el.textContent = t || ''; 
 function showLogin(open = true) {
   $('login').classList.toggle('hidden', !open); if (!open) return;
   $('loginForm').classList.add('hidden'); $('loginMain').classList.remove('hidden'); loginMsg('');
-  $('lgRemember').checked = !!Profiles.data.remember;
+  $('lgRemember').checked = Profiles.data.remember !== false;
   const grid = $('accGrid'); grid.innerHTML = '';
   const list = Object.values(Profiles.data.profiles).sort((a, b) => (b.lastPlayed || 0) - (a.lastPlayed || 0));
   for (const p of list) {
@@ -3577,7 +3928,7 @@ function loginForm() {
 }
 function loginAs(name) {
   if (!Profiles.data.profiles[name]) return;
-  Profiles.data.current = name; Profiles.data.remember = $('lgRemember').checked; Profiles.cur.lastPlayed = Date.now(); Profiles.save(); Backups.push(Profiles.cur);
+  Profiles.data.current = name; Profiles.data.remember = $('lgRemember').checked; Profiles.data.loggedInOnce = true; Profiles.cur.lastPlayed = Date.now(); Profiles.save(); Backups.push(Profiles.cur);
   showLogin(false); refreshProfileUI(); setMsg(`Welcome, ${name}!`); SFX.init(); SFX.play('sting');
 }
 function pinPrompt(p) {
@@ -3685,12 +4036,15 @@ function renderAccount() {
       ${P.pin ? '<input id="secOld" type="password" maxlength="64" autocomplete="current-password" placeholder="Current password" style="width:100%">' : ''}
       <input id="secNew" type="password" maxlength="64" autocomplete="new-password" placeholder="New password (4+ characters)" style="margin-top:6px;width:100%"><input id="secNew2" type="password" maxlength="64" autocomplete="new-password" placeholder="Repeat new password" style="margin-top:6px;width:100%">
       <div class="row" style="margin-top:8px"><button class="btn green" id="secSet">${P.pin ? 'Change password' : 'Set password'}</button>${P.pin ? '<button class="btn" id="secRemove">Remove password</button>' : ''}</div>
-      <div class="setRow" style="margin-top:12px"><label style="width:auto">Remember me on this device (skip the login screen)</label><input type="checkbox" id="secRem" ${Profiles.data.remember ? 'checked' : ''}></div>
+      <div class="setRow" style="margin-top:12px"><label style="width:auto">Stay logged in on this device</label><input type="checkbox" id="secRem" ${Profiles.data.remember ? 'checked' : ''}></div>
+      <h2 style="margin-top:14px">👑 ADMIN</h2>${P.admin ? '<div class="progRow"><div class="top"><span style="color:#ffd36a">This account has Admin powers.</span></div><div style="font-size:12px;color:#9aa;margin-top:4px">Summon / unsummon the Raid Boss from the pause menu while hosting or playing solo.</div></div><button class="btn" id="secAdminOff">Give up admin on this account</button>' : '<div style="font-size:12px;color:#9aa">Enter the owner key to make this account an admin.</div><input id="secAdminKey" type="password" placeholder="Owner key" style="margin-top:6px;width:100%"><button class="btn green" id="secAdminGo" style="margin-top:6px">Unlock admin</button>'}
       <div class="row" style="margin-top:10px"><button class="btn" id="secLogout">⇥ Log out</button><button class="btn red" id="secDelete">Delete account…</button></div>`;
     const needOld = async () => !P.pin || await checkPin(P, ($('secOld') || {}).value || '');
     $('secSet').onclick = async () => { const n = $('secNew').value; if (!/^.{4,64}$/.test(n)) { acctMsg('Password must be at least 4 characters.', true); return; } if (n !== $('secNew2').value) { acctMsg("New passwords don't match.", true); return; } if (!await needOld()) { acctMsg('Current password is wrong.', true); return; } P.pin = await makePin(n); Profiles.save(); refreshProfileUI(); renderAccount(); acctMsg('Password saved.'); };
     if ($('secRemove')) $('secRemove').onclick = async () => { if (!await needOld()) { acctMsg('Enter your current password to remove it.', true); return; } P.pin = null; Profiles.save(); refreshProfileUI(); renderAccount(); acctMsg('Password removed.'); };
     $('secRem').onchange = () => { Profiles.data.remember = $('secRem').checked; Profiles.save(); };
+    if ($('secAdminGo')) $('secAdminGo').onclick = () => { if ($('secAdminKey').value === OWNER_KEY) { P.admin = true; Profiles.save(); refreshProfileUI(); renderAccount(); acctMsg('👑 Admin unlocked for this account.'); } else acctMsg('Wrong owner key.', true); };
+    if ($('secAdminOff')) $('secAdminOff').onclick = () => { P.admin = false; Profiles.save(); refreshProfileUI(); renderAccount(); acctMsg('Admin removed from this account.'); };
     $('secLogout').onclick = () => { Profiles.data.remember = false; Profiles.save(); $('accountModal').classList.add('hidden'); showLogin(true); };
     let armed = 0;
     $('secDelete').onclick = async () => {
@@ -3786,7 +4140,7 @@ function setPaused(p) {
     $('pauseSub').textContent = G.mode === 'solo' ? 'The match is paused.' : 'Online match — the fight keeps going while this menu is open!';
     renderMsBtns();
     $('trainBox').classList.toggle('hidden', G.gm !== 'training');
-    $('bossBox').classList.toggle('hidden', !isAuth() || G.gm === 'duel');
+    $('bossBox').classList.toggle('hidden', !(isAdmin() && isAuth()) || G.gm === 'duel');
     $('pBoss').checked = Settings.bossRaid; $('tInf').checked = G.train.infcd; $('tAwk').checked = G.train.instaw; $('tHit').checked = G.train.hitbox;
   }
 }
@@ -4011,6 +4365,33 @@ function initFriendsUI() {
 
 /* ======================= UPDATE LOG ======================= */
 const CHANGELOG = [
+  { v: '3.7', title: 'Cinematic Finishers', date: 'Dec 21, 2026', notes: [
+    'Kill cutscenes are now fully choreographed: the camera frames both fighters while the <b>killer performs their signature move on the victim</b>, who reacts in a unique way per moveset — launched, frozen solid, erased into the void, slammed down or floated away.',
+    'You see it whether you got the KO or were the one finished, and the killer snaps back to their real position when it ends (no free teleport). Space still skips.'
+  ] },
+  { v: '3.6', title: 'Reaper, Boogie & Snappier Finishers', date: 'Dec 21, 2026', notes: [
+    '<b>2 new movesets</b> (14 total): <b>Reaper</b> (drain souls, reaping scythe arcs, Soul Harvest awakening) and <b>Boogie</b> (clap to swap places with your target, heavy smashes, Perfect Rhythm awakening). Both have their own awakened kits and kill cutscenes.',
+    '<b>Kill cutscenes are much quicker now</b> — shorter camera move, less slow-motion, and they can play again sooner, so KOs flow instead of dragging.'
+  ] },
+  { v: '3.5', title: 'Admin Panel', date: 'Dec 21, 2026', notes: [
+    'Admin accounts get a 👑 <b>ADMIN</b> button (top-left in a match, or the pause menu) that opens a full cheat panel.',
+    '<b>Toggles:</b> God Mode, Infinite Cooldowns, Always-Awakened meter, One-Punch (x10), Fly, Super Speed, Big Head and Show Hitboxes.',
+    '<b>Buttons:</b> full heal, awaken now, switch moveset anytime, spawn bots (any moveset / behaviour), clear bots, summon / unsummon boss, drop a meteor, spawn a mega orb, set weather, repair the arena, broadcast a message, and grant yourself coins / levels / all cosmetics.',
+    'Only accounts that unlocked the owner key (Account → Security) can see or use it.'
+  ] },
+  { v: '3.4', title: 'Awakened Kits & Admin', date: 'Dec 21, 2026', notes: [
+    '<b>Awakening is now a full new moveset:</b> every character swaps to four brand-new abilities (with new icons) while awakened, not just one upgraded slot.',
+    '<b>2 new movesets:</b> Disaster Flame (eruptions and meteors) and Soul Shaper (transfiguration) — 12 total, each with its own awakened kit.',
+    '<b>Admin:</b> only an account that unlocks the owner key (Account → Security) can summon / unsummon the Raid Boss. Boss now appears at most once an hour, and is admin-only.',
+    '<b>Tempest nerf:</b> Supercell Domain strikes less often and for less, and its awakened abilities hit softer.',
+    '<b>Slower regen:</b> out-of-combat healing is much gentler and starts later, so fights stay decisive.',
+    '<b>Sturdier map:</b> buildings, stairs, rooftops and the monument no longer break — only pillars, crates and rubble do.',
+    '<b>Bigger shop:</b> new auras (Shadow, Toxic, Golden, Starlight, Rainbow, Inferno), kill effects (Explosion, Flash Freeze, Meteor, Void Portal, Black Hole), hit-sound packs (Arcade, Anime, Cyber) and more unlockable titles.'
+  ] },
+  { v: '3.3', title: 'Stay Logged In', date: 'Dec 21, 2026', notes: [
+    'You no longer have to log in every visit — the game keeps you signed in on this device and loads your account straight into the title screen.',
+    'The login screen only shows up the first time, or after you choose <b>Log out</b>. Turn it off anytime with <b>Stay logged in</b> on the login screen or in Account → Security.'
+  ] },
   { v: '3.2', title: 'Log In & Sign Up', date: 'Dec 21, 2026', notes: [
     '<b>Login screen:</b> clear <b>Log In</b> and <b>Sign Up</b> buttons. Sign up with a username and password; log in with them, or tap your account.',
     '<b>Passwords:</b> accounts now use a password (any 4+ characters) instead of a numeric PIN. It is stored hashed on your device and asked for at login.',
@@ -4092,6 +4473,67 @@ function initUpdateLog() {
   $('btnCloseLog').onclick = () => $('logModal').classList.add('hidden');
   $('logModal').addEventListener('click', e => { if (e.target.id === 'logModal') $('logModal').classList.add('hidden'); });
   if (isNew && seen) setTimeout(() => toast(`Updated to v${GAME_VERSION} — ${CHANGELOG[0].title}! Check the Update Log.`), 1500);
+}
+
+/* ======================= ADMIN PANEL ======================= */
+const ADM_TOGGLES = [['god', '🛡 God Mode'], ['infcd', '♾ Infinite Cooldowns'], ['instaw', '⭐ Always Awakened Meter'], ['onepunch', '👊 One-Punch (x10 dmg)'], ['fly', '🕊 Fly (Jump up / Block down)'], ['speed', '💨 Super Speed'], ['bighead', '🗿 Big Head'], ['hitbox', '🔺 Show Hitboxes'], ['freezeBots', '🧊 Freeze Bots']];
+function admMsg(t) { $('admMsg').textContent = t || ''; }
+function openAdmin() {
+  if (!isAdmin()) { toast('Admin only.'); return; }
+  $('adminModal').classList.remove('hidden'); admMsg(''); renderAdmin();
+}
+function renderAdmin() {
+  const tg = $('admToggles'); tg.innerHTML = '';
+  for (const [k, label] of ADM_TOGGLES) {
+    const el = document.createElement('div'); el.className = 'admT' + (G_adm[k] ? ' on' : ''); el.innerHTML = `<span>${label}</span><span class="pip"></span>`;
+    el.onclick = () => { G_adm[k] = !G_adm[k]; el.classList.toggle('on', G_adm[k]); };
+    tg.appendChild(el);
+  }
+  const opts = MS_KEYS.map(k => `<option value="${k}">${MOVESETS[k].name}</option>`).join('');
+  $('aMsSel').innerHTML = opts; $('aBotMs').innerHTML = '<option value="random">Random moveset</option>' + opts;
+  const wq = $('admWeather'); wq.innerHTML = '';
+  for (const [k, n] of [['noon', '☀ Noon'], ['sunset', '🌇 Sunset'], ['night', '🌃 Night'], ['rain', '🌧 Rain']]) { const bt = document.createElement('button'); bt.className = 'btn'; bt.textContent = n; bt.onclick = () => { Settings.tod = k; saveSettings(); setEnv(k); if (G.mode === 'online') Net.send({ t: 'env', e: k }); admMsg('Weather set to ' + n); }; wq.appendChild(bt); }
+}
+function adminSpawnBot(n) {
+  if (!isAuth()) { admMsg('Spawning bots needs Solo/Training or a room you host.'); return; }
+  const msSel = $('aBotMs').value, beh = $('aBotBeh').value, me = G.me;
+  for (let i = 0; i < n; i++) {
+    const ms = msSel === 'random' ? MS_KEYS[(Math.random() * MS_KEYS.length) | 0] : msSel;
+    const f = new Fighter('abot' + (++adminBotSeq), (beh === 'normal' ? '' : beh[0].toUpperCase() + beh.slice(1) + ' ') + 'Bot', ms, 'ai');
+    if (beh !== 'normal') { f.behavior = beh; const fw = dirFromYaw(me.yaw), side = V(fw.z, 0, -fw.x); f.homePos = me.pos.clone().addScaledVector(fw, 6).addScaledVector(side, ((i % 5) - 2) * 3); f.homePos.y = 0; }
+    G.fighters.set(f.id, f); respawn(f); f.iframeT = 0;
+    const a = me.pos.clone().add(V(rand(-6, 6), 0, rand(-6, 6))); f.pos.set(clamp(a.x, -ARENA, ARENA), 0, clamp(a.z, -ARENA, ARENA));
+  }
+  admMsg(`Spawned ${n} bot${n > 1 ? 's' : ''}.`);
+}
+let adminBotSeq = 0;
+function adminClearBots() { let c = 0; for (const f of [...G.fighters.values()]) if (f.kind === 'ai' && !f.boss) { removeFighter(f.id); c++; } admMsg(`Cleared ${c} bots.`); }
+function adminBroadcast() {
+  const txt = prompt('Broadcast message to the lobby:'); if (!txt) return;
+  const m = { t: 'chat', n: '👑 ADMIN', c: '#ffd36a', x: String(txt).slice(0, 120), from: Net.id }; Net.send(m); onChat(m, true);
+  announce('📣 ' + String(txt).slice(0, 40), '#ffd36a', false, 3);
+}
+function initAdminUI() {
+  $('btnAdmin').onclick = openAdmin; $('btnOpenAdmin').onclick = () => { setPaused(false); openAdmin(); };
+  $('btnCloseAdmin').onclick = () => $('adminModal').classList.add('hidden');
+  $('adminModal').addEventListener('click', e => { if (e.target.id === 'adminModal') $('adminModal').classList.add('hidden'); });
+  $('aHeal').onclick = () => { if (G.me) { G.me.hp = G.me.maxHp; admMsg('Healed.'); } };
+  $('aAwaken').onclick = () => { const f = G.me; if (f && f.alive && !f.awakened && !f.action) { f.meter = 100; doAwaken(f); admMsg('Awakened.'); } };
+  $('aTpCenter').onclick = () => { if (G.me) { G.me.pos.set(0, 0.1, 0); G.me.vel.set(0, 0, 0); admMsg('Teleported to center.'); } };
+  $('aReset').onclick = () => { if (G.me) { G.me.cd = [0, 0, 0, 0]; G.me.dashCd = 0; admMsg('Cooldowns reset.'); } };
+  $('aSetMs').onclick = () => { const f = G.me; if (f) { f.setMoveset($('aMsSel').value); f.nextMs = null; buildAbilityBar(); lastHpKey = ''; admMsg('Switched moveset (admin override).'); } };
+  $('aSpawnBot').onclick = () => adminSpawnBot(1);
+  $('aSpawn3').onclick = () => adminSpawnBot(3);
+  $('aClearBots').onclick = adminClearBots;
+  $('aBoss').onclick = () => { if (isAuth() && !G.fighters.has('boss')) { spawnBoss(); admMsg('Boss summoned.'); } else admMsg(G.fighters.has('boss') ? 'A boss is already here.' : 'Need Solo or to be host.'); };
+  $('aUnboss').onclick = () => { unsummonBoss(); admMsg('Boss unsummoned.'); };
+  $('aMeteor').onclick = () => { if (!G.me) return; const pp = G.me.pos.clone().add(V(rand(-4, 4), 0, rand(-4, 4))); const id = 'am' + ((Math.random() * 1e6) | 0); startMeteor(id, pp, 3); if (G.mode === 'online') Net.send({ t: 'meteor', id, p: arr(pp), d: 3 }); admMsg('Meteor incoming!'); };
+  $('aOrb').onclick = () => { if (!isAuth()) { admMsg('Needs Solo or host.'); return; } hostSpawnPickup('mega', G.me.pos.clone().add(V(rand(-3, 3), 0, rand(-3, 3)))); admMsg('Mega orb dropped.'); };
+  $('aRepair').onclick = () => { resetArena(); if (G.mode === 'online') Net.send({ t: 'arena' }); admMsg('Arena repaired.'); };
+  $('aBroadcast').onclick = adminBroadcast;
+  $('aCoins').onclick = () => { Profiles.cur.coins += 1000; Profiles.save(); refreshProfileUI(); admMsg('+1000 coins.'); };
+  $('aXp').onclick = () => { const P = Profiles.cur; P.level++; P.coins += 50; if (G.me) G.me.lv = P.level; Profiles.save(); refreshProfileUI(); admMsg('Level up to ' + P.level + '.'); };
+  $('aUnlockAll').onclick = () => { const P = Profiles.cur; for (const k of Object.keys(AURAS)) if (!P.owned.aura.includes(k)) P.owned.aura.push(k); for (const k of Object.keys(KILLFX)) if (!P.owned.kill.includes(k)) P.owned.kill.push(k); for (const k of Object.keys(SOUNDPACKS)) if (!P.owned.sound.includes(k)) P.owned.sound.push(k); Profiles.save(); admMsg('All cosmetics unlocked. Equip them in the Shop.'); };
 }
 
 /* ======================= CHAT ======================= */
@@ -4210,14 +4652,16 @@ function initProgressUI() {
   const renderModes = () => { for (const b of $('modeBtns').children) b.classList.toggle('on', b.dataset.m === Settings.gmode); $('hostModeTag').textContent = '· ' + GM_NAMES[Settings.gmode]; $('btnSolo').textContent = Settings.gmode === 'duel' ? '1v1 DUEL VS AI' : Settings.gmode === 'koth' ? 'KOTH VS AI' : 'PLAY VS AI DUMMY'; };
   for (const b of $('modeBtns').children) b.onclick = () => { Settings.gmode = b.dataset.m; saveSettings(); renderModes(); };
   renderModes();
-  $('setBoss').checked = Settings.bossRaid; $('setBoss').onchange = () => { Settings.bossRaid = $('setBoss').checked; saveSettings(); };
+  $('setBoss').checked = Settings.bossRaid; $('setBoss').onchange = () => { Settings.bossRaid = $('setBoss').checked && isAdmin(); $('setBoss').checked = Settings.bossRaid; saveSettings(); if (Settings.bossRaid) toast('Hourly Raid Boss ON — summon now from the pause menu while hosting.'); };
+  $('bossSetRow').style.display = isAdmin() ? '' : 'none';
   $('btnTraining').onclick = () => { SFX.init(); setNetMsg(''); startGame('training'); };
   // pause: training + boss + ko card
   for (const b of document.querySelectorAll('[data-sp]')) b.onclick = () => spawnTrainingDummy(b.dataset.sp);
   $('btnClearDummies').onclick = clearTrainingDummies;
   $('tInf').onchange = e => G.train.infcd = e.target.checked; $('tAwk').onchange = e => G.train.instaw = e.target.checked; $('tHit').onchange = e => G.train.hitbox = e.target.checked;
-  $('pBoss').onchange = e => { Settings.bossRaid = e.target.checked; saveSettings(); $('setBoss').checked = Settings.bossRaid; if (Settings.bossRaid && !G.fighters.has('boss')) G.bossNext = nowS() + 45; toast(Settings.bossRaid ? 'Raid Boss events ON — first boss in 45s' : 'Raid Boss events OFF'); };
-  $('btnSummon').onclick = () => { if (isAuth() && !G.fighters.has('boss')) { spawnBoss(); setPaused(false); } };
+  $('pBoss').onchange = e => { Settings.bossRaid = e.target.checked; saveSettings(); $('setBoss').checked = Settings.bossRaid; if (Settings.bossRaid && isAdmin() && !G.fighters.has('boss')) G.bossNext = nowS() + 3600; toast(Settings.bossRaid ? 'Hourly Raid Boss ON (admin)' : 'Raid Boss OFF'); };
+  $('btnSummon').onclick = () => { if (isAdmin() && isAuth() && !G.fighters.has('boss')) { spawnBoss(); setPaused(false); } };
+  $('btnUnsummon').onclick = () => { if (isAdmin() && isAuth()) { unsummonBoss(); toast('Boss unsummoned.'); } };
   $('btnKOCard').onclick = saveKOCard;
 }
 
@@ -4278,7 +4722,11 @@ const PV_SEQ = {
   projection: [['idle', 1.2, ''], ['m1_1', 0.25, 'M1 COMBO'], ['m1_2', 0.25, 'M1 COMBO'], ['m1_4', 0.5, 'M1 COMBO'], ['dash', 0.6, 'FRAME BLITZ'], ['m1_1', 0.7, 'FREEZE FRAME'], ['flurry', 1.0, 'MULTI-ANGLE'], ['counter', 1.0, 'AFTERIMAGE'], ['run', 1.4, 'AWAKEN · HYPER SPEED']],
   tempest: [['idle', 1.2, ''], ['m1_1', 0.3, 'M1 COMBO'], ['m1_4', 0.6, 'M1 COMBO'], ['slash', 0.7, 'WIND BLADE'], ['point', 0.8, 'LIGHTNING TETHER'], ['awaken', 0.9, 'TORNADO LIFT'], ['dash', 0.6, 'THUNDER STEP'], ['awaken', 1.4, 'AWAKEN · SUPERCELL DOMAIN']],
   frost: [['idle', 1.2, ''], ['m1_2', 0.3, 'M1 COMBO'], ['m1_4', 0.6, 'M1 COMBO'], ['point', 0.8, 'ICE LANCE'], ['dash', 0.7, 'FROZEN SLIDE'], ['point', 0.8, 'GLACIER SPIKE'], ['counter', 1.0, 'CRYOSHIELD'], ['awaken', 1.4, 'AWAKEN · ABSOLUTE ZERO']],
-  gravity: [['idle', 1.2, ''], ['m1_1', 0.3, 'M1 COMBO'], ['m1_3', 0.35, 'M1 COMBO'], ['point', 0.8, 'GRAVITY WELL'], ['slam', 0.8, 'HEAVY SLAM'], ['point', 0.9, 'PEBBLE BARRAGE'], ['leap', 1.0, 'ZERO-G FLOAT'], ['awaken', 1.4, 'AWAKEN · SINGULARITY']]
+  gravity: [['idle', 1.2, ''], ['m1_1', 0.3, 'M1 COMBO'], ['m1_3', 0.35, 'M1 COMBO'], ['point', 0.8, 'GRAVITY WELL'], ['slam', 0.8, 'HEAVY SLAM'], ['point', 0.9, 'PEBBLE BARRAGE'], ['leap', 1.0, 'ZERO-G FLOAT'], ['awaken', 1.4, 'AWAKEN · SINGULARITY']],
+  flame: [['idle', 1.2, ''], ['m1_1', 0.3, 'M1 COMBO'], ['m1_4', 0.6, 'M1 COMBO'], ['point', 0.8, 'EMBER SHOT'], ['point', 0.9, 'ERUPTION'], ['dash', 0.6, 'FIRE DASH'], ['counter', 1.0, 'EMBER GUARD'], ['awaken', 1.4, 'AWAKEN · MAXIMUM METEOR']],
+  soul: [['idle', 1.2, ''], ['m1_2', 0.3, 'M1 COMBO'], ['m1_4', 0.6, 'M1 COMBO'], ['m1_1', 0.6, 'SOUL TOUCH'], ['awaken', 0.8, 'BODY REPEL'], ['dash', 0.6, 'CLONE RUSH'], ['counter', 1.0, 'LAPSE GUARD'], ['flurry', 1.4, 'AWAKEN · SPIRIT BODY']],
+  reaper: [['idle', 1.2, ''], ['m1_1', 0.3, 'M1 COMBO'], ['m1_4', 0.6, 'M1 COMBO'], ['slash', 0.8, 'REAPING SLASH'], ['point', 0.9, 'SOUL DRAIN'], ['awaken', 0.7, 'DEATH SPIN'], ['counter', 1.0, 'GRIM GUARD'], ['awaken', 1.4, 'AWAKEN · SOUL HARVEST']],
+  boogie: [['idle', 1.2, ''], ['m1_1', 0.3, 'M1 COMBO'], ['m1_4', 0.6, 'M1 COMBO'], ['m1_4', 0.6, 'BOOGIE CLAP'], ['m1_3', 0.6, 'HEAVY BLOW'], ['lunge', 0.6, 'BATTERING RUSH'], ['counter', 1.0, 'BEAT GUARD'], ['m1_3', 1.4, 'AWAKEN · PERFECT RHYTHM']]
 };
 function initPreview() {
   const c = $('preview');
@@ -4452,7 +4900,7 @@ function hbCone(f, range, cosA) {
   const g = new THREE.Group(); m.rotation.x = -Math.PI / 2; g.add(m); g.position.set(f.pos.x, f.pos.y + 1.6, f.pos.z); g.rotation.y = f.yaw; scene.add(g);
   let t = 0; addFx({ update(dt) { t += dt; m.material.opacity = 0.35 * (1 - t / 0.3); if (t > 0.3) { scene.remove(g); m.geometry.dispose(); m.material.dispose(); return false; } return true; } });
 }
-const showHitboxes = () => G.gm === 'training' && G.train.hitbox;
+const showHitboxes = () => (G.gm === 'training' && G.train.hitbox) || admOn('hitbox');
 
 /* ---------- BOSS RAID ---------- */
 function applyBossLook(f) {
@@ -4464,13 +4912,19 @@ function bossAlive() { const b = G.fighters.get('boss'); return b && b.alive ? b
 function spawnBoss() {
   if (G.fighters.has('boss')) return;
   const f = new Fighter('boss', 'Cursed Colossus', 'king', 'ai'); applyBossLook(f);
-  const n = Math.max(1, combatants().length); f.maxHp = 1200 + 600 * (n - 1); f.hp = f.maxHp;
+  const n = Math.max(1, combatants().length); f.maxHp = 600 + 280 * (n - 1); f.hp = f.maxHp;
   G.fighters.set('boss', f); f.pos.copy(randomOpenSpot()); f.iframeT = 1; f.bossCd = 3;
   playFx('bossspawn', { p: arr(f.pos) });
 }
 function bossHostTick() {
-  if (!Settings.bossRaid || G.gm === 'duel') return;
-  if (!G.fighters.has('boss') && G.bossNext && nowS() >= G.bossNext) { G.bossNext = nowS() + 600; spawnBoss(); }
+  if (!Settings.bossRaid || !isAdmin() || G.gm === 'duel') return;
+  if (!G.fighters.has('boss') && G.bossNext && nowS() >= G.bossNext) { G.bossNext = nowS() + 3600; spawnBoss(); }
+}
+function unsummonBoss() {
+  if (!G.fighters.has('boss')) return;
+  const b = G.fighters.get('boss'); if (b) burst(chest(b), 0x8a4dff, 24, 10, 0.3, 0.8, { dark: true, up: 6 });
+  removeFighter('boss'); G.bossDmg = 0; if (G.mode === 'online') Net.send({ t: 'leave', id: 'boss' });
+  if (isAuth()) G.bossNext = nowS() + 3600;
 }
 function bossIntent(f, dt) {
   const it = emptyIntent(); if (!f.alive) return it;
@@ -4519,7 +4973,7 @@ function onBossDefeated() {
     Profiles.cur.ach.bossKills++; checkTitles(); saveSoon();
   }
   G.bossDmg = 0;
-  if (isAuth()) { G.bossNext = nowS() + 600; setTimeout(() => { if (G.fighters.has('boss')) { removeFighter('boss'); if (G.mode === 'online') Net.send({ t: 'leave', id: 'boss' }); } }, 4000); }
+  if (isAuth()) { G.bossNext = nowS() + 3600; setTimeout(() => { if (G.fighters.has('boss')) { removeFighter('boss'); if (G.mode === 'online') Net.send({ t: 'leave', id: 'boss' }); } }, 4000); }
 }
 
 /* ======================= KILL CUTSCENES (one per moveset) ======================= */
@@ -4533,7 +4987,11 @@ const CINE = {
   projection: { t: '24 FRAMES', s: 'Frozen between seconds', c: '#5ef0ff', ov: 'repeating-linear-gradient(90deg,rgba(0,0,0,.85) 0 14px,transparent 14px 28px) top/100% 5vh no-repeat,repeating-linear-gradient(90deg,rgba(0,0,0,.85) 0 14px,transparent 14px 28px) bottom/100% 5vh no-repeat' },
   tempest:    { t: 'THUNDERFALL', s: 'The sky passes judgment', c: '#9fe4ff', ov: 'linear-gradient(rgba(20,40,70,.45),transparent 60%)' },
   frost:      { t: 'ETERNAL WINTER', s: 'Shattered into a thousand stars', c: '#c8f2ff', ov: 'radial-gradient(ellipse at center,transparent 40%,rgba(200,240,255,.55))' },
-  gravity:    { t: 'EVENT HORIZON', s: 'Crushed past the point of return', c: '#b48bff', ov: 'radial-gradient(circle at center,rgba(0,0,0,.0) 20%,rgba(20,0,40,.8))' }
+  gravity:    { t: 'EVENT HORIZON', s: 'Crushed past the point of return', c: '#b48bff', ov: 'radial-gradient(circle at center,rgba(0,0,0,.0) 20%,rgba(20,0,40,.8))' },
+  flame:      { t: 'MAXIMUM METEOR', s: 'Reduced to ash', c: '#ff8a3c', ov: 'radial-gradient(ellipse at center,transparent 35%,rgba(90,20,0,.6))' },
+  soul:       { t: 'IDLE TRANSFIGURATION', s: 'Reshaped into nothing', c: '#8fb8e0', ov: 'radial-gradient(ellipse at center,rgba(40,60,100,.2),rgba(10,20,40,.7))' },
+  reaper:     { t: 'LAST RITES', s: 'Your soul is forfeit', c: '#a99cff', ov: 'radial-gradient(ellipse at center,transparent 25%,rgba(10,0,20,.85))' },
+  boogie:     { t: 'PERFECT BEAT', s: 'Right on rhythm', c: '#ff9a4c', ov: 'radial-gradient(ellipse at center,transparent 40%,rgba(70,30,0,.55))' }
 };
 let lastCine = -99;
 function cineFx(ms, p, victimId) { // 3D finisher — runs on EVERY client from onDeath, so everyone sees it
@@ -4549,11 +5007,36 @@ function cineFx(ms, p, victimId) { // 3D finisher — runs on EVERY client from 
     case 'tempest': for (let i = 0; i < 6; i++) at(0.1 + i * 0.15, () => spawnFx('strike', { p: P(rand(-2.5, 2.5), 0, rand(-2.5, 2.5)) })); at(0.3, () => spawnFx('tornado', { p: P(), life: 1.4 })); at(1.0, () => spawnFx('strike', { p: P() })); break;
     case 'frost': at(0.05, () => spawnFx('icecube', { id: victimId, life: 1.0 })); at(0.15, () => spawnFx('glacier', { p: P(), r: 5 })); at(1.05, () => { spawnFx('absolutezero', { p: P() }); burst(V(p.x, p.y + 2, p.z), 0xe6fbff, 50, 16, 0.2, 1.1, { g: 12 }); }); break;
     case 'gravity': at(0.05, () => spawnFx('singularity', { p: P(0, 3), life: 1.1 })); at(1.1, () => spawnFx('voidburst', { p: P(0, 3), big: 1 })); break;
+    case 'flame': at(0.1, () => playFx('telegraph', { p: P(), r: 5, t: 0.6, c: 0xff6a1a })); at(0.7, () => { const sky = V(p.x + 5, p.y + 22, p.z + 3); fxStreak(sky, p.clone().sub(sky).normalize(), 0xff7a1a, 8, 0.5, 0.35, p.clone().sub(sky).multiplyScalar(2.5)); SFX.play('meteor', p); }); at(1.05, () => spawnFx('explosion', { p: P(0, 1) })); break;
+    case 'soul': at(0.05, () => playFx('frame', { p: P(0, 1), y: Math.random() * 6 })); at(0.5, () => spawnFx('red', { o: P(0, 2), d: [0, -1, 0], L: 6 })); at(1.0, () => spawnFx('voidburst', { p: P(0, 2), big: 1 })); break;
+    case 'reaper': for (let i = 0; i < 10; i++) at(0.05 + i * 0.07, () => fxStreak(V(p.x + rand(-2, 2), p.y + rand(0.5, 3.5), p.z + rand(-2, 2)), V(rand(-1, 1), rand(-1, 1), rand(-1, 1)).normalize(), i % 2 ? 0x9f90ff : 0x1a0a2a, rand(3, 5), 0.12, 0.3)); at(0.1, () => spawnFx('singularity', { p: P(0, 2), life: 0.9 })); at(1.05, () => spawnFx('voidburst', { p: P(0, 2), big: 1 })); break;
+    case 'boogie': for (let i = 0; i < 4; i++) at(0.1 + i * 0.2, () => { spawnFx('teleport', { p: P(rand(-2, 2), 0, rand(-2, 2)) }); spawnFx('hit', { p: P(rand(-1, 1), 2, rand(-1, 1)) }); }); at(1.0, () => { spawnFx('shockwave', { p: P(0, 0.2), r: 7, c: 0xff8a3c }); spawnFx('heavy', { p: P(0, 2) }); }); break;
   }
 }
-function startCine(ms, p, asVictim) {
+const CHOREO = {
+  vessel:     { wind: 'charge', strike: 'lunge', end: 'launch', fx: 'blackflash' },
+  honored:    { wind: 'point', strike: 'beam', end: 'void', fx: 'purplehit' },
+  king:       { wind: 'slash', strike: 'slash', end: 'fall', fx: 'cleave' },
+  shadows:    { wind: 'leap', strike: 'slam', end: 'fall', fx: 'nue' },
+  gambler:    { wind: 'point', strike: 'm1_4', end: 'launch', fx: 'coins' },
+  blood:      { wind: 'beam', strike: 'beam', end: 'void', fx: 'bloodhit' },
+  projection: { wind: 'm1_1', strike: 'flurry', end: 'frozen', fx: 'framehit' },
+  tempest:    { wind: 'point', strike: 'beam', end: 'fall', fx: 'zaphit' },
+  frost:      { wind: 'point', strike: 'point', end: 'frozen', fx: 'freezehit' },
+  gravity:    { wind: 'point', strike: 'point', end: 'float', fx: 'voidhit' },
+  flame:      { wind: 'point', strike: 'point', end: 'fall', fx: 'fire' },
+  soul:       { wind: 'm1_1', strike: 'beam', end: 'void', fx: 'voidhit' },
+  reaper:     { wind: 'slash', strike: 'slash', end: 'void', fx: 'voidhit' },
+  boogie:     { wind: 'm1_4', strike: 'm1_3', end: 'launch', fx: 'heavy' }
+};
+function setCineAnim(f, name) { if (f.anim !== name) { f.anim = name; f.animT = 0; } }
+function startCine(ms, p, asVictim, killerId, victimId) {
   const C = CINE[ms]; if (!C) return;
-  G.cine = { ms, p: p.clone(), t: 0, dur: 2.0, ang0: camCtl.yaw + (asVictim ? Math.PI : 0), dir: Math.random() < 0.5 ? 1 : -1, victim: asVictim };
+  const kf = G.fighters.get(killerId), vf = G.fighters.get(victimId);
+  let ad = null;
+  if (kf && vf) { ad = vf.pos.clone().sub(kf.pos).setY(0); if (ad.lengthSq() < 0.1) ad = dirFromYaw(camCtl.yaw); ad.normalize(); }
+  else ad = dirFromYaw(camCtl.yaw);
+  G.cine = { ms, p: p.clone(), t: 0, dur: 1.3, ang0: camCtl.yaw + (asVictim ? Math.PI : 0), dir: Math.random() < 0.5 ? 1 : -1, victim: asVictim, kf: killerId, vf: victimId, ad, look: p.clone(), hit: false, kfStart: kf ? kf.pos.clone() : null };
   lastCine = gameTime;
   $('cineBars').classList.add('on'); $('cineSkip').style.display = 'block'; document.body.classList.add('cine');
   const ov = $('cineOverlay'); ov.style.background = C.ov; ov.style.transition = 'opacity .25s'; ov.style.opacity = 1;
@@ -4563,11 +5046,40 @@ function startCine(ms, p, asVictim) {
   SFX.play(ms === 'gambler' ? 'sting' : 'awaken');
 }
 function endCine() {
-  if (!G.cine) return; G.cine = null;
+  if (!G.cine) return;
+  const kf = G.fighters.get(G.cine.kf);
+  if (kf && kf.alive && G.cine.kfStart) { kf.pos.copy(G.cine.kfStart); kf.vel.set(0, 0, 0); if (kf.kind === 'local') { camLook.copy(kf.pos).add(V(0, 3, 0)); camCtl.yaw = kf.yaw + Math.PI; } }
+  G.cine = null;
   document.body.classList.remove('cine'); $('cineBars').classList.remove('on'); $('cineText').classList.remove('on'); $('cineSkip').style.display = 'none'; $('cineOverlay').style.opacity = 0; $('slotReels').style.display = 'none';
   camera.up.set(0, 1, 0);
 }
 function updateCine(rdt) { if (!G.cine) return; G.cine.t += rdt; if (G.cine.t >= G.cine.dur) endCine(); }
+function updateCineChoreo(dt) {
+  const C = G.cine; if (!C) return;
+  const kf = G.fighters.get(C.kf), vf = G.fighters.get(C.vf); const def = CHOREO[C.ms] || CHOREO.vessel;
+  const vp = C.p, ad = C.ad, k = Math.min(1, C.t / C.dur);
+  if (vf) {
+    // victim stays kneeling at the kill spot, then reacts at impact
+    if (k < 0.5) { vf.pos.copy(vp); vf.pos.y = vp.y; vf.yaw = yawFromDir(ad); setCineAnim(vf, 'v_kneel'); }
+    else {
+      const e = def.end, q = (k - 0.5) / 0.5;
+      setCineAnim(vf, e === 'launch' ? 'v_launch' : e === 'frozen' ? 'v_frozen' : (e === 'float' || e === 'void') ? 'v_float' : 'dead');
+      if (e === 'launch') vf.pos.copy(vp).addScaledVector(ad, 10 * q).setY(vp.y + Math.sin(q * 3.1) * 5);
+      else if (e === 'void') { vf.pos.copy(vp); vf.pos.y = vp.y + q * 2.5; vf.yaw += dt * 7; }
+      else if (e === 'float') { vf.pos.copy(vp); vf.pos.y = vp.y + q * 1.8; }
+      else { vf.pos.copy(vp); vf.pos.y = vp.y; }
+    }
+  }
+  if (kf) {
+    const far = 3.0, near = 1.9;
+    let kdist = k < 0.42 ? far : k < 0.56 ? lerp(far, near, (k - 0.42) / 0.14) : near;
+    kf.pos.copy(vp).addScaledVector(ad, -kdist); kf.pos.y = vp.y; kf.yaw = yawFromDir(ad);
+    setCineAnim(kf, k < 0.48 ? def.wind : def.strike);
+  }
+  // impact flash + camera focus between the two
+  if (!C.hit && k >= 0.5) { C.hit = true; if (vf) { playFx(def.fx, { p: arr(chest(vf)) }); G.hitstop = Math.max(G.hitstop, 0.12); addShake(0.7); } }
+  C.look.copy(kf && vf ? kf.pos.clone().add(vf.pos).multiplyScalar(0.5) : vp); C.look.y = vp.y + 1.3;
+}
 function cineCamera(dt) {
   const C = G.cine, k = Math.min(1, C.t / C.dur), ms = C.ms;
   let ang = C.ang0 + C.t * 0.9 * C.dir, r = lerp(10, 6, Math.min(1, k * 1.4)), h = 2.6;
@@ -4577,7 +5089,7 @@ function cineCamera(dt) {
   else if (ms === 'vessel') { r = k < 0.25 ? lerp(12, 4.2, k / 0.25) : 4.2 + (k - 0.25) * 4; }
   else if (ms === 'honored') { ang = C.ang0 + C.t * 0.35 * C.dir; h = 3.4; }
   else if (ms === 'frost') { h = 4 - k * 2; }
-  const tgt = V(C.p.x, C.p.y + 1.6, C.p.z);
+  const lk = C.look || C.p; const tgt = V(lk.x, (lk.y || C.p.y) + 0.3, lk.z);
   camera.position.set(tgt.x + Math.sin(ang) * r, Math.max(0.4, C.p.y + h), tgt.z + Math.cos(ang) * r);
   if (ms === 'gravity') camera.up.set(Math.sin(k * 1.2) * 0.25, 1, 0).normalize(); else camera.up.set(0, 1, 0);
   camera.lookAt(tgt); camLook.copy(tgt);
@@ -4603,7 +5115,7 @@ function loop(now) {
   }
   if (G.paused && G.mode === 'solo') { updateHUD(0); renderer.render(scene, camera); return; }
   let dt = rdt; if (G.hitstop > 0) { G.hitstop -= rdt; dt = rdt * 0.06; }
-  if (G.cine && G.mode === 'solo' && G.cine.t < 1.5) dt *= 0.35;
+  if (G.cine && G.mode === 'solo' && G.cine.t < 0.6) dt *= 0.5;
   updateCine(rdt); if (G.cine && G.me && G.me.alive && !G.cine.victim) G.me.iframeT = Math.max(G.me.iframeT, 0.25);
   gameTime += dt;
   updateRepairs(rdt);
@@ -4613,12 +5125,17 @@ function loop(now) {
   const it = G.frozen || chatOpen || G.cine ? (localIntent(rdt), emptyIntent()) : localIntent(rdt);
   curBreaker = me; simFighter(me, dt, it); curBreaker = null;
   if (G.gm === 'training') { if (G.train.infcd) { me.cd = [0, 0, 0, 0]; me.dashCd = 0; } if (G.train.instaw && !me.awakened) me.meter = 100; }
+  if (admOn('infcd')) { me.cd = [0, 0, 0, 0]; me.dashCd = 0; }
+  if (admOn('instaw') && !me.awakened) me.meter = 100;
+  if (admOn('god') && me.alive) { me.stunT = 0; me.hp = Math.max(me.hp, 1); }
   if (me.lastActionFrame === frame) clearBuffers(me.lastActionKind);
-  for (const f of G.fighters.values()) if (f.kind === 'ai') simFighter(f, dt, G.frozen && !f.boss ? emptyIntent() : aiIntent(f, dt));
+  const freeze = admOn('freezeBots');
+  for (const f of G.fighters.values()) if (f.kind === 'ai') simFighter(f, dt, (G.frozen || (freeze && !f.boss)) ? emptyIntent() : aiIntent(f, dt));
   separate();
-  for (const f of G.fighters.values()) { if (f.kind === 'remote') updateRemoteFighter(f, rdt); f.animT += dt; updateVisuals(f, dt); }
+  if (G.cine) updateCineChoreo(dt);
+  for (const f of G.fighters.values()) { const cp = G.cine && (f.id === G.cine.kf || f.id === G.cine.vf); if (f.kind === 'remote' && !cp) updateRemoteFighter(f, rdt); f.animT += dt; updateVisuals(f, dt); }
   updateProjectiles(dt); updateEffects(dt); updateParts(dt); updateDebris(dt); updateLights(dt); updateNums(rdt); updateWorld(rdt); updateKothVisual();
-  if (G.mode === 'online') { netAcc += rdt; if (netAcc >= 0.05) { netAcc = 0; sendState(); } }
+  if (G.mode === 'online') { netAcc += rdt; if (netAcc >= 0.05) { netAcc = 0; if (!G.cine) sendState(); } }
   updateCamera(rdt); sunFollow(camLook); updateHUD(rdt); updateCombo(rdt); updateLockRing(); updateMinimap(rdt); updateReticle(); updateFps(rdt);
   for (const pd of PADS) pd.glow.material.opacity = 0.55 + Math.sin(performance.now() / 200) * 0.3;
   renderer.render(scene, camera);
@@ -4630,10 +5147,11 @@ initPreview();
 initFriendsUI();
 initUpdateLog();
 initProgressUI();
+initAdminUI();
 initTouch();
 setEnv('noon', true);
 checkTitles();
-if (!Profiles.data.remember || !Profiles.cur) showLogin(true); else { Profiles.cur.lastPlayed = Date.now(); Profiles.save(); Backups.push(Profiles.cur); }
+if (Profiles.data.remember && Profiles.data.loggedInOnce && Profiles.cur) { Profiles.cur.lastPlayed = Date.now(); Profiles.save(); Backups.push(Profiles.cur); refreshProfileUI(); } else showLogin(true);
 $('btnResume').onclick = () => { setPaused(false); if (!lockFailed) requestLock(); };
 $('btnPauseLeave').onclick = () => { setPaused(false); backToMenu(''); };
 refreshProfileUI();
@@ -4646,7 +5164,7 @@ setTimeout(() => {
   requestAnimationFrame(loop);
   setTimeout(() => window.__ldDone && window.__ldDone(), 120);
 }, 30);
-window.__game = { startCine, Backups, showLogin, G_env, combatants, MOVESETS, spawnBoss, startMeteor, hostSpawnPickup, setEnv, pickups, onChat, saveKOCard, randomOpenSpot, lmb: () => { buf.m1 = 0.3; }, G, Net, Profiles, camCtl, Settings, DIFF, dealHit, Presence, stat, breakBlock, blocks: () => blocks, startGame, backToMenu };
+window.__game = { dealHit, openAdmin, G_adm: () => G_adm, isAdmin, AURAS, KILLFX, SOUNDPACKS, unsummonBoss, startCine, Backups, showLogin, G_env, combatants, MOVESETS, spawnBoss, startMeteor, hostSpawnPickup, setEnv, pickups, onChat, saveKOCard, randomOpenSpot, lmb: () => { buf.m1 = 0.3; }, G, Net, Profiles, camCtl, Settings, DIFF, dealHit, Presence, stat, breakBlock, blocks: () => blocks, startGame, backToMenu };
 </script>
 </body>
 </html>
