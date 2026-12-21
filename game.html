@@ -270,7 +270,7 @@ textarea{width:100%;height:70px;resize:none;font-family:Consolas,monospace;font-
 </div>
 <script>
 (function(){
-  var tips=['<b>Q</b> dash gives brief invincibility — dodge through big attacks.','Hold <b>F</b> to block M1s from the front. Watch your guard bar.','<b>Cursed Strike</b> breaks blocks. Don\'t turtle against a Vessel.','Counters (<b>4</b>) punish anyone who hits you during the stance.','Fill your meter and press <b>G</b> to awaken an upgraded ability.','Knock enemies into pillars to smash them apart.','Flick your mouse mid-dash to curve around behind someone.','Hold <b>Space</b> on your 4th M1 to uppercut, then M1 in the air and finish with a downslam.','Comboed? A full Evasive bar lets you dash out of stun.','Destroyed walls and pillars rebuild themselves 3 minutes after they break.','Stay out of fights for 5 seconds to regenerate health.','Bots too strong? Pick <b>Easy</b> difficulty on the title screen.'];
+  var tips=['<b>Q</b> dash gives brief invincibility — dodge through big attacks.','Hold <b>F</b> to block M1s from the front. Watch your guard bar.','<b>Cursed Strike</b> breaks blocks. Don\'t turtle against a Vessel.','Counters (<b>4</b>) punish anyone who hits you during the stance.','Fill your meter and press <b>G</b> to awaken an upgraded ability.','Knock enemies into pillars to smash them apart.','Flick your mouse mid-dash to curve around behind someone.','Hold <b>Space</b> on your 4th M1 to uppercut, then M1 in the air and finish with a downslam.','Comboed? A full Evasive bar lets you dash out of stun.','Destroyed walls and pillars rebuild themselves 3 minutes after they break.','Stay out of fights for 5 seconds to regenerate health.','Bots too strong? Pick <b>Easy</b> difficulty on the title screen.','The <b>Subway</b> train is lethal — fight on the platforms, not the tracks.','Open a <b>Domain Expansion</b> with <b>V</b> while awakened to trap and chip your enemies.'];
   var i=Math.floor(Math.random()*tips.length), tipEl=document.getElementById('ldTip'), fill=document.getElementById('ldFill'), txt=document.getElementById('ldText');
   function nextTip(){tipEl.innerHTML=tips[i%tips.length];i++;}
   nextTip(); var tipTimer=setInterval(nextTip,3200);
@@ -730,7 +730,7 @@ const MOVESETS = {
 };
 const MS_KEYS = Object.keys(MOVESETS);
 const WIN_KOS = 5;
-const ARENA = 78;
+const ARENA = 150;
 
 /* ======================= PROFILES ======================= */
 const SAVE_KEY = 'cursedclash_profiles_v1';
@@ -1079,7 +1079,7 @@ const hemi = new THREE.HemisphereLight(0xd6e4ff, 0x6b5a48, 1.1); scene.add(hemi)
 const sun = new THREE.DirectionalLight(0xfff0d8, 2.4);
 sun.position.set(30, 60, 25); sun.castShadow = Settings.shadows;
 sun.shadow.mapSize.set(2048, 2048);
-Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 160 });
+Object.assign(sun.shadow.camera, { left: -95, right: 95, top: 95, bottom: -95, near: 1, far: 260 });
 sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03;
 scene.add(sun); scene.add(sun.target);
 function sunFollow(p) { sun.position.set(p.x + 30, 60, p.z + 25); sun.target.position.set(p.x, 0, p.z); }
@@ -1113,8 +1113,8 @@ function makeConcreteTex(seams, base) {
   if (seams) { g.strokeStyle = 'rgba(40,40,42,.75)'; g.lineWidth = 4; g.strokeRect(0, 0, 256, 256); g.beginPath(); g.moveTo(128, 0); g.lineTo(128, 256); g.moveTo(0, 128); g.lineTo(256, 128); g.stroke(); }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
-const groundTex = makeConcreteTex(true, '#8a8c8f'); groundTex.repeat.set(44, 44);
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(176, 176), new THREE.MeshStandardMaterial({ map: groundTex, roughness: 0.95 }));
+const groundTex = makeConcreteTex(true, '#8a8c8f'); groundTex.repeat.set(84, 84);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(340, 340), new THREE.MeshStandardMaterial({ map: groundTex, roughness: 0.95 }));
 ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 {
   const ringM = new THREE.Mesh(new THREE.RingGeometry(6.5, 7.2, 64), new THREE.MeshStandardMaterial({ color: 0x5a5c60, roughness: 1 }));
@@ -1133,11 +1133,16 @@ const wallMat = new THREE.MeshStandardMaterial({ map: blockTex, color: 0x8d8a86,
   }
   // zone floor markings
   const mk = (x, z, w, d, c) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshStandardMaterial({ color: c, roughness: 1 })); m.rotation.x = -Math.PI / 2; m.position.set(x, 0.012, z); m.receiveShadow = true; scene.add(m); };
-  mk(0, 54, 70, 34, 0x7c7468); mk(-54, 0, 34, 70, 0x6f7377); mk(54, 0, 34, 66, 0x80786d); mk(0, -54, 70, 34, 0x77736b);
-  for (const [x, z] of [[-60, 60], [60, 60], [-60, -60], [60, -60]]) { const r = new THREE.Mesh(new THREE.CircleGeometry(9, 48), new THREE.MeshStandardMaterial({ color: 0x5f6a6e, roughness: 1 })); r.rotation.x = -Math.PI / 2; r.position.set(x, 0.014, z); r.receiveShadow = true; scene.add(r); }
+  mk(0, 0, 54, 54, 0x6e6a60);                 // central crossing
+  mk(0, 100, 150, 96, 0x6b6f74);              // tower district (N)
+  mk(0, -100, 150, 96, 0x5f5a52);             // subway (S)
+  mk(-100, 0, 96, 150, 0x6a6558);             // shrine park (W)
+  mk(100, 0, 96, 150, 0x7a7265);              // market (E)
+  // crosswalk stripes across the central crossing
+  for (let i = -5; i <= 5; i++) { for (const [ax, az, w, d] of [[i * 2.2, 30, 1.2, 10], [i * 2.2, -30, 1.2, 10], [30, i * 2.2, 10, 1.2], [-30, i * 2.2, 10, 1.2]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshStandardMaterial({ color: 0xd8d4c8, roughness: 1 })); m.rotation.x = -Math.PI / 2; m.position.set(ax, 0.016, az); scene.add(m); } }
 }
 /* launch pads: jump onto rooftops */
-const PADS = [[-25, 40], [0, 46], [25, 40], [-42, 20], [-42, -20], [12, 12], [-12, -12], [40, -36]].map(([x, z]) => ({ x, z }));
+const PADS = [[-12, 12], [12, -12], [0, 34], [-34, 0], [34, 0], [0, -34], [-40, 74], [40, 74], [0, 100], [78, 40], [100, 0], [78, -40], [-78, 40], [-100, 0], [-78, -40], [-40, -78], [40, -78], [0, -108]].map(([x, z]) => ({ x, z }));
 for (const pd of PADS) {
   const base = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.5, 0.25, 24), new THREE.MeshStandardMaterial({ color: 0x2a2d36, roughness: 0.6 }));
   base.position.set(pd.x, 0.12, pd.z); base.receiveShadow = true; scene.add(base);
@@ -1145,10 +1150,12 @@ for (const pd of PADS) {
   glow.rotation.x = -Math.PI / 2; glow.position.set(pd.x, 0.26, pd.z); scene.add(glow); pd.glow = glow;
 }
 const ZONES = [
-  { n: 'CENTRAL COURTYARD', t: p => Math.hypot(p.x, p.z) < 30 },
-  { n: 'NORTH MARKET', t: p => p.z > 35 }, { n: 'SOUTH RUINS', t: p => p.z < -35 },
-  { n: 'EAST PILLAR GROVE', t: p => p.x > 35 }, { n: 'WEST ROOFTOPS', t: p => p.x < -35 },
-  { n: 'OPEN COURTYARD', t: () => true }
+  { n: 'CENTRAL CROSSING', t: p => Math.hypot(p.x, p.z) < 34 },
+  { n: 'DOWNTOWN TOWERS', t: p => p.z > 46 && Math.abs(p.x) <= Math.abs(p.z) + 10 },
+  { n: 'SUBWAY STATION', t: p => p.z < -46 && Math.abs(p.x) <= Math.abs(p.z) + 10 },
+  { n: 'MARKET STREET', t: p => p.x > 46 },
+  { n: 'SHRINE & PARK', t: p => p.x < -46 },
+  { n: 'THE CROSSING', t: () => true }
 ];
 const zoneOf = p => ZONES.find(z => z.t(p)).n;
 
@@ -1157,7 +1164,7 @@ for (const pd of PADS) {
   pd.rings = [0, 1].map(i => { const r = new THREE.Mesh(new THREE.RingGeometry(1.0, 1.15, 32), new THREE.MeshBasicMaterial({ color: 0x5ef0ff, transparent: true, opacity: 0.6, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })); r.rotation.x = -Math.PI / 2; r.position.set(pd.x, 0.3, pd.z); scene.add(r); return r; });
 }
 const chevTex = (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#1d2a33'; g.fillRect(0, 0, 64, 128); g.strokeStyle = '#ffd36a'; g.lineWidth = 10; for (const y of [30, 90]) { g.beginPath(); g.moveTo(8, y + 18); g.lineTo(32, y - 6); g.lineTo(56, y + 18); g.stroke(); } const t = new THREE.CanvasTexture(c); t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 2); t.colorSpace = THREE.SRGBColorSpace; return t; })();
-const SPEEDTILES = [[30, 12, 0], [-30, -12, Math.PI], [12, -42, Math.PI / 2], [-12, 42, -Math.PI / 2], [44, -50, 0], [-44, 50, Math.PI]].map(([x, z, yaw]) => {
+const SPEEDTILES = [[30, 12, 0], [-30, -12, Math.PI], [12, -42, Math.PI / 2], [-12, 42, -Math.PI / 2], [70, 0, 0], [-70, 0, Math.PI], [0, 70, -Math.PI / 2], [0, -70, Math.PI / 2], [110, 20, 0], [-110, -20, Math.PI]].map(([x, z, yaw]) => {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(3, 6), new THREE.MeshBasicMaterial({ map: chevTex, transparent: true, opacity: 0.95 }));
   m.rotation.x = -Math.PI / 2; m.rotation.z = yaw; m.position.set(x, 0.03, z); scene.add(m);
   return { x, z, yaw, m };
@@ -1216,15 +1223,15 @@ function updatePickups(dt) {
 
 /* ---------- time of day & weather ---------- */
 const ENVS = {
-  noon:   { sky: ['#3b6fb5', '#9cc1e8', '#f2e2c4'], fog: 0xc9c3bb, near: 80, far: 230, sun: 0xfff4e0, si: 2.6, hs: 0xd6e4ff, hg: 0x6b5a48, hi: 1.15, exp: 1.05, sunPos: [30, 70, 25], neon: 0 },
-  sunset: { sky: ['#2a2a5e', '#c8607a', '#ffb060'], fog: 0xd89a78, near: 60, far: 190, sun: 0xffa060, si: 2.0, hs: 0xffc0a0, hg: 0x5a3a48, hi: 0.95, exp: 1.0, sunPos: [70, 22, 20], neon: 0.2 },
-  night:  { sky: ['#05030f', '#22104a', '#ff3fa0'], fog: 0x1c1032, near: 40, far: 160, sun: 0x7a6cff, si: 0.55, hs: 0x6a5cff, hg: 0x140a24, hi: 0.5, exp: 1.15, sunPos: [-30, 60, -25], neon: 1 },
-  rain:   { sky: ['#4a5260', '#7c8594', '#9aa2ad'], fog: 0x8c949e, near: 35, far: 150, sun: 0xdfe6f0, si: 1.2, hs: 0xc6d0dc, hg: 0x4a4e55, hi: 0.95, exp: 1.0, sunPos: [30, 70, 25], neon: 0.1, rain: true }
+  noon:   { sky: ['#3b6fb5', '#9cc1e8', '#f2e2c4'], fog: 0xc9c3bb, near: 95, far: 360, sun: 0xfff4e0, si: 2.6, hs: 0xd6e4ff, hg: 0x6b5a48, hi: 1.15, exp: 1.05, sunPos: [30, 70, 25], neon: 0 },
+  sunset: { sky: ['#2a2a5e', '#c8607a', '#ffb060'], fog: 0xd89a78, near: 70, far: 300, sun: 0xffa060, si: 2.0, hs: 0xffc0a0, hg: 0x5a3a48, hi: 0.95, exp: 1.0, sunPos: [70, 22, 20], neon: 0.2 },
+  night:  { sky: ['#05030f', '#22104a', '#ff3fa0'], fog: 0x1c1032, near: 55, far: 250, sun: 0x7a6cff, si: 0.55, hs: 0x6a5cff, hg: 0x140a24, hi: 0.5, exp: 1.15, sunPos: [-30, 60, -25], neon: 1 },
+  rain:   { sky: ['#4a5260', '#7c8594', '#9aa2ad'], fog: 0x8c949e, near: 50, far: 230, sun: 0xdfe6f0, si: 1.2, hs: 0xc6d0dc, hg: 0x4a4e55, hi: 0.95, exp: 1.0, sunPos: [30, 70, 25], neon: 0.1, rain: true }
 };
 const ENV_ORDER = ['noon', 'sunset', 'night', 'rain'];
 const skyCanvas = document.createElement('canvas'); skyCanvas.width = 4; skyCanvas.height = 256;
 const skyTex = new THREE.CanvasTexture(skyCanvas); skyTex.colorSpace = THREE.SRGBColorSpace; scene.background = skyTex;
-const envCur = { sky: ENVS.noon.sky.map(c => new THREE.Color(c)), fog: new THREE.Color(ENVS.noon.fog), near: 80, far: 230, sun: new THREE.Color(ENVS.noon.sun), si: 2.6, hs: new THREE.Color(ENVS.noon.hs), hg: new THREE.Color(ENVS.noon.hg), hi: 1.15, exp: 1.05, neon: 0 };
+const envCur = { sky: ENVS.noon.sky.map(c => new THREE.Color(c)), fog: new THREE.Color(ENVS.noon.fog), near: 95, far: 360, sun: new THREE.Color(ENVS.noon.sun), si: 2.6, hs: new THREE.Color(ENVS.noon.hs), hg: new THREE.Color(ENVS.noon.hg), hi: 1.15, exp: 1.05, neon: 0 };
 G_env = { name: 'noon', autoT: 0, idx: 0 };
 function envTarget() { return G.domainEnv || G.wevtEnv || ENVS[G_env.name] || ENVS.noon; }
 function setEnv(name, instant) { if (!ENVS[name]) return; G_env.name = name; if (instant) envLerp(1); }
@@ -1310,14 +1317,18 @@ function updateWorld(dt) {
 
 /* ======================= ARENA BLOCKS & DEBRIS ======================= */
 let blocks = [];
+let solidMergeMesh = null;
 let curBreaker = null;
-const SPAWNS = [[0, 10], [10, -6], [-10, -6], [0, -24], [22, 22], [-22, 22], [22, -22], [-22, -22], [0, 36], [-18, 64], [18, 64],
-  [-62, 0], [-66, 36], [-66, -36], [30, 0], [64, 40], [64, -40], [56, 0], [0, -40], [-28, -60], [28, -62], [-60, 62], [60, 62], [60, -62], [-60, -62]].map(([x, z]) => V(x, 0, z));
+const SPAWNS = [[0, 12], [12, -8], [-12, -8], [0, -28], [26, 26], [-26, 26], [26, -26], [-26, -26],
+  [0, 62], [-24, 88], [24, 88], [0, 120], [-60, 108], [60, 108], [-48, 66], [48, 66],
+  [0, -64], [-26, -92], [26, -92], [0, -120], [-62, -104], [62, -104], [-48, -70], [48, -70],
+  [66, 0], [92, 26], [92, -26], [120, 0], [108, 60], [108, -60], [70, 44], [70, -44],
+  [-66, 0], [-92, 26], [-92, -26], [-120, 0], [-108, 60], [-108, -60], [-70, 44], [-70, -44]].map(([x, z]) => V(x, 0, z));
 const SOLID_MAT = new THREE.MeshStandardMaterial({ map: blockTex, color: 0x9ea19c, roughness: 0.9, metalness: 0.15 });
 function addBlock(x, y, z, sx, sy, sz, solid) {
   const id = blocks.length;
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), solid ? SOLID_MAT : blockMats[id % 3]);
-  mesh.position.set(x, y + sy / 2, z); mesh.castShadow = !Settings.low; mesh.receiveShadow = true; scene.add(mesh);
+  mesh.position.set(x, y + sy / 2, z); mesh.castShadow = !Settings.low && (x * x + z * z) < 5200; mesh.receiveShadow = true; scene.add(mesh);
   blocks.push({ id, x, y, z, sx, sy, sz, mesh, alive: true, solid: !!solid });
 }
 function building(cx, cz, W, D, H, door, stairs) {
@@ -1333,7 +1344,7 @@ function building(cx, cz, W, D, H, door, stairs) {
   }
   for (const ox of [-1, 1]) for (const oz of [-1, 1]) addBlock(cx + ox * W / 4, H, cz + oz * D / 4, W / 2, 0.6, D / 2, true);
   const steps = Math.round(H / 0.6);
-  for (let i = 0; i < steps; i++) {
+  if (stairs !== 'none') for (let i = 0; i < steps; i++) {
     const hgt = 0.6 * (i + 1);
     if (stairs === 'E') addBlock(cx + W / 2 + 1.1, 0, cz - D / 2 + 0.7 + i * 1.2, 2.2, hgt, 1.2, true);
     else if (stairs === 'W') addBlock(cx - W / 2 - 1.1, 0, cz - D / 2 + 0.7 + i * 1.2, 2.2, hgt, 1.2, true);
@@ -1342,40 +1353,123 @@ function building(cx, cz, W, D, H, door, stairs) {
   }
 }
 function buildArena() {
+  if (solidMergeMesh) { scene.remove(solidMergeMesh); solidMergeMesh.geometry.dispose(); solidMergeMesh = null; }
   for (const b of blocks) { scene.remove(b.mesh); b.mesh.geometry.dispose(); }
   blocks = [];
   const rng = mulberry32(1337);
-  // CENTRAL COURTYARD: pillar ring, monument, cover walls
+  const prop = (x, y, z, sx, sy, sz) => addBlock(x, y, z, sx, sy, sz, false);   // destructible
+  const solid = (x, y, z, sx, sy, sz) => addBlock(x, y, z, sx, sy, sz, true);
+  const streetlight = (x, z) => { prop(x, 0, z, 0.5, 6, 0.5); prop(x + 0.55, 5.3, z, 1.7, 0.5, 0.6); };
+  const bench = (x, z, ax) => prop(x, 0, z, ax ? 1 : 3.2, 0.7, ax ? 3.2 : 1);
+  const vending = (x, z) => prop(x, 0, z, 1.6, 3.2, 1.2);
+  const barrier = (x, z, ax) => prop(x, 0, z, ax ? 4 : 1.1, 1.1, ax ? 1.1 : 4);
+  const billboard = (x, z, ax) => { prop(x, 0, z, 0.6, 5, 0.6); prop(x, 5, z, ax ? 7 : 0.8, 3.2, ax ? 0.8 : 7); };
+  const lantern = (x, z) => prop(x, 0, z, 1.1, 2.6, 1.1);
+  const skybridge = (ax, az, bx, bz, h) => { const mx = (ax + bx) / 2, mz = (az + bz) / 2, L = Math.hypot(bx - ax, bz - az); if (Math.abs(bx - ax) > Math.abs(bz - az)) { solid(mx, h, mz, L, 0.6, 3.4); solid(mx, h + 0.6, mz - 1.5, L, 1, 0.3); solid(mx, h + 0.6, mz + 1.5, L, 1, 0.3); } else { solid(mx, h, mz, 3.4, 0.6, L); solid(mx - 1.5, h + 0.6, mz, 0.3, 1, L); solid(mx + 1.5, h + 0.6, mz, 0.3, 1, L); } };
+  const toriiPillars = (x, z) => { for (const o of [-3.2, 3.2]) solid(x + o, 0, z, 1.1, 8, 1.1); solid(x, 7.2, z, 9, 0.8, 1.4); solid(x, 8.1, z, 10, 0.7, 1); };
+
+  // ============ CENTRAL CROSSING ============
   for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + Math.PI / 8, x = Math.sin(a) * 17, z = Math.cos(a) * 17; for (let k = 0; k < 3; k++) addBlock(x, k * 2, z, 2, 2, 2); }
-  for (const [cx, cz, alongX] of [[0, 26, true], [0, -26, true], [26, 0, false], [-26, 0, false]])
-    for (let r = 0; r < 2; r++) for (let i = -1; i <= 1; i++) addBlock(cx + (alongX ? i * 2.2 : 0), r * 1.6, cz + (alongX ? 0 : i * 2.2), alongX ? 2.2 : 1, 1.6, alongX ? 1 : 2.2);
-  for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) addBlock(i * 1.6, 0, j * 1.6, 1.6, 1.2, 1.6, true);
-  addBlock(0, 1.2, 0, 1.4, 1.6, 1.4, true); addBlock(0, 2.8, 0, 1.4, 1.6, 1.4, true); addBlock(0, 4.4, 0, 1.2, 1.2, 1.2, true);
-  // NORTH MARKET: three rooftop buildings + stalls
-  building(-25, 56, 12, 12, 4.8, 'S', 'E'); building(0, 62, 12, 10, 6.0, 'S', 'W'); building(25, 56, 12, 12, 4.8, 'S', 'W');
-  for (let i = 0; i < 6; i++) { const x = -30 + i * 12, z = 40 + (i % 2) * 3; addBlock(x, 0, z, 2.4, 1.1, 1.4); if (i % 2) addBlock(x, 1.1, z, 1.2, 1.1, 1.2); }
-  // WEST ROOFTOPS: two big buildings
-  building(-56, 20, 14, 12, 6.0, 'E', 'S'); building(-56, -20, 14, 12, 6.0, 'E', 'N');
-  for (let i = 0; i < 4; i++) addBlock(-42, 0, -6 + i * 4, 1.6, 1.6, 1.6);
-  // EAST PILLAR GROVE
-  for (const x of [42, 52, 62, 72]) for (const z of [-27, -9, 9, 27]) { const tall = 2 + ((x + z) & 1); for (let k = 0; k < tall; k++) addBlock(x + (z % 2), k * 2, z, 2, 2, 2, k < tall - 1); }
-  // SOUTH RUINS: broken wall runs and rubble
-  for (let i = 0; i < 12; i++) {
-    const x = -54 + rng() * 108, z = -40 - rng() * 32, alongX = rng() < 0.5, len = 2 + ((rng() * 3) | 0), rows = 1 + ((rng() * 2) | 0);
-    if (SPAWNS.some(s => Math.hypot(s.x - x, s.z - z) < 7)) continue;
-    for (let r = 0; r < rows; r++) for (let k = 0; k < len - r; k++) addBlock(x + (alongX ? k * 2.2 : 0), r * 1.6, z + (alongX ? 0 : k * 2.2), alongX ? 2.2 : 1, 1.6, alongX ? 1 : 2.2);
-  }
-  // CORNER COURTYARDS: low fountain rings
-  for (const [fx, fz] of [[-60, 60], [60, 60], [-60, -60], [60, -60]])
-    for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; addBlock(fx + Math.sin(a) * 6, 0, fz + Math.cos(a) * 6, 1.5, 0.9, 1.5); }
-  // scattered crates
+  for (const [cx, cz, ax] of [[0, 26, 1], [0, -26, 1], [26, 0, 0], [-26, 0, 0]]) for (let r = 0; r < 2; r++) for (let i = -1; i <= 1; i++) addBlock(cx + (ax ? i * 2.2 : 0), r * 1.6, cz + (ax ? 0 : i * 2.2), ax ? 2.2 : 1, 1.6, ax ? 1 : 2.2);
+  for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) solid(i * 1.6, 0, j * 1.6, 1.6, 1.2, 1.6);
+  solid(0, 1.2, 0, 1.4, 1.6, 1.4); solid(0, 2.8, 0, 1.4, 1.6, 1.4); solid(0, 4.4, 0, 1.2, 1.2, 1.2);
+  for (const [x, z] of [[18, 18], [-18, 18], [18, -18], [-18, -18], [36, 0], [-36, 0], [0, 36], [0, -36]]) streetlight(x, z);
+  for (const [x, z] of [[24, 10], [-24, -10], [10, -24], [-10, 24]]) bench(x, z, (x + z) & 1);
+
+  // ============ DOWNTOWN TOWERS (north, +z) ============
+  building(-48, 80, 16, 16, 12, 'S', 'W');
+  building(48, 80, 16, 16, 12, 'S', 'E');
+  building(0, 80, 16, 16, 12, 'S', 'none');
+  skybridge(-40, 80, -8, 80, 12); skybridge(8, 80, 40, 80, 12);
+  building(-78, 118, 18, 18, 16, 'S', 'W');
+  building(78, 118, 18, 18, 16, 'S', 'E');
+  building(0, 120, 20, 18, 16, 'S', 'none');
+  skybridge(0, 89, 0, 111, 13);   // mid tower to tall centre tower
+  for (const [x, z] of [[-24, 62], [24, 62], [0, 100], [-52, 100], [52, 100]]) streetlight(x, z);
+  for (let i = 0; i < 5; i++) prop(-30 + i * 15, 0, 58, 2.4, 1.2, 1.6);   // street planters
+  billboard(-62, 92, 0); billboard(62, 92, 0);
+
+  // ============ MARKET STREET (east, +x) ============
+  for (const z of [-34, 0, 34]) { building(74, z, 14, 13, 6, 'E', 'N'); building(114, z, 14, 13, 6, 'W', 'S'); }
+  // awning-height overhangs + vendors line the central lane (x~94)
+  for (const z of [-44, -22, 0, 22, 44]) { vending(88, z); vending(100, z); }
+  for (let i = 0; i < 6; i++) { const z = -50 + i * 20; prop(94, 0, z, 3, 1.1, 2.2); if (i % 2) prop(94, 1.1, z, 2.2, 1.1, 1.8); }
+  for (const [x, z] of [[82, -52], [106, 52], [82, 52], [106, -52]]) streetlight(x, z);
+  // convenience store / arcade (enterable, destructible glass front) at the market mouth
+  glassStore(120, -62); glassStore(120, 62);
+
+  // ============ SHRINE & PARK (west, -x) ============
+  solid(-104, 0, 0, 46, 2, 48);                           // raised stone terrace
+  for (let i = 0; i < 4; i++) solid(-104 + 23 + 1 + i * 1.4, 0, 0, 1.4, 0.5 * (4 - i), 48);   // steps up to terrace (east face)
+  toriiPillars(-74, 0); toriiPillars(-104, -40); toriiPillars(-104, 40);
+  for (const [x, z] of [[-96, -14], [-96, 14], [-112, -14], [-112, 14]]) lantern(x, z);
+  for (const [x, z] of [[-120, -30], [-120, 30], [-90, -34], [-90, 34]]) addBlock(x, 2, z, 1.6, 4, 1.6, false);   // stone pillars on terrace
+  for (const [x, z] of [[-126, 0], [-104, -44], [-104, 44], [-82, 0]]) solid(x, 0, z, 1.2, 7, 1.2);                 // tree trunks (canopies added by decor)
+  // training dojo (enterable) behind the shrine
+  dojo(-120, 64); dojo(-120, -64);
+
+  // ============ SUBWAY STATION (south, -z) ============
+  solid(0, 0, -88, 150, 1.2, 9);                          // north platform (raised)
+  solid(0, 0, -112, 150, 1.2, 9);                         // south platform
+  for (const x of [-60, -36, -12, 12, 36, 60]) { solid(x, 1.2, -88, 2, 7, 2); solid(x, 1.2, -112, 2, 7, 2); }
+  solid(0, 8.2, -88, 150, 0.7, 11); solid(0, 8.2, -112, 150, 0.7, 11);   // platform canopies
+  for (const [x, z] of [[-70, -100], [70, -100]]) { solid(x, 0, z, 2, 9, 2); }   // station end posts
+  for (const x of [-48, -24, 0, 24, 48]) { bench(x, -86, 1); bench(x, -114, 1); }
+  // parking garage (enterable, multi-level) at the SW & SE corners
+  garage(110, -112); garage(-110, -112);
+
+  // ============ SCATTERED PROPS (deterministic) ============
   let placed = 0, guard = 0;
-  while (placed < 12 && guard++ < 900) {
-    const x = (rng() - 0.5) * 150, z = (rng() - 0.5) * 150;
-    if (SPAWNS.some(s => Math.hypot(s.x - x, s.z - z) < 4) || PADS.some(p => Math.hypot(p.x - x, p.z - z) < 3)) continue;
-    if (blocks.some(b => Math.abs(b.x - x) < b.sx / 2 + 2.2 && Math.abs(b.z - z) < b.sz / 2 + 2.2)) continue;
-    const sz = 1.3 + rng() * 0.4; addBlock(x, 0, z, sz, sz, sz); placed++;
-    if (rng() < 0.35) addBlock(x, sz, z, sz * 0.8, sz * 0.8, sz * 0.8);
+  while (placed < 40 && guard++ < 3000) {
+    const x = (rng() - 0.5) * 288, z = (rng() - 0.5) * 288;
+    if (Math.hypot(x, z) < 20) continue;
+    if (SPAWNS.some(s => Math.hypot(s.x - x, s.z - z) < 5) || PADS.some(p => Math.hypot(p.x - x, p.z - z) < 4)) continue;
+    if (blocks.some(b => Math.abs(b.x - x) < b.sx / 2 + 2.4 && Math.abs(b.z - z) < b.sz / 2 + 2.4)) continue;
+    const r = rng();
+    if (r < 0.5) { const sz = 1.3 + rng() * 0.5; prop(x, 0, z, sz, sz, sz); if (rng() < 0.3) prop(x, sz, z, sz * 0.8, sz * 0.8, sz * 0.8); }
+    else if (r < 0.7) barrier(x, z, rng() < 0.5);
+    else if (r < 0.85) streetlight(x, z);
+    else bench(x, z, rng() < 0.5);
+    placed++;
+  }
+  mergeSolids();
+}
+function mergeSolids() {
+  const geos = [];
+  for (const b of blocks) { if (!b.solid || !b.alive) continue; const g = new THREE.BoxGeometry(b.sx, b.sy, b.sz).toNonIndexed(); g.translate(b.x, b.y + b.sy / 2, b.z); geos.push(g); scene.remove(b.mesh); }
+  if (!geos.length) return;
+  let total = 0; for (const g of geos) total += g.attributes.position.count;
+  const pos = new Float32Array(total * 3), nor = new Float32Array(total * 3), uv = new Float32Array(total * 2);
+  let o = 0, uo = 0;
+  for (const g of geos) { const pa = g.attributes.position.array, na = g.attributes.normal.array, ua = g.attributes.uv.array; pos.set(pa, o); nor.set(na, o); uv.set(ua, uo); o += pa.length; uo += ua.length; g.dispose(); }
+  const mg = new THREE.BufferGeometry();
+  mg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  mg.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  mg.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  solidMergeMesh = new THREE.Mesh(mg, SOLID_MAT); solidMergeMesh.castShadow = !Settings.low; solidMergeMesh.receiveShadow = true; scene.add(solidMergeMesh);
+}
+function glassStore(cx, cz) {
+  const w = 16, d = 12, H = 5;
+  addBlock(cx, 0, cz + d / 2 - 0.5, w, H, 1, true);                 // back-ish (north) wall solid (with no gap here)
+  addBlock(cx - w / 2 + 0.5, 0, cz, 1, H, d, true);                 // west wall
+  addBlock(cx + w / 2 - 0.5, 0, cz + d / 2 - 2, 1, H, d - 4, true); // east wall, leaving a back exit gap (south-east)
+  for (const gx of [-w / 2 + 2, -w / 2 + 4.1, w / 2 - 4.1, w / 2 - 2]) addBlock(cx + gx, 0, cz - d / 2 + 0.5, 1.9, H, 0.3, false); // destructible glass front, centre doorway
+  for (const sx of [-3.5, 0, 3.5]) addBlock(cx + sx, 0, cz + 1.5, 1.4, 2.2, 4, false);   // shelves/counters (destructible)
+  for (const ox of [-1, 1]) for (const oz of [-1, 1]) addBlock(cx + ox * w / 4, H, cz + oz * d / 4, w / 2, 0.6, d / 2, true); // roof
+}
+function dojo(cx, cz) {
+  const w = 20, d = 18, H = 8;
+  building(cx, cz, w, d, H, 'S', 'E');
+  addBlock(cx, 0, cz + 1, 9, 0.5, 9, true);                        // raised centre mat
+  for (const ox of [-1, 1]) for (const oz of [-1, 1]) addBlock(cx + ox * 5.5, 0, cz + oz * 4.5, 1.2, H - 0.6, 1.2, false); // destructible interior pillars
+}
+function garage(cx, cz) {
+  const w = 24, d = 24, H = 12, lev = [4, 8, 12];
+  for (const ox of [-1, -0.34, 0.34, 1]) for (const oz of [-1, -0.34, 0.34, 1]) { if (Math.abs(ox) !== 1 && Math.abs(oz) !== 1) continue; addBlock(cx + ox * w / 2, 0, cz + oz * d / 2, 1.5, H, 1.5, true); }
+  for (const y of lev) addBlock(cx, y, cz, w, 0.6, d, true);       // decks (roof is top deck)
+  for (let li = 0; li < lev.length; li++) {                         // exterior switch-ramp stairs, alternating sides
+    const y0 = li === 0 ? 0 : lev[li - 1], y1 = lev[li], side = li % 2 ? 1 : -1, steps = Math.round((y1 - y0) / 0.6);
+    for (let i = 0; i < steps; i++) addBlock(cx + side * (w / 2 + 1.2), y0 + i * 0.6, cz - d / 2 + 1 + i * 1.3, 2.4, 0.6 + i * 0.6, 1.3, true);
   }
 }
 const debris = [];
@@ -2154,7 +2248,7 @@ function physics(f, dt, grav) {
   if (f.onGround && f.alive && f.pos.y < 0.3 && f.stunT <= 0) for (const pd of PADS) if (Math.hypot(f.pos.x - pd.x, f.pos.z - pd.z) < 1.3) { f.vel.y = 26; f.onGround = false; playFx('pad', { p: arr(f.pos) }); break; }
   if (Math.abs(f.pos.x) > ARENA) { f.pos.x = clamp(f.pos.x, -ARENA, ARENA); f.vel.x *= -0.3; }
   if (Math.abs(f.pos.z) > ARENA) { f.pos.z = clamp(f.pos.z, -ARENA, ARENA); f.vel.z *= -0.3; }
-  if (f.pos.y > 40) { f.pos.y = 40; f.vel.y = Math.min(0, f.vel.y); }
+  if (f.pos.y > 62) { f.pos.y = 62; f.vel.y = Math.min(0, f.vel.y); }
 }
 
 /* ---------- Targeting ---------- */
@@ -4387,6 +4481,11 @@ function initFriendsUI() {
 
 /* ======================= UPDATE LOG ======================= */
 const CHANGELOG = [
+  { v: '3.9', title: 'Shibuya City Battlegrounds', date: 'Dec 21, 2026', notes: [
+    'The arena is now a <b>massive city ~3.7x larger</b>, split into connected districts: the <b>Central Crossing</b> (crosswalks, streetlights, monument), <b>Downtown Towers</b> (skyscrapers with rooftop arenas, skybridges and launch pads), <b>Market Street</b> (shops, awnings, vending machines, alleys), <b>Shrine &amp; Park</b> (raised stone terrace, torii gates, trees, lanterns) and the <b>Subway Station</b> — watch for the <b>train</b> that rips down the track.',
+    'Enterable buildings: a <b>convenience store/arcade</b> with smashable glass fronts, a 3-level <b>parking garage</b> with ramps to the roof, and a <b>training dojo</b> with a raised mat. Streetlights, benches, billboards, barriers, glass and crates are all destructible and rebuild on the 3-minute timer.',
+    'Spawns, launch pads, speed strips and KOTH zones are spread across every district; the radar now scales to the whole city and shows active Domains. Everyone loads the exact same city so online break/rebuild stays in sync.'
+  ] },
   { v: '3.8', title: 'Domain Expansions', date: 'Dec 21, 2026', notes: [
     'While awakened, press <b>V</b> to tear open your character\'s <b>Domain Expansion</b> — a huge physical dome that traps everyone inside, reskins the sky and fog, and lands a repeating <b>sure-hit</b> unique to each character (Infinite Void stuns, Malevolent Shrine slashes, Coffin of the Iron Mountain burns, Event Horizon crushes, and so on).',
     'Outside players can punch the barrier to crack and shatter it. If two Domains overlap, a <b>Domain Clash</b> tug-of-war begins — mash <b>Space</b>/click to win; the loser\'s dome shatters and they\'re stunned. Domains sync over the lobby.',
@@ -4593,7 +4692,7 @@ function onChat(m, mine) {
 const mmCtx = $('minimap').getContext('2d'); let mmAcc = 0;
 function updateMinimap(dt) {
   mmAcc += dt; if (mmAcc < 0.066) return; mmAcc = 0;
-  const g = mmCtx, W = 180, R = 88, range = 65, me = camSubject(); if (!me) return;
+  const g = mmCtx, W = 180, R = 88, range = 128, me = camSubject(); if (!me) return;
   const yaw = camAimYaw(), cy = Math.cos(yaw), sy = Math.sin(yaw);
   const toMap = (x, z) => { const dx = x - me.pos.x, dz = z - me.pos.z; const rx = dx * cy - dz * sy, rz = dx * sy + dz * cy; return [W / 2 - rx / range * R, W / 2 - rz / range * R, Math.hypot(dx, dz) / range * R]; };
   g.clearRect(0, 0, W, W); g.save(); g.beginPath(); g.arc(W / 2, W / 2, R, 0, 7); g.clip();
@@ -4860,7 +4959,7 @@ function countdown(n, label) {
 }
 
 /* ---------- KING OF THE HILL ---------- */
-const KOTH_ZONES = [[0, 9], [54, 0], [-64, 0], [0, -50], [58, 58], [-58, -58], [0, 50]].map(([x, z]) => V(x, 0, z));
+const KOTH_ZONES = [[0, 0], [0, 100], [0, -100], [100, 0], [-100, 0], [0, 62], [92, 40], [-92, -40]].map(([x, z]) => V(x, 0, z));
 const KOTH_R = 7, KOTH_WIN = 100;
 const kothVis = (() => {
   const g = new THREE.Group(); g.visible = false; scene.add(g);
@@ -5358,6 +5457,65 @@ function updateClash(dt) {
   }
 }
 
+/* ---------- CITY DECOR (colored accents, added once; never rebuilt) ---------- */
+function buildCityDecor() {
+  const add = (m) => { m.castShadow = false; m.receiveShadow = true; scene.add(m); };
+  const treeMat = new THREE.MeshStandardMaterial({ color: 0x3f7a3a, roughness: 1 });
+  for (const [x, z] of [[-126, 0], [-104, -44], [-104, 44], [-82, 0]]) {
+    const c1 = new THREE.Mesh(new THREE.SphereGeometry(3.4, 10, 8), treeMat); c1.position.set(x, 9, z); add(c1);
+    const c2 = new THREE.Mesh(new THREE.SphereGeometry(2.4, 10, 8), treeMat); c2.position.set(x + 1.6, 7.4, z + 1); add(c2);
+  }
+  const redMat = new THREE.MeshStandardMaterial({ color: 0xc83a2a, roughness: 0.7 });
+  for (const [x, z] of [[-74, 0], [-104, -40], [-104, 40]]) {
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(9.6, 1, 1.7), redMat); beam.position.set(x, 7.2, z); add(beam);
+    const top = new THREE.Mesh(new THREE.BoxGeometry(10.6, 0.8, 1.2), redMat); top.position.set(x, 8.1, z); add(top);
+    for (const o of [-3.2, 3.2]) { const pil = new THREE.Mesh(new THREE.BoxGeometry(1.15, 8, 1.15), redMat); pil.position.set(x + o, 4, z); add(pil); }
+  }
+  for (const z of [-34, 0, 34]) for (const [bx, face] of [[74, 1], [114, -1]]) {
+    const col = z === 0 ? 0xd14a4a : z < 0 ? 0x4a7ad1 : 0xd1a84a;
+    const aw = new THREE.Mesh(new THREE.BoxGeometry(14, 0.4, 3.2), new THREE.MeshStandardMaterial({ color: col, roughness: 0.8 })); aw.position.set(bx + face * 7.4, 4.5, z); add(aw);
+  }
+  for (const [x, z, c] of [[-48, 71.8, 0xff3fa0], [48, 71.8, 0x3fd0ff], [0, 71.8, 0xffd23a], [0, 110.8, 0xff5a3c], [-78, 108.8, 0x7cff9a], [78, 108.8, 0xc08bff]]) {
+    const sign = new THREE.Mesh(new THREE.BoxGeometry(6.5, 2.6, 0.3), new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.85, roughness: 0.4 })); sign.position.set(x, 8.5, z); add(sign);
+  }
+  const railMat = new THREE.MeshStandardMaterial({ color: 0x53575f, metalness: 0.6, roughness: 0.4 });
+  for (const dz of [-1.5, 1.5]) { const rail = new THREE.Mesh(new THREE.BoxGeometry(150, 0.2, 0.35), railMat); rail.position.set(0, 0.16, -100 + dz); add(rail); }
+  for (let x = -140; x <= 140; x += 6) { const tie = new THREE.Mesh(new THREE.BoxGeometry(1, 0.15, 5), new THREE.MeshStandardMaterial({ color: 0x3a3024, roughness: 1 })); tie.position.set(x, 0.1, -100); add(tie); }
+}
+/* ---------- SUBWAY TRAIN HAZARD (deterministic sweep along the track) ---------- */
+let train = null;
+function buildTrain() {
+  const g = new THREE.Group();
+  const bodyMat = new THREE.MeshStandardMaterial({ color: 0x33475f, metalness: 0.45, roughness: 0.4, emissive: 0x0c141f, emissiveIntensity: 0.6 });
+  for (let i = -1; i <= 1; i++) { const car = new THREE.Mesh(new THREE.BoxGeometry(11, 4.2, 5.6), bodyMat); car.position.set(i * 12, 2.6, 0); g.add(car); const win = new THREE.Mesh(new THREE.BoxGeometry(11.05, 1.1, 5.7), new THREE.MeshBasicMaterial({ color: 0x9fe0ff })); win.position.set(i * 12, 3.1, 0); g.add(win); const strp = new THREE.Mesh(new THREE.BoxGeometry(11.1, 0.5, 5.75), new THREE.MeshBasicMaterial({ color: 0xffd23a })); strp.position.set(i * 12, 1.7, 0); g.add(strp); }
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.4, 4.2), new THREE.MeshBasicMaterial({ color: 0xfff6c0 })); head.position.set(17.5, 2.6, 0); g.add(head);
+  g.visible = false; scene.add(g);
+  train = { g, x: -220, dir: 1, active: false, t: 6, cycle: 16, horn: false };
+}
+function updateTrain(dt) {
+  if (!train) return;
+  if (G.mode === 'menu') { train.g.visible = false; return; }
+  if (!train.active) {
+    train.t += dt;
+    if (train.t >= train.cycle) { train.active = true; train.dir = -train.dir; train.x = train.dir > 0 ? -210 : 210; train.horn = false; }
+    else { train.g.visible = false; return; }
+  }
+  // warn + horn when it's about to enter
+  if (!train.horn && Math.abs(train.x) < 170) { train.horn = true; SFX.play('boom'); const me = G.me; if (me && Math.abs(me.pos.z + 100) < 24) { announce('🚆 TRAIN INCOMING!', '#ffd23a', false, 1.6); addShake(0.5); } }
+  train.x += train.dir * 100 * dt;
+  train.g.position.set(train.x, 0, -100); train.g.rotation.y = train.dir > 0 ? 0 : Math.PI; train.g.visible = Math.abs(train.x) < 180;
+  if (Math.abs(train.x) > 150 && (G.me && Math.abs(G.me.pos.z + 100) < 20)) addShake(Math.max(0, 0.4 - (Math.abs(train.x) - 150) / 60));
+  for (const f of G.fighters.values()) {
+    if (!f.alive || f.kind === 'remote') continue;
+    if (Math.abs(f.pos.z + 100) < 4.6 && Math.abs(f.pos.x - train.x) < 11 && f.pos.y < 5) {
+      const away = Math.sign(f.pos.z + 100) || 1;
+      f.vel.set(train.dir * 16, 12, away * 20); f.onGround = false; f.stunT = Math.max(f.stunT, 1.0);
+      if (f.iframeT <= 0) { playFx('heavy', { p: arr(chest(f)) }); envDamage(f, 26, 'sp'); f.iframeT = 0.7; if (f.kind === 'local') addShake(1.1); }
+    }
+  }
+  if (Math.abs(train.x) > 200) { train.active = false; train.t = 0; train.g.visible = false; }
+}
+
 function clearDomains() { for (const d of G.domains.values()) disposeDome(d); G.domains.clear(); G.clash = null; G.domainEnv = null; const cb = $('clashBox'); if (cb) cb.style.display = 'none'; const dr = $('domReady'); if (dr) dr.style.display = 'none'; }
 function clearWorldEvents() { G.wevt = null; G.wevtEnv = null; wevtTimer = rand(70, 120); }
 function loop(now) {
@@ -5393,7 +5551,7 @@ function loop(now) {
   const freeze = admOn('freezeBots');
   for (const f of G.fighters.values()) if (f.kind === 'ai') simFighter(f, dt, (G.frozen || (freeze && !f.boss)) ? emptyIntent() : aiIntent(f, dt));
   separate();
-  updateDomains(dt); updateClash(rdt); updateWorldEvent(rdt);
+  updateDomains(dt); updateClash(rdt); updateWorldEvent(rdt); updateTrain(dt);
   if (G.cine) updateCineChoreo(dt);
   for (const f of G.fighters.values()) { const cp = G.cine && (f.id === G.cine.kf || f.id === G.cine.vf); if (f.kind === 'remote' && !cp) updateRemoteFighter(f, rdt); f.animT += dt; updateVisuals(f, dt); }
   updateProjectiles(dt); updateEffects(dt); updateParts(dt); updateDebris(dt); updateLights(dt); updateNums(rdt); updateWorld(rdt); updateKothVisual();
@@ -5406,6 +5564,8 @@ function loop(now) {
 }
 window.__ldStep && window.__ldStep(65, 'BUILDING ARENA');
 buildArena();
+buildCityDecor();
+buildTrain();
 initSettingsUI();
 initPreview();
 initFriendsUI();
@@ -5428,7 +5588,7 @@ setTimeout(() => {
   requestAnimationFrame(loop);
   setTimeout(() => window.__ldDone && window.__ldDone(), 120);
 }, 30);
-window.__game = { dealHit, openAdmin, G_adm: () => G_adm, isAdmin, AURAS, KILLFX, SOUNDPACKS, unsummonBoss, startCine, Backups, showLogin, G_env, combatants, MOVESETS, spawnBoss, startMeteor, hostSpawnPickup, setEnv, pickups, onChat, saveKOCard, randomOpenSpot, lmb: () => { buf.m1 = 0.3; }, G, Net, Profiles, camCtl, Settings, DIFF, dealHit, Presence, stat, breakBlock, blocks: () => blocks, startGame, backToMenu, openDomain, canOpenDomain, domains: () => G.domains, setWorldEvent, DOMAIN, endDomain, startClash, updateDomains, updateClash, punchBarrier, clashMash, gt: () => gameTime };
+window.__game = { dealHit, openAdmin, G_adm: () => G_adm, isAdmin, AURAS, KILLFX, SOUNDPACKS, unsummonBoss, startCine, Backups, showLogin, G_env, combatants, MOVESETS, spawnBoss, startMeteor, hostSpawnPickup, setEnv, pickups, onChat, saveKOCard, randomOpenSpot, lmb: () => { buf.m1 = 0.3; }, G, Net, Profiles, camCtl, Settings, DIFF, dealHit, Presence, stat, breakBlock, blocks: () => blocks, startGame, backToMenu, openDomain, canOpenDomain, domains: () => G.domains, setWorldEvent, DOMAIN, endDomain, startClash, updateDomains, updateClash, punchBarrier, clashMash, gt: () => gameTime, forceTrain: (x) => { if (train) { train.active = true; train.dir = 1; train.x = x; train.horn = true; } }, updateTrain };
 </script>
 </body>
 </html>
