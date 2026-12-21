@@ -231,7 +231,7 @@ textarea{width:100%;height:70px;resize:none;font-family:Consolas,monospace;font-
 .histRow{display:grid;grid-template-columns:1.3fr 1fr 1fr .8fr .7fr;gap:6px;font-size:12px;padding:6px 8px;border-top:1px solid rgba(255,255,255,.06);align-items:center}
 .histRow.h{color:#8f96ad;font-weight:800;font-size:10px;letter-spacing:1.5px;border:none}
 .xferCode{font-size:34px;font-weight:900;letter-spacing:8px;color:#ffd36a;text-align:center;margin:8px 0}
-#cineBars:before,#cineBars:after{content:'';position:fixed;left:0;right:0;height:0;background:#000;z-index:16;transition:height .25s}
+#domReady{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:15;color:#ffe9a8;font-weight:900;letter-spacing:3px;font-size:15px;padding:6px 16px;border:1px solid rgba(255,220,130,.5);border-radius:20px;background:rgba(30,20,8,.5);text-shadow:0 0 12px #ffcf6a;display:none;animation:domPulse 1.1s ease-in-out infinite}@keyframes domPulse{0%,100%{opacity:.55;box-shadow:0 0 8px rgba(255,200,90,.3)}50%{opacity:1;box-shadow:0 0 22px rgba(255,200,90,.7)}}#combo #comboDmg{display:block;font-size:14px;font-weight:800;color:#ff8a5a;letter-spacing:1px;margin-top:2px;text-shadow:0 2px 6px #000}#speedLines{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;transition:opacity .12s;mix-blend-mode:screen;background:radial-gradient(ellipse 60% 55% at 50% 50%,transparent 58%,rgba(255,255,255,.14) 100%),repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,255,255,.10) 0deg 1.5deg,transparent 1.5deg 7deg)}#clashBox{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:18;width:min(560px,80vw);text-align:center;display:none}#clashTitle{color:#ff5a6a;font-weight:900;letter-spacing:5px;font-size:26px;text-shadow:0 0 18px #ff2040,0 3px 8px #000;margin-bottom:8px}#clashTrack{position:relative;height:30px;border-radius:16px;overflow:hidden;border:2px solid rgba(255,255,255,.35);background:linear-gradient(90deg,#3a86ff33,#ff4a6a33)}#clashFill{position:absolute;top:0;left:0;height:100%;width:50%;background:linear-gradient(90deg,#4aa3ff,#9fd0ff);box-shadow:0 0 16px #4aa3ff;transition:width .05s linear}#clashMid{position:absolute;top:-4px;left:50%;width:3px;height:38px;background:#fff;transform:translateX(-50%)}#clashHint{margin-top:8px;color:#ffd36a;font-weight:800;letter-spacing:3px;font-size:16px;animation:domPulse .5s ease-in-out infinite}#cineBars:before,#cineBars:after{content:'';position:fixed;left:0;right:0;height:0;background:#000;z-index:16;transition:height .25s}
 #cineBars:before{top:0}#cineBars:after{bottom:0}
 #cineBars.on:before,#cineBars.on:after{height:11vh}
 #hud{transition:opacity .25s}body.cine #hud,body.cine #hitArcs,body.cine #reticle,body.cine #touch{opacity:0!important}
@@ -343,7 +343,7 @@ textarea{width:100%;height:70px;resize:none;font-family:Consolas,monospace;font-
   <div id="banner"></div>
   <div id="lockHint">Click to capture mouse · or hold Right-Click and drag to look</div>
   <div id="respawnText"></div>
-  <div id="combo"><b id="comboN">0</b><span>HITS</span></div>
+  <div id="combo"><b id="comboN">0</b><span>HITS</span><em id="comboDmg"></em></div>
   <div id="bottomHud">
     <div id="hpWrap">
       <div id="hpName"><span id="hpNameL"></span><span id="streakInfo" style="color:#ff9a3a"></span><span id="hpNameR"></span></div>
@@ -421,7 +421,7 @@ textarea{width:100%;height:70px;resize:none;font-family:Consolas,monospace;font-
   <div id="acctBody"></div><div class="msg" id="acctMsg"></div>
 </div></div>
 <input type="file" id="fileIn" accept=".json,.txt,application/json" class="hidden">
-<div id="cineBars"></div><div id="cineOverlay"></div><div id="cineText"><b></b><span></span></div><div id="cineSkip">PRESS SPACE TO SKIP</div><div id="slotReels"><div>7</div><div>7</div><div>7</div></div>
+<div id="cineBars"></div><div id="cineOverlay"></div><div id="cineText"><b></b><span></span></div><div id="cineSkip">PRESS SPACE TO SKIP</div><div id="domReady">◈ DOMAIN READY</div><div id="speedLines"></div><div id="clashBox"><div id="clashTitle">⚔ DOMAIN CLASH ⚔</div><div id="clashTrack"><div id="clashFill"></div><div id="clashMid"></div></div><div id="clashHint">MASH SPACE / CLICK!</div></div><div id="slotReels"><div>7</div><div>7</div><div>7</div></div>
 <div id="adminModal" class="modal hidden"><div class="panel">
   <h1>👑 ADMIN PANEL <button class="btn small" id="btnCloseAdmin">Close ✕</button></h1>
   <div style="font-size:12px;color:#9aa;margin-bottom:6px">Cheats affect you and the world. Full control works in Solo, Training and rooms you host.</div>
@@ -734,7 +734,7 @@ const ARENA = 78;
 
 /* ======================= PROFILES ======================= */
 const SAVE_KEY = 'cursedclash_profiles_v1';
-const OWNER_KEY = 'cursed-owner-2026';   // CHANGE THIS to your own secret, keep it private — only someone who types it can unlock Admin
+const OWNER_KEY = 'ASmatrix';   // CHANGE THIS to your own secret, keep it private — only someone who types it can unlock Admin
 function isAdmin() { return !!(Profiles.cur && Profiles.cur.admin); }
 const AVATARS = ['🔥', '⚡', '🌀', '👑', '🐺', '🎲', '🩸', '🎞️', '🌪️', '❄️', '🕳️', '👊', '🗡️', '🐉', '💀', '🌸'];
 const AV_COLORS = ['#ff5a3c', '#ffd36a', '#4dff9a', '#5ab8ff', '#a77bff', '#ff4fa0', '#7fe0ff', '#e8e8e8'];
@@ -845,8 +845,8 @@ const Backups = {
 
 /* ======================= SETTINGS & DIFFICULTY ======================= */
 const SET_KEY = 'cursedclash_settings_v1';
-const DEFAULT_KEYS = { lockon: 'KeyX', chat: 'KeyT', forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD', jump: 'Space', dash: 'KeyQ', block: 'KeyF', ab1: 'Digit1', ab2: 'Digit2', ab3: 'Digit3', ab4: 'Digit4', awaken: 'KeyG', emote: 'KeyB', scores: 'Tab' };
-const KEY_LABELS = { lockon: 'Lock-on target', chat: 'Chat', forward: 'Move forward', back: 'Move back', left: 'Move left', right: 'Move right', jump: 'Jump', dash: 'Dash', block: 'Block', ab1: 'Ability 1', ab2: 'Ability 2', ab3: 'Ability 3', ab4: 'Ability 4', awaken: 'Awakening', emote: 'Emote menu', scores: 'Leaderboard' };
+const DEFAULT_KEYS = { lockon: 'KeyX', chat: 'KeyT', forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD', jump: 'Space', dash: 'KeyQ', block: 'KeyF', ab1: 'Digit1', ab2: 'Digit2', ab3: 'Digit3', ab4: 'Digit4', awaken: 'KeyG', domain: 'KeyV', emote: 'KeyB', scores: 'Tab' };
+const KEY_LABELS = { lockon: 'Lock-on target', chat: 'Chat', forward: 'Move forward', back: 'Move back', left: 'Move left', right: 'Move right', jump: 'Jump', dash: 'Dash', block: 'Block', ab1: 'Ability 1', ab2: 'Ability 2', ab3: 'Ability 3', ab4: 'Ability 4', awaken: 'Awakening', domain: 'Domain Expansion', emote: 'Emote menu', scores: 'Leaderboard' };
 const Settings = Object.assign({ sens: 1, vol: 0.8, sfx: 0.9, shadows: true, shake: true, diff: 'easy', low: false, fov: 70, fps: false, dmgNums: true, killfeed: true, weather: true, tod: 'auto', ambient: false, chatMute: false, profanity: true, touch: ('ontouchstart' in window) && !matchMedia('(pointer: fine)').matches, bossRaid: false, gmode: 'ffa', cine: true }, (() => { try { return JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) { return {}; } })());
 function saveSettings() { try { localStorage.setItem(SET_KEY, JSON.stringify(Settings)); } catch (e) { } }
 const DIFF = {
@@ -1226,7 +1226,7 @@ const skyCanvas = document.createElement('canvas'); skyCanvas.width = 4; skyCanv
 const skyTex = new THREE.CanvasTexture(skyCanvas); skyTex.colorSpace = THREE.SRGBColorSpace; scene.background = skyTex;
 const envCur = { sky: ENVS.noon.sky.map(c => new THREE.Color(c)), fog: new THREE.Color(ENVS.noon.fog), near: 80, far: 230, sun: new THREE.Color(ENVS.noon.sun), si: 2.6, hs: new THREE.Color(ENVS.noon.hs), hg: new THREE.Color(ENVS.noon.hg), hi: 1.15, exp: 1.05, neon: 0 };
 G_env = { name: 'noon', autoT: 0, idx: 0 };
-function envTarget() { return ENVS[G_env.name] || ENVS.noon; }
+function envTarget() { return G.domainEnv || G.wevtEnv || ENVS[G_env.name] || ENVS.noon; }
 function setEnv(name, instant) { if (!ENVS[name]) return; G_env.name = name; if (instant) envLerp(1); }
 function envLerp(k) {
   const T = envTarget();
@@ -1568,12 +1568,15 @@ function screenFlash(color, op, dur) { const el = $('flash'); el.style.transitio
 function addShake(a) { if (!Settings.shake) return; G.shake = Math.min(1.6, Math.max(G.shake, a)); }
 function nearMe(p, r) { return G.me && G.me.pos.distanceTo(p) < r; }
 
-const FX_SOUND = { evasive: 'teleport', parry: 'parry', speedtile: 'speed', pickup: 'pickup', pad: 'pad', bite: 'heavy', wolf: 'whoosh', tongue: 'whoosh', zaphit: 'zap', nue: 'boom', mahoraga: 'boom', shadowsink: 'teleport', shadowpop: 'hit', shadowhit: 'hit', shutter: 'block', shutterclose: 'heavy', greenhit: 'hit', coins: 'teleport', jackpot: 'awaken', fever: 'block', bloodbeam: 'zap', bloodhit: 'hit', redscale: 'charge', novacharge: 'charge', supernova: 'boom', frame: 'teleport', framehit: 'hit', freeze: 'block', afterimage: 'teleport', orbpop: 'hit', hit: 'hit', heavy: 'heavy', sparks: 'block', guardbreak: 'break', blackflash: 'heavy', echo: 'heavy', redhit: 'hit', purplehit: 'heavy', fire: 'hit', slash: 'slash', cleave: 'slash', teleport: 'teleport', counterflash: 'block', explosion: 'boom', worldslash: 'slash', red: 'zap', awaken: 'awaken', shockwave: 'boom', dash: 'whoosh', lunge: 'whoosh', blue: 'charge', redcharge: 'charge', purplecharge: 'charge', firecharge: 'charge', crescent: 'whoosh' };
+const FX_SOUND = { evasive: 'teleport', parry: 'parry', speedtile: 'speed', pickup: 'pickup', pad: 'pad', bite: 'heavy', wolf: 'whoosh', tongue: 'whoosh', zaphit: 'zap', nue: 'boom', mahoraga: 'boom', shadowsink: 'teleport', shadowpop: 'hit', shadowhit: 'hit', shutter: 'block', shutterclose: 'heavy', greenhit: 'hit', coins: 'teleport', jackpot: 'awaken', fever: 'block', bloodbeam: 'zap', bloodhit: 'hit', redscale: 'charge', novacharge: 'charge', supernova: 'boom', frame: 'teleport', framehit: 'hit', freeze: 'block', afterimage: 'teleport', orbpop: 'hit', hit: 'hit', heavy: 'heavy', sparks: 'block', guardbreak: 'break', blackflash: 'heavy', echo: 'heavy', redhit: 'hit', purplehit: 'heavy', fire: 'hit', slash: 'slash', cleave: 'slash', teleport: 'teleport', counterflash: 'block', explosion: 'boom', worldslash: 'slash', red: 'zap', awaken: 'awaken', shockwave: 'boom', dash: 'whoosh', lunge: 'whoosh', blue: 'charge', redcharge: 'charge', purplecharge: 'charge', firecharge: 'charge', crescent: 'whoosh', domeopen: 'boom', domeshatter: 'break', domcrack: 'glass' };
 function playFx(k, d) { spawnFx(k, d); if (G.mode === 'online') Net.send({ t: 'fx', k, d }); }
 function spawnFx(k, d) {
   const p = d.p ? toV(d.p) : null;
   if (FX_SOUND[k]) SFX.play(FX_SOUND[k], p || (d.id && G.fighters.get(d.id) ? G.fighters.get(d.id).pos : null));
   switch (k) {
+    case 'domeopen': { const c = d.c || 0x9fd8ff, r = d.r || 30; fxRing(V(p.x, 0.3, p.z), c, 0.9, r * 2.1, 1.0); fxRing(V(p.x, 0.3, p.z), 0xffffff, 0.7, r * 1.4, 0.7); fxSphere(V(p.x, 6, p.z), c, 0.7, r * 0.5, 0.5, 0.5, false); burst(V(p.x, 2, p.z), c, 46, 20, 0.35, 1.1, { up: 14 }); flashLight(V(p.x, 6, p.z), c, 260, 44, 1.2); break; }
+    case 'domeshatter': { const c = d.c || 0x9fd8ff, r = d.r || 30; for (let i = 0; i < 26; i++) { const a = Math.random() * 6.28, el = Math.random() * 1.4; const dir = V(Math.cos(a) * Math.cos(el), Math.sin(el), Math.sin(a) * Math.cos(el)); fxStreak(V(p.x, 3, p.z).addScaledVector(dir, r * 0.5), dir, c, 2.4, 0.3, 0.4, dir.clone().multiplyScalar(18)); } fxRing(V(p.x, 0.3, p.z), c, 0.8, r * 2, 0.8); burst(V(p.x, 3, p.z), 0xffffff, 40, 22, 0.3, 0.9, { g: 10 }); flashLight(V(p.x, 5, p.z), c, 240, 48, 1); break; }
+    case 'domcrack': { const c = d.c || 0x9fd8ff; burst(p, 0xffffff, 10, 12, 0.14, 0.4, { g: 6 }); burst(p, c, 8, 10, 0.16, 0.5); fxSphere(p, c, 0.3, 2, 0.2); break; }
     case 'hit': burst(p, 0xffffff, 8, 9, 0.16, 0.25); fxSphere(p, 0xfff4d0, 0.2, 1.1, 0.12); break;
     case 'bluehit': burst(p, 0x58b8ff, 7, 8, 0.15, 0.3); fxSphere(p, 0x7cc8ff, 0.2, 0.9, 0.12); break;
     case 'heavy': burst(p, 0xffd27a, 16, 14, 0.2, 0.35); fxSphere(p, 0xffffff, 0.3, 2, 0.16); fxRing(p, 0xffe0a0, 0.3, 3, 0.3, true, Math.random() * 3); break;
@@ -2020,7 +2023,7 @@ function drawPlate(f) {
 }
 
 /* ======================= FIGHTER ======================= */
-const G = { mode: 'menu', gm: 'ffa', fighters: new Map(), me: null, scores: {}, stats: {}, dmgLog: {}, bossDmg: 0, matchOver: false, hitstop: 0, shake: 0, rebuildAt: 0 };
+const G = { mode: 'menu', gm: 'ffa', fighters: new Map(), me: null, scores: {}, stats: {}, dmgLog: {}, bossDmg: 0, matchOver: false, hitstop: 0, shake: 0, rebuildAt: 0, domains: new Map(), domainEnv: null, clash: null, wevt: null, wevtEnv: null, wevtEnd: 0 };
 const REBUILD_S = 180; const nowS = () => performance.now() / 1000;
 G_adm = { god: false, infcd: false, instaw: false, onepunch: false, fly: false, speed: false, bighead: false, hitbox: false, freezeBots: false, dmgMul: 10 };
 const admOn = k => isAdmin() && G_adm[k];
@@ -2143,7 +2146,7 @@ function collideAxis(f, axis) {
 }
 function addShakeFor(f, a) { if (f.kind === 'local') addShake(a); }
 function physics(f, dt, grav) {
-  if (grav) f.vel.y -= 42 * dt * ((f.floatT || 0) > 0 ? 0.28 : 1);
+  if (grav) f.vel.y -= 42 * dt * ((f.floatT || 0) > 0 ? 0.28 : 1) * wevtGrav();
   f.pos.x += f.vel.x * dt; collideAxis(f, 'x');
   f.pos.z += f.vel.z * dt; collideAxis(f, 'z');
   f.pos.y += f.vel.y * dt; f.onGround = false; collideAxis(f, 'y');
@@ -2244,7 +2247,7 @@ function onDmg(m) {
   if (f && m.a > 0) { f.lastHurt = gameTime; if (!m.b) f.flashT = 0.12; }
   if (m.a > 0 && m.from && m.from !== m.id) { (G.dmgLog[m.id] || (G.dmgLog[m.id] = {}))[m.from] = gameTime; }
   const mine = G.me && m.from === G.me.id && m.id !== G.me.id;
-  if (mine && m.a > 0 && !m.b) bumpCombo();
+  if (mine && m.a > 0 && !m.b) bumpCombo(m.a);
   if (mine && m.a > 0) { questEvent('damage', m.a); if (f && f.boss) { G.bossDmg += m.a; questEvent('bossdmg', m.a); } if (!m.b) playHitSound(m.a >= 10); }
   const p = toV(m.p);
   if (Settings.dmgNums) {
@@ -2253,8 +2256,9 @@ function onDmg(m) {
     else if (m.b && m.a <= 0) dmgNumber(p, 'BLOCK', '#b8c4d6', 0.75);
     else if (m.a > 0) dmgNumber(p, String(Math.round(m.a * 10) / 10) + (m.c ? '!' : ''), m.b ? '#b8c4d6' : m.c ? '#ff9a2a' : m.co ? '#c58bff' : m.a >= 20 ? '#ff5a3c' : m.a >= 10 ? '#ffd36a' : '#ffffff', clamp(0.75 + m.a / 30, 0.75, 1.6) * (m.c ? 1.25 : 1));
   }
-  if (f && f.kind !== 'remote' && !f.awakened) f.meter = Math.min(100, f.meter + m.a * 0.7);
-  const a = G.fighters.get(m.from); if (a && a.kind !== 'remote' && !a.awakened && a !== f) a.meter = Math.min(100, a.meter + m.a * 1.4);
+  const emul = G.wevt === 'eclipse' ? 1.25 : 1;
+  if (f && f.kind !== 'remote' && !f.awakened) f.meter = Math.min(100, f.meter + m.a * 0.7 * emul);
+  const a = G.fighters.get(m.from); if (a && a.kind !== 'remote' && !a.awakened && a !== f) a.meter = Math.min(100, a.meter + m.a * 1.4 * emul);
 }
 function killFighter(t, killerId) {
   t.alive = false; t.hp = 0; t.action = null; t.respawnT = (t.boss || (G.gm === 'duel' && G.duel && G.duel.phase !== 'wait' && G.duel.phase !== 'over')) ? 1e9 : G.gm === 'training' && t.kind === 'ai' ? 1.5 : 3.5; t.counterT = 0; t.blocking = false;
@@ -2400,6 +2404,7 @@ function doDash(f, mv) {
       } else want = vr.multiplyScalar(side);
       dir.lerp(want, 1 - Math.exp(-dt * 16)).setY(0).normalize();   // smooth steering
       f.vel.set(dir.x * speed, 0, dir.z * speed);
+      if (!Settings.low) { f._ghostAcc = (f._ghostAcc || 0) + dt; if (f._ghostAcc >= 0.045) { f._ghostAcc = 0; fxGhost(f, MOVESETS[f.ms].glow || 0x8fd8ff, 0.3, 0.4); } }
     },
     end: () => f.vel.multiplyScalar(0.3)
   });
@@ -3159,7 +3164,8 @@ function simFighter(f, dt, it) {
   const wasBlocking = f.blocking; f.blocking = !!it.block && free0; if (f.blocking && !wasBlocking) f.blockStart = gameTime;
   if (!f.blocking) f.guard = Math.min(100, f.guard + dt * 22);
   if (free0 && !f.blocking) {
-    if (it.awaken && f.meter >= 100 && !f.awakened) doAwaken(f);
+    if (it.domain && canOpenDomain(f)) openDomain(f);
+    else if (it.awaken && f.meter >= 100 && !f.awakened) doAwaken(f);
     else if (it.ability >= 0 && f.cd[it.ability] <= 0) useAbility(f, it.ability);
     else if (it.dash && f.dashCd <= 0) doDash(f, it.move);
     else if (it.m1 && f.m1Cd <= 0) doM1(f, it);
@@ -3223,7 +3229,7 @@ const AI_RANGE = {
 function aiIntent(f, dt) {
   if (f.boss) return bossIntent(f, dt);
   if (f.behavior) return trainingIntent(f, dt);
-  const it = { move: V(), jump: false, dash: false, m1: false, block: false, ability: -1, awaken: false };
+  const it = { move: V(), jump: false, dash: false, m1: false, block: false, ability: -1, awaken: false, domain: false };
   if (!f.alive || G.frozen) return it;
   const D = DIFF[G.mode === 'menu' ? 'normal' : Settings.diff];
   const ai = f.ai || (f.ai = { think: 0, strafe: 1, blockT: 0, target: null, retarget: 0, react: 0, jumpT: 0, restT: rand(0.5, 1.5), seen: -1, dist: rand(4, 7), hesit: 0 });
@@ -3256,6 +3262,7 @@ function aiIntent(f, dt) {
   }
   if (ai.blockT > 0) { ai.blockT -= dt; it.block = true; return it; }
   if (D.awaken && f.meter >= 100 && !f.awakened && Math.random() < dt * 0.5) { it.awaken = true; return it; }
+  if (D.awaken && canOpenDomain(f) && Math.random() < dt * 0.25) { it.domain = true; return it; }
   if (ai.restT > 0) { // spacing: circle the target at a comfortable distance
     it.move.copy(perp).multiplyScalar(ai.strafe * 0.8);
     if (d < ai.dist) it.move.addScaledVector(to, -0.7); else if (d > ai.dist + 3) it.move.addScaledVector(to, 0.7);
@@ -3514,6 +3521,11 @@ function handleNet(m) {
     case 'death': onDeath(m); break;
     case 'respawn': { const f = G.fighters.get(m.id); if (f && f.kind === 'remote') { f.alive = true; f.hp = 100; if (m.p) { f.pos.copy(toV(m.p)); f.netPos.copy(f.pos); } spawnFx('teleport', { p: arr(f.pos) }); } break; }
     case 'fx': if (m.k && m.d) spawnFx(m.k, m.d); break;
+    case 'dom': { const of = G.fighters.get(m.id); if (of) { const prev = of.pos.clone(); of.pos.set(m.x, of.pos.y, m.z); openDomain(of, true); of.pos.copy(prev); const dd = G.domains.get(m.id); if (dd) { dd.cx = m.x; dd.cz = m.z; if (dd.mesh) dd.mesh.position.set(m.x, 0, m.z); dd.dur = m.dur || 14; dd.endT = gameTime + dd.dur; dd.bhp = m.bhp || 100; } } break; }
+    case 'domx': { const dd = G.domains.get(m.id); if (dd) endDomain(dd, 'net'); break; }
+    case 'domhit': { const dd = G.domains.get(m.id); if (dd && domAuth(dd)) { dd.bhp = Math.max(0, dd.bhp - (m.d || 8)); if (Array.isArray(m.p)) spawnFx('domcrack', { p: [m.p[0], 2.2, m.p[1]], c: domainDef(dd.ms).color }); if (dd.bhp <= 0) endDomain(dd, 'broken'); } break; }
+    case 'clash': { if (G.clash) { const loseD = G.clash.da && G.clash.da.owner === m.l ? G.clash.da : G.clash.db; if (loseD) endDomain(loseD, 'clash'); G.clash.resolved = true; $('clashBox').style.display = 'none'; G.clash = null; } break; }
+    case 'wevt': setWorldEvent(m.e, true); break;
     case 'break': if (typeof m.id === 'number' && m.i) breakBlock(m.id, toV(m.i), m.s | 0, false); break;
     case 'welcome': {
       Net.welcomed = true;
@@ -3567,7 +3579,7 @@ function updateRemoteFighter(f, dt) {
 
 /* ======================= INPUT & CAMERA ======================= */
 const keys = {};
-const buf = { m1: 0, ab: -1, abT: 0, dash: 0, awk: 0 };
+const buf = { m1: 0, ab: -1, abT: 0, dash: 0, awk: 0, dom: 0 };
 let mouseHeld = false, lockFailed = false, lockFails = 0, wasLocked = false;
 const camCtl = { yaw: Math.PI, pitch: 0.32, dist: 10, locked: false, rdrag: false };
 const camLook = V(0, 3, 0);
@@ -3598,6 +3610,8 @@ addEventListener('keydown', e => {
   if (abil >= 0) { buf.ab = abil; buf.abT = 0.45; }
   if (e.code === KB.dash) buf.dash = 0.3;
   if (e.code === KB.awaken) buf.awk = 0.4;
+  if (e.code === KB.domain) buf.dom = 0.4;
+  if (G.clash && (e.code === 'Space' || e.code === KB.jump)) clashMash();
 });
 addEventListener('keyup', e => { keys[e.code] = false; if (e.code === KB.scores) showLeaderboard(false); });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; mouseHeld = false; camCtl.rdrag = false; });
@@ -3609,6 +3623,7 @@ canvas.addEventListener('mousedown', e => {
   if (e.button === 1) { e.preventDefault(); toggleLockOn(); return; }
   if (e.button === 0) {
     if (!camCtl.locked && !lockFailed) { requestLock(); return; }
+    if (G.clash) clashMash();
     if (emoteOpen) return; mouseHeld = true; buf.m1 = 0.3;
   }
 });
@@ -3632,12 +3647,12 @@ document.addEventListener('pointerlockchange', () => {
 document.addEventListener('pointerlockerror', () => { if (++lockFails >= 3) lockFailed = true; });
 addEventListener('keydown', e => { if (e.code === 'Escape' && G.mode !== 'menu' && !camCtl.locked && !typing()) setPaused(!G.paused); });
 function localIntent(dt) {
-  for (const k of ['m1', 'abT', 'dash', 'awk']) buf[k] = Math.max(0, buf[k] - dt);
+  for (const k of ['m1', 'abT', 'dash', 'awk', 'dom']) buf[k] = Math.max(0, buf[k] - dt);
   const fw = camFwd(), rt = V().crossVectors(fw, UP).normalize(), mv = V();
   if (keys[KB.forward]) mv.add(fw); if (keys[KB.back]) mv.sub(fw); if (keys[KB.right]) mv.add(rt); if (keys[KB.left]) mv.sub(rt);
   if (touchOn && touchMove.lengthSq() > 0.02) mv.addScaledVector(fw, -touchMove.z).addScaledVector(rt, touchMove.x);
   if (mv.lengthSq() > 0) mv.normalize();
-  return { move: mv, jump: !!keys[KB.jump], dash: buf.dash > 0, m1: buf.m1 > 0 || mouseHeld, block: !!keys[KB.block], ability: buf.abT > 0 ? buf.ab : -1, awaken: buf.awk > 0 };
+  return { move: mv, jump: !!keys[KB.jump], dash: buf.dash > 0, m1: buf.m1 > 0 || mouseHeld, block: !!keys[KB.block], ability: buf.abT > 0 ? buf.ab : -1, awaken: buf.awk > 0, domain: buf.dom > 0 };
 }
 function clearBuffers(kind) {
   if (kind === 'm1') buf.m1 = 0; else if (kind === 'ab') buf.abT = 0; else if (kind === 'dash') buf.dash = 0; else if (kind === 'awk') buf.awk = 0;
@@ -3814,7 +3829,7 @@ function clearWorld() {
   for (const n of nums) { scene.remove(n.s); n.s.material.map.dispose(); n.s.material.dispose(); } nums.length = 0;
 }
 function startGame(mode, opts = {}) {
-  SFX.init(); endCine(); clearWorld(); resetArena(); setPaused(false); wasLocked = false; comboN = 0; comboT = 0; $('combo').style.opacity = 0;
+  SFX.init(); endCine(); clearWorld(); resetArena(); setPaused(false); wasLocked = false; comboN = 0; comboT = 0; comboDmg = 0; $('combo').style.opacity = 0;
   G.scores = {}; G.stats = {}; G.matchOver = false; G.hitstop = 0; G.shake = 0;
   toggleEmotes(false); showLeaderboard(false); $('announce').innerHTML = ''; deathKey = '';
   const P = Profiles.cur; P.lastMoveset = selectedMs; Profiles.save();
@@ -3824,7 +3839,7 @@ function startGame(mode, opts = {}) {
   for (const k in G_adm) if (typeof G_adm[k] === 'boolean') G_adm[k] = false;
   if (G.gm === 'duel') duelReset(); else G.duel = null;
   if (G.gm === 'koth') kothReset(); else G.koth = null;
-  clearPickups(); clearCraters(); pickupTimer = 8; meteorTimer = 90; G.bossNext = (Settings.bossRaid && isAdmin()) ? nowS() + 3600 : 0;
+  clearPickups(); clearCraters(); clearDomains(); clearWorldEvents(); pickupTimer = 8; meteorTimer = 90; G.bossNext = (Settings.bossRaid && isAdmin()) ? nowS() + 3600 : 0;
   if (G.mode === 'solo' || mode === 'host' || (mode === 'public' && Net.isHost)) { G_env.idx = (Math.random() * 3) | 0; setEnv(localEnvChoice(), true); }
   ensureQuests();
   G.session = { start: Date.now(), gm: G.gm, where: mode === 'training' ? 'Training' : G.mode === 'solo' ? 'Solo vs AI' : mode === 'public' ? 'Public Lobby' : 'Room ' + (Net.code || ''), res: null };
@@ -3837,7 +3852,7 @@ function startGame(mode, opts = {}) {
     for (let i = 0; i < n; i++) { const ai = new Fighter('ai' + i, 'Dummy ' + (i + 1), MS_KEYS[(Math.random() * MS_KEYS.length) | 0], 'ai'); ai.lk = 0; ai.ld = 0; G.fighters.set(ai.id, ai); respawn(ai); ai.iframeT = 0; }
   }
   for (const k in keys) keys[k] = false;
-  Object.assign(buf, { m1: 0, ab: -1, abT: 0, dash: 0, awk: 0 });
+  Object.assign(buf, { m1: 0, ab: -1, abT: 0, dash: 0, awk: 0, dom: 0 });
   camLook.copy(G.me.pos).add(V(0, 3, 0)); camCtl.pitch = 0.3;
   buildAbilityBar(); lastHpKey = ''; $('killfeed').innerHTML = '';
   $('title').classList.add('hidden'); $('hud').classList.remove('hidden');
@@ -3851,7 +3866,7 @@ function startGame(mode, opts = {}) {
 }
 function backToMenu(msg) {
   recordSession(); endCine();
-  Net.leave(); clearWorld(); clearPickups(); clearCraters(); G.frozen = false; G.duel = null; G.koth = null; kothVis.g.visible = false; G.gm = 'ffa'; Ambient.sync(); setEnv('noon');
+  Net.leave(); clearWorld(); clearPickups(); clearCraters(); clearDomains(); clearWorldEvents(); G.frozen = false; G.duel = null; G.koth = null; kothVis.g.visible = false; G.gm = 'ffa'; Ambient.sync(); setEnv('noon');
   G.mode = 'menu'; G.matchOver = false; syncTouch(); closeChat(); $('reticle').style.display = 'none'; $('adminModal').classList.add('hidden'); for (const k in G_adm) if (typeof G_adm[k] === 'boolean') G_adm[k] = false; G.paused = false; $('pause').classList.add('hidden'); $('deathScreen').classList.add('hidden'); toggleEmotes(false); showLeaderboard(false); lockRing.visible = false; resetArena(); startDemo(); demoT = 0;
   if (document.pointerLockElement) document.exitPointerLock();
   $('hud').classList.add('hidden'); $('title').classList.remove('hidden'); $('banner').style.opacity = 0;
@@ -4117,12 +4132,19 @@ $('btnCopyRoom').onclick = () => copyText(Net.code).then(() => { $('btnCopyRoom'
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 
 /* ======================= COMBO / LOCK-ON / PAUSE / SETTINGS ======================= */
-let comboN = 0, comboT = 0;
-function bumpCombo() {
-  comboN = comboT > 0 ? comboN + 1 : 1; comboT = 1.6;
-  if (comboN >= 2) { const el = $('combo'); $('comboN').textContent = comboN; el.style.opacity = 1; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+let comboN = 0, comboT = 0, comboDmg = 0;
+function bumpCombo(dmg) {
+  comboDmg = (comboT > 0 ? comboDmg : 0) + (dmg || 0); comboN = comboT > 0 ? comboN + 1 : 1; comboT = 1.8;
+  if (comboN >= 2) { const el = $('combo'); $('comboN').textContent = comboN; $('comboDmg').textContent = Math.round(comboDmg) + ' DMG'; el.style.opacity = 1; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
 }
-function updateCombo(dt) { if (comboT > 0) { comboT -= dt; if (comboT <= 0) { $('combo').style.opacity = 0; comboN = 0; } } }
+function finalizeCombo() {
+  if (comboN >= 3 && G.me) { const ms = G.me.ms, rec = loadBestCombos(); const cur = rec[ms] || { hits: 0, dmg: 0 }; let best = false;
+    if (comboN > cur.hits) { cur.hits = comboN; best = true; } if (Math.round(comboDmg) > cur.dmg) { cur.dmg = Math.round(comboDmg); best = true; }
+    if (best) { rec[ms] = cur; saveBestCombos(rec); toast('🔥 New best combo: ' + comboN + ' hits · ' + Math.round(comboDmg) + ' dmg'); } }
+}
+function loadBestCombos() { try { return JSON.parse(localStorage.getItem('cc2_bestcombo') || '{}') || {}; } catch (e) { return {}; } }
+function saveBestCombos(r) { try { localStorage.setItem('cc2_bestcombo', JSON.stringify(r)); } catch (e) {} }
+function updateCombo(dt) { if (comboT > 0) { comboT -= dt; if (comboT <= 0) { finalizeCombo(); $('combo').style.opacity = 0; comboN = 0; comboDmg = 0; } } }
 const lockRing = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: 0xff4040, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide }));
 lockRing.rotation.x = -Math.PI / 2; lockRing.visible = false; scene.add(lockRing);
 function updateLockRing() {
@@ -4365,6 +4387,12 @@ function initFriendsUI() {
 
 /* ======================= UPDATE LOG ======================= */
 const CHANGELOG = [
+  { v: '3.8', title: 'Domain Expansions', date: 'Dec 21, 2026', notes: [
+    'While awakened, press <b>V</b> to tear open your character\'s <b>Domain Expansion</b> — a huge physical dome that traps everyone inside, reskins the sky and fog, and lands a repeating <b>sure-hit</b> unique to each character (Infinite Void stuns, Malevolent Shrine slashes, Coffin of the Iron Mountain burns, Event Horizon crushes, and so on).',
+    'Outside players can punch the barrier to crack and shatter it. If two Domains overlap, a <b>Domain Clash</b> tug-of-war begins — mash <b>Space</b>/click to win; the loser\'s dome shatters and they\'re stunned. Domains sync over the lobby.',
+    'New <b>random world events</b> (host-synced): <b>Crimson Eclipse</b> (faster awakening, red sky), <b>Low Gravity</b> (floaty air combos), and <b>Meteor Shower</b> (falling Awakening Orbs).',
+    'Live <b>combo tracker</b> now shows hits + total damage and saves your best combo per character. Added dash <b>afterimages</b> and screen-edge <b>speed lines</b>. Admin owner key updated.'
+  ] },
   { v: '3.7', title: 'Cinematic Finishers', date: 'Dec 21, 2026', notes: [
     'Kill cutscenes are now fully choreographed: the camera frames both fighters while the <b>killer performs their signature move on the victim</b>, who reacts in a unique way per moveset — launched, frozen solid, erased into the void, slammed down or floated away.',
     'You see it whether you got the KO or were the one finished, and the killer snaps back to their real position when it ends (no free teleport). Space still skips.'
@@ -4573,6 +4601,7 @@ function updateMinimap(dt) {
   g.strokeStyle = 'rgba(255,255,255,.08)'; for (const r of [R / 3, R * 2 / 3]) { g.beginPath(); g.arc(W / 2, W / 2, r, 0, 7); g.stroke(); }
   g.strokeStyle = 'rgba(255,80,80,.5)'; g.lineWidth = 2; g.beginPath(); const cs = [[-ARENA, -ARENA], [ARENA, -ARENA], [ARENA, ARENA], [-ARENA, ARENA]].map(([x, z]) => toMap(x, z)); g.moveTo(cs[0][0], cs[0][1]); for (const c of cs) g.lineTo(c[0], c[1]); g.closePath(); g.stroke(); g.lineWidth = 1;
   if (G.koth && G.gm === 'koth') { const z = KOTH_ZONES[G.koth.zone], [x, y] = toMap(z.x, z.z); g.strokeStyle = '#ffd36a'; g.fillStyle = 'rgba(255,211,106,.2)'; g.beginPath(); g.arc(x, y, KOTH_R / range * R, 0, 7); g.fill(); g.stroke(); }
+  for (const d of G.domains.values()) { if (d.dead) continue; const [x, y] = toMap(d.cx, d.cz); const c = '#' + new THREE.Color(domainDef(d.ms).color).getHexString(); g.strokeStyle = c; g.fillStyle = c + '22'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, d.r / range * R, 0, 7); g.fill(); g.stroke(); g.lineWidth = 1; }
   for (const pd of PADS) { const [x, y] = toMap(pd.x, pd.z); g.fillStyle = '#5ef0ff'; g.fillRect(x - 2.5, y - 2.5, 5, 5); }
   for (const t of SPEEDTILES) { const [x, y] = toMap(t.x, t.z); g.fillStyle = '#ffd36a'; g.fillRect(x - 2, y - 2, 4, 4); }
   for (const pk of pickups.values()) { const [x, y] = toMap(pk.p.x, pk.p.z); g.fillStyle = '#' + new THREE.Color(PICKUP_T[pk.ty].c).getHexString(); g.beginPath(); g.arc(x, y, pk.ty === 'mega' ? 5 : 3, 0, 7); g.fill(); }
@@ -5100,6 +5129,237 @@ addEventListener('mousedown', () => { if (G.cine && G.cine.t > 0.4) endCine(); }
 
 /* ======================= MAIN LOOP ======================= */
 let last = performance.now(), netAcc = 0, menuT = 0;
+/* ========================================================================
+   RANDOM WORLD EVENTS — host-synced arena modifiers (v3.7)
+   ======================================================================== */
+const WEVTS = {
+  eclipse: { name: 'CRIMSON ECLIPSE', sub: 'Awakening charges 25% faster', color: '#ff5040' },
+  lowgrav: { name: 'LOW GRAVITY', sub: 'Floaty jumps & extended air combos', color: '#9fd8ff' },
+  meteor:  { name: 'METEOR SHOWER', sub: 'Explosive Awakening Orbs are falling', color: '#ff8a2a' }
+};
+const ECLIPSE_ENV = { sky: ['#1a0004', '#4a0810', '#ff2a2a'], fog: 0x3a0810, near: 50, far: 180, sun: 0xff5030, si: 1.6, hs: 0xff6050, hg: 0x2a0808, hi: 0.7, exp: 1.12, sunPos: [40, 30, 20], neon: 0.5 };
+let wevtTimer = 70, wevtMeteorAcc = 0;
+function wevtGrav() { return G.wevt === 'lowgrav' ? 0.42 : 1; }
+function setWorldEvent(key, net) {
+  if (key === 'none' || !WEVTS[key]) { G.wevt = null; G.wevtEnv = null; return; }
+  G.wevt = key; G.wevtEnd = gameTime + 60; G.wevtEnv = key === 'eclipse' ? ECLIPSE_ENV : null; wevtMeteorAcc = 0;
+  const w = WEVTS[key]; announce('🌐 ' + w.name, w.color, true, 3); showBanner(w.name + ' · ' + w.sub, w.color, 2.6); SFX.play('awaken');
+  if (!net && G.mode === 'online') Net.send({ t: 'wevt', e: key });
+}
+function endWorldEvent(net) {
+  if (!G.wevt) return; const w = WEVTS[G.wevt]; announce((w ? w.name : 'Event') + ' ended', '#9fb0c8', false, 2);
+  G.wevt = null; G.wevtEnv = null; if (!net && G.mode === 'online' && isAuth()) Net.send({ t: 'wevt', e: 'none' });
+}
+function updateWorldEvent(dt) {
+  // host (or solo) drives the schedule
+  if (isAuth() && G.mode !== 'menu' && !G.matchOver && combatants().length) {
+    if (!G.wevt) { wevtTimer -= dt; if (wevtTimer <= 0) { wevtTimer = rand(80, 130); const ks = Object.keys(WEVTS); setWorldEvent(ks[(Math.random() * ks.length) | 0]); } }
+    else if (gameTime >= G.wevtEnd) endWorldEvent();
+  }
+  if (!G.wevt) return;
+  if (G.wevt === 'meteor' && isAuth()) { wevtMeteorAcc -= dt; if (wevtMeteorAcc <= 0) { wevtMeteorAcc = rand(2.2, 4); const sp = randomOpenSpot(); const id = 'wm' + (Math.random() * 1e6 | 0); startMeteor(id, sp, 2.2); if (G.mode === 'online') Net.send({ t: 'meteor', id, p: arr(sp), d: 2.2 }); } }
+}
+
+/* ========================================================================
+   DOMAIN EXPANSIONS — physical 3D domes, sure-hit hazards, clashes (v3.7)
+   ======================================================================== */
+const DOM_RADIUS = 31, DOM_DUR = 14, DOM_COOLDOWN = 26, DOM_BHP = 100, DOM_COST = 8;
+function domEnv(sky, fog, sun, opt) { return Object.assign({ sky, fog, near: 18, far: 150, sun, si: 1.4, hs: sky[1] ? parseInt(sky[1].slice(1), 16) : 0x334455, hg: 0x101018, hi: 0.8, exp: 1.08, sunPos: [20, 60, 20], neon: 0.5 }, opt || {}); }
+const DOMAIN = {
+  honored:    { name: 'INFINITE VOID', sub: 'All information at once', color: 0x9fd8ff, tag: 'stars', env: domEnv(['#01010a', '#0a1030', '#1a2d6a'], 0x060a1e, 0x8fb8ff, { neon: 0.9, hi: 0.55, si: 0.8 }) },
+  king:       { name: 'MALEVOLENT SHRINE', sub: 'Open — the slaughterhouse', color: 0xff4030, tag: 'shrine', env: domEnv(['#1a0206', '#4a0810', '#b01a1a'], 0x2a0408, 0xff5a40, { neon: 0.6, exp: 1.1 }) },
+  gambler:    { name: 'IDLE DEATH GAMBLE', sub: 'Place your bets', color: 0xffd040, tag: 'slots', env: domEnv(['#05030f', '#241046', '#ff3fa0'], 0x160a2c, 0xffe27a, { neon: 1, exp: 1.14 }) },
+  soul:       { name: 'SELF-EMBODIMENT OF PERFECTION', sub: 'Idle transfiguration', color: 0xc08bff, tag: 'hands', env: domEnv(['#0a0618', '#1e0e3a', '#5a2a9a'], 0x140a28, 0xc89bff, { neon: 0.8 }) },
+  flame:      { name: 'COFFIN OF THE IRON MOUNTAIN', sub: 'Let the embers rise', color: 0xff6a1a, tag: 'embers', env: domEnv(['#1a0600', '#3a1000', '#c04010'], 0x240a02, 0xff8030, { neon: 0.7, exp: 1.12 }) },
+  shadows:    { name: 'CHIMERA SHADOW GARDEN', sub: 'The garden of shadows', color: 0x8a5cff, tag: 'shadow', env: domEnv(['#030308', '#0c0a1a', '#241a3a'], 0x050408, 0x6a5cff, { neon: 0.85, hi: 0.4, si: 0.5 }) },
+  vessel:     { name: 'RUINED COURTYARD', sub: 'Cracked crimson shrine', color: 0xff5a4a, tag: 'talisman', env: domEnv(['#160308', '#3a0a12', '#8a1a22'], 0x200408, 0xff6a50, { neon: 0.55 }) },
+  blood:      { name: 'WORLD OF SCARLET', sub: 'Crimson tide', color: 0xff2a3a, tag: 'blood', env: domEnv(['#160004', '#40000c', '#a00018'], 0x200006, 0xff4050, { neon: 0.6 }) },
+  projection: { name: 'FRAME OF STILLNESS', sub: '24 frames a second', color: 0x7cf0d0, tag: 'frame', env: domEnv(['#02100c', '#06241c', '#0a5a44'], 0x04140e, 0x7cf0d0, { neon: 0.7 }) },
+  tempest:    { name: 'EYE OF THE STORM', sub: 'Thunderhead', color: 0x9fd8ff, tag: 'storm', env: domEnv(['#060a14', '#122238', '#2a4a68'], 0x0a1220, 0x9fd8ff, { neon: 0.7 }) },
+  frost:      { name: 'ABSOLUTE ZERO', sub: 'Permafrost cathedral', color: 0xbfeeff, tag: 'frost', env: domEnv(['#061420', '#123a52', '#2a7a9a'], 0x0a2230, 0xcfeeff, { neon: 0.5, hi: 0.9 }) },
+  gravity:    { name: 'EVENT HORIZON', sub: 'Point of no return', color: 0x9a6bff, tag: 'void', env: domEnv(['#020208', '#0a0618', '#2a1a4a'], 0x050410, 0x9a6bff, { neon: 0.8, hi: 0.4, si: 0.5 }) },
+  reaper:     { name: 'VOID OF THE REAPER', sub: 'The final harvest', color: 0x8affc0, tag: 'void', env: domEnv(['#02100a', '#061e14', '#0a4a30'], 0x041410, 0x8affc0, { neon: 0.75 }) },
+  boogie:     { name: 'HEAVY IS THE CROWN', sub: 'Full weight', color: 0xff9a3a, tag: 'embers', env: domEnv(['#160800', '#3a1a00', '#9a5010'], 0x201000, 0xffb050, { neon: 0.6 }) }
+};
+function domainDef(ms) { return DOMAIN[ms] || DOMAIN.vessel; }
+function domCenter(d) { return V(d.cx, 0, d.cz); }
+function domAuth(d) { const o = G.fighters.get(d.owner); return G.mode !== 'online' || (o && o.kind !== 'remote'); }
+
+function buildDome(d) {
+  const def = domainDef(d.ms), col = new THREE.Color(def.color), g = new THREE.Group();
+  const inner = new THREE.Mesh(new THREE.SphereGeometry(d.r, 32, 24), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.1, side: THREE.BackSide, depthWrite: false }));
+  const wire = new THREE.Mesh(new THREE.SphereGeometry(d.r * 0.995, 24, 16), new THREE.MeshBasicMaterial({ color: col, wireframe: true, transparent: true, opacity: 0.22, depthWrite: false }));
+  const shell = new THREE.Mesh(new THREE.SphereGeometry(d.r * 1.004, 32, 24), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.06, side: THREE.FrontSide, depthWrite: false, blending: THREE.AdditiveBlending }));
+  g.add(inner, wire, shell);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(d.r * 0.9, d.r * 1.06, 48), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false }));
+  ring.rotation.x = -Math.PI / 2; ring.position.y = 0.1; g.add(ring);
+  const lt = new THREE.PointLight(def.color, 2.2, d.r * 2.4, 2); lt.position.y = 6; g.add(lt);
+  // themed accents
+  if (def.tag === 'stars') { const pg = new THREE.BufferGeometry(), N = 260, a = new Float32Array(N * 3); for (let i = 0; i < N; i++) { const v = new THREE.Vector3().randomDirection().multiplyScalar(d.r * (0.4 + Math.random() * 0.55)); a.set([v.x, Math.abs(v.y) * 0.8 + 1, v.z], i * 3); } pg.setAttribute('position', new THREE.BufferAttribute(a, 3)); g.add(new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xffffff, size: 0.5, transparent: true, opacity: 0.9 }))); }
+  if (def.tag === 'shrine') { const m = new THREE.Mesh(new THREE.BoxGeometry(7, 14, 4), new THREE.MeshStandardMaterial({ color: 0x2a0608, emissive: 0xff2010, emissiveIntensity: 0.4, roughness: 0.6 })); m.position.set(0, 7, -d.r * 0.5); g.add(m); for (const sx of [-1, 1]) { const b = new THREE.Mesh(new THREE.BoxGeometry(1, 16, 1), m.material); b.position.set(sx * 5, 8, -d.r * 0.5 + 2); g.add(b); } }
+  if (def.tag === 'slots') { for (let i = 0; i < 3; i++) { const s = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.4, 0.3), new THREE.MeshBasicMaterial({ color: 0xffd040 })); s.position.set((i - 1) * 3, 9, -d.r * 0.55); g.add(s); d['slot' + i] = s; } }
+  if (def.tag === 'embers' || def.tag === 'void' || def.tag === 'shadow') { d.floor = new THREE.Mesh(new THREE.CircleGeometry(d.r * 0.98, 48), new THREE.MeshBasicMaterial({ color: def.tag === 'embers' ? 0x3a0f00 : 0x060308, transparent: true, opacity: 0.55, depthWrite: false })); d.floor.rotation.x = -Math.PI / 2; d.floor.position.y = 0.06; g.add(d.floor); }
+  g.position.set(d.cx, 0, d.cz); g.scale.setScalar(0.02); scene.add(g);
+  d.mesh = g; d.inner = inner; d.wire = wire; d.ring = ring; d.light = lt; d.col = col;
+}
+function disposeDome(d) {
+  if (!d.mesh) return; scene.remove(d.mesh);
+  d.mesh.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+  d.mesh = null;
+}
+function canOpenDomain(f) { return f && f.alive && f.awakened && (f.domCd || 0) <= 0 && !G.domains.has(f.id) && f.awakeT > DOM_COST + 1 && DOMAIN[f.ms]; }
+
+function openDomain(f, net) {
+  if (G.domains.has(f.id)) return;
+  const def = domainDef(f.ms);
+  const d = { owner: f.id, ms: f.ms, cx: f.pos.x, cz: f.pos.z, r: DOM_RADIUS, startT: gameTime, dur: DOM_DUR, endT: gameTime + DOM_DUR, bhp: DOM_BHP, maxbhp: DOM_BHP, hazT: 0.6, scaleT: 0, trapped: new Set(), dead: false };
+  // trap everyone currently inside
+  for (const o of G.fighters.values()) if (o.alive && !o.spectator && Math.hypot(o.pos.x - d.cx, o.pos.z - d.cz) < d.r) d.trapped.add(o.id);
+  G.domains.set(f.id, d);
+  buildDome(d);
+  SFX.play('awaken'); SFX.play('boom');
+  playFx('domeopen', { p: arr(V(d.cx, 1, d.cz)), c: def.color, r: d.r });
+  f.domCd = DOM_COOLDOWN; if (!net) f.awakeT = Math.max(2, f.awakeT - DOM_COST);
+  if (f.kind === 'local') { showBanner('DOMAIN EXPANSION · ' + def.name, '#' + new THREE.Color(def.color).getHexString(), 2.2); addShake(1.1); if (!net) f.iframeT = Math.max(f.iframeT, 0.8); }
+  if (!net) { startAction(f, { dur: 0.7, anim: 'awaken', ctrlVel: true, tick: () => { f.vel.x = 0; f.vel.z = 0; } }); }
+  // broadcast
+  if (!net && G.mode === 'online') Net.send({ t: 'dom', id: f.id, ms: f.ms, x: r2(d.cx), z: r2(d.cz), r: d.r, dur: d.dur, bhp: d.bhp });
+  // clash check vs other active domains
+  if (!net) for (const o of G.domains.values()) if (o !== d && !o.dead && Math.hypot(o.cx - d.cx, o.cz - d.cz) < o.r + d.r - 4) { startClash(d, o); break; }
+}
+function endDomain(d, reason) {
+  if (d.dead) return; d.dead = true;
+  const def = domainDef(d.ms);
+  SFX.play('break'); SFX.play('boom');
+  playFx('domeshatter', { p: arr(V(d.cx, 2, d.cz)), c: def.color, r: d.r });
+  if (domAuth(d) && G.mode === 'online') Net.send({ t: 'domx', id: d.owner });
+  // let the collapse animation play, then remove
+  d.collapseT = 0.5;
+}
+function updateDomains(dt) {
+  if (!G.domains.size) { if (G.domainEnv) G.domainEnv = null; return; }
+  const sub = camSubject();
+  let insideDef = null;
+  for (const d of [...G.domains.values()]) {
+    const own = G.fighters.get(d.owner);
+    // collapse animation
+    if (d.dead) { d.collapseT -= dt; if (d.mesh) { d.mesh.scale.multiplyScalar(1 + dt * 3); d.inner.material.opacity *= (1 - dt * 3); d.wire.material.opacity *= (1 - dt * 3); } if (d.collapseT <= 0) { disposeDome(d); G.domains.delete(d.owner); } continue; }
+    // end conditions
+    if (!own || !own.alive || gameTime >= d.endT || d.bhp <= 0) { endDomain(d, 'end'); continue; }
+    d.scaleT = Math.min(1, d.scaleT + dt * 3.2);
+    if (d.mesh) {
+      const sc = d.scaleT; d.mesh.scale.setScalar(sc);
+      const pulse = 1 + Math.sin(gameTime * 2.4) * 0.03; d.wire.material.opacity = (0.16 + 0.1 * (0.5 + 0.5 * Math.sin(gameTime * 3))) ;
+      d.mesh.rotation.y += dt * 0.08;
+      // barrier HP tints the shell toward white as it cracks
+      const dmgFrac = 1 - d.bhp / d.maxbhp; d.inner.material.opacity = 0.08 + dmgFrac * 0.04;
+      if (d.slot0) for (let i = 0; i < 3; i++) d['slot' + i].rotation.x += dt * (6 + i * 2);
+    }
+    // trap / barrier wall — clamp fighters
+    for (const o of G.fighters.values()) {
+      if (!o.alive || o.spectator) continue;
+      const dx = o.pos.x - d.cx, dz = o.pos.z - d.cz, L = Math.hypot(dx, dz) || 1e-4, nx = dx / L, nz = dz / L;
+      if (d.trapped.has(o.id)) { if (L > d.r - 0.6) { o.pos.x = d.cx + nx * (d.r - 0.6); o.pos.z = d.cz + nz * (d.r - 0.6); const vn = o.vel.x * nx + o.vel.z * nz; if (vn > 0) { o.vel.x -= vn * nx; o.vel.z -= vn * nz; } } }
+      else { if (L < d.r + 0.6 && L > d.r - 2.5) { o.pos.x = d.cx + nx * (d.r + 0.6); o.pos.z = d.cz + nz * (d.r + 0.6); const vn = o.vel.x * nx + o.vel.z * nz; if (vn < 0) { o.vel.x -= vn * nx; o.vel.z -= vn * nz; } } }
+    }
+    // env override if local subject inside
+    if (sub && Math.hypot(sub.pos.x - d.cx, sub.pos.z - d.cz) < d.r) insideDef = domainDef(d.ms).env;
+    // outside fighters punching the barrier
+    for (const o of G.fighters.values()) {
+      if (!o.alive || o.id === d.owner || d.trapped.has(o.id) || o.kind === 'remote') continue;
+      const L = Math.hypot(o.pos.x - d.cx, o.pos.z - d.cz);
+      if (L > d.r - 1 && L < d.r + 3.5 && o.action && (o.action.m1 || o.lastActionKind === 'ab') && o._domPunch !== o.lastActionFrame) {
+        o._domPunch = o.lastActionFrame;
+        const dmg = o.lastActionKind === 'ab' ? 18 : 9;
+        punchBarrier(d, o, dmg);
+      }
+    }
+    // self buff + sure-hit hazard (authority only for damage)
+    if (own && own.alive) domainSelf(d, own, dt);
+    d.hazT -= dt;
+    if (d.hazT <= 0) { d.hazT = 1.0; if (domAuth(d)) domainHazard(d, own); }
+  }
+  G.domainEnv = insideDef;
+}
+function domTrappedEnemies(d, own) { const r = []; for (const o of G.fighters.values()) if (o.alive && !o.spectator && o !== own && o.kind !== 'remote' && Math.hypot(o.pos.x - d.cx, o.pos.z - d.cz) < d.r) r.push(o); return r; }
+function domainSelf(d, f, dt) {
+  const ms = d.ms;
+  if (ms === 'gambler') { f.hp = Math.min(f.maxHp, f.hp + 6 * dt); if (f.awakeT < 25) f.awakeT += dt * 0.6; }
+  else if (ms === 'honored' || ms === 'shadows' || ms === 'projection') f.speedT = Math.max(f.speedT, 0.2);
+  else if (ms === 'vessel' || ms === 'flame' || ms === 'boogie' || ms === 'king') f.buffT = Math.max(f.buffT, 0.2);
+  else f.buffT = Math.max(f.buffT, 0.15);
+}
+function domainHazard(d, own) {
+  if (!own) return; const ms = d.ms, def = domainDef(d.ms), tgts = domTrappedEnemies(d, own);
+  const sure = (o, h) => { if (o.iframeT > 0) o.iframeT = 0; dealHit(own, o, h); };
+  switch (ms) {
+    case 'honored': for (const o of tgts) { sure(o, { dmg: 5, stun: 1.1, kb: V(0, 2, 0), hs: 0.04, fx: 'bluehit', src: 'Infinite Void', nocrit: true }); playFx('freeze', { p: arr(chest(o)) }); } break;
+    case 'king': playFx('worldslash', { p: arr(V(d.cx, 3, d.cz)) }); for (const o of tgts) { if (o.blocking) o.guard = Math.max(0, o.guard - 40); sure(o, { dmg: o.blocking ? 3 : 9, stun: 0.6, kb: outward(V(d.cx, 0, d.cz), o, 6, 3), hs: 0.05, fx: 'slash', src: 'Malevolent Shrine', nocrit: true }); } break;
+    case 'soul': for (const o of tgts) { o.slowT = Math.max(o.slowT, 2.2); o.guard = Math.max(0, o.guard - 18); sure(o, { dmg: 4, stun: 0.3, kb: V(), hs: 0.02, fx: 'purplehit', src: 'Self-Embodiment', nocrit: true, nostun: true }); } break;
+    case 'flame': case 'boogie': for (const o of tgts) { if (!o.blocking) { sure(o, { dmg: 6, stun: 0.25, kb: V(), hs: 0.02, fx: 'fire', src: 'Coffin of Iron', nocrit: true, nostun: true }); playFx('fire', { p: arr(chest(o)) }); } } break;
+    case 'shadows': for (const o of tgts) { o.slowT = Math.max(o.slowT, 2.0); sure(o, { dmg: 3, stun: 0.2, kb: V(), hs: 0, fx: 'shadowhit', src: 'Shadow Garden', nocrit: true, nostun: true }); playFx('shadowpop', { p: arr(V(o.pos.x, 0.3, o.pos.z)) }); } break;
+    case 'frost': for (const o of tgts) { o.slowT = Math.max(o.slowT, 2.5); sure(o, { dmg: 5, stun: 0.8, slow: 2.5, kb: V(), hs: 0.04, fx: 'freezehit', src: 'Absolute Zero', nocrit: true }); } break;
+    case 'gravity': case 'reaper': for (const o of tgts) { sure(o, { dmg: 6, stun: 0.7, kb: outward(V(d.cx, 0, d.cz), o, -8, 2), hs: 0.05, fx: 'voidhit', src: def.name, nocrit: true }); playFx('voidhit', { p: arr(chest(o)) }); } break;
+    case 'blood': for (const o of tgts) { sure(o, { dmg: 6, stun: 0.5, kb: V(), hs: 0.04, fx: 'bloodhit', src: 'World of Scarlet', nocrit: true }); } if (own.kind !== 'remote') own.hp = Math.min(own.maxHp, own.hp + 3); break;
+    case 'tempest': for (const o of tgts) { playFx('zaphit', { p: arr(chest(o)) }); sure(o, { dmg: 6, stun: 0.6, kb: V(0, 4, 0), hs: 0.05, fx: 'zaphit', src: 'Eye of the Storm', nocrit: true }); } break;
+    case 'projection': for (const o of tgts) { o.slowT = Math.max(o.slowT, 1.6); sure(o, { dmg: 5, stun: 1.0, kb: V(), hs: 0.05, fx: 'framehit', src: 'Frame of Stillness', nocrit: true }); } break;
+    default: for (const o of tgts) sure(o, { dmg: 5, stun: 0.5, kb: V(), hs: 0.04, fx: 'hit', src: def.name, nocrit: true });
+  }
+  if (own.kind === 'local' && tgts.length) addShake(0.3);
+}
+function punchBarrier(d, by, dmg) {
+  const def = domainDef(d.ms);
+  // point on the shell nearest the attacker
+  const dx = by.pos.x - d.cx, dz = by.pos.z - d.cz, L = Math.hypot(dx, dz) || 1, px = d.cx + dx / L * d.r, pz = d.cz + dz / L * d.r;
+  playFx('domcrack', { p: arr(V(px, 2.2, pz)), c: def.color });
+  SFX.play('glass');
+  if (domAuth(d)) { d.bhp = Math.max(0, d.bhp - dmg); if (d.bhp <= 0) endDomain(d, 'broken'); }
+  else if (G.mode === 'online') Net.send({ t: 'domhit', id: d.owner, d: dmg, p: [r2(px), r2(pz)] });
+}
+/* ---- Domain Clash ---- */
+function startClash(challenger, defender) {
+  if (G.clash) return;
+  G.clash = { a: challenger.owner, b: defender.owner, da: challenger, db: defender, prog: 0.5, t: 0, dur: 4.2, mash: 0, resolved: false };
+  $('clashBox').style.display = 'block'; $('clashFill').style.width = '50%';
+  const an = nameOf(challenger.owner), bn = nameOf(defender.owner);
+  $('clashTitle').textContent = '⚔ ' + domainDef(challenger.ms).name + '  vs  ' + domainDef(defender.ms).name + ' ⚔';
+  announce('⚔ DOMAIN CLASH!', '#ff5a6a', true, 2); SFX.play('awaken'); G.hitstop = Math.max(G.hitstop, 0.2);
+}
+function clashMash() { if (G.clash && !G.clash.resolved) G.clash.mash += 1; }
+function updateClash(dt) {
+  const c = G.clash; if (!c) return;
+  c.t += dt;
+  // local participant? which side am I / my allegiance
+  const meId = G.me ? G.me.id : null;
+  let myPush = 0, foePush = 0;
+  const aLocal = G.fighters.get(c.a) && G.fighters.get(c.a).kind !== 'remote';
+  const bLocal = G.fighters.get(c.b) && G.fighters.get(c.b).kind !== 'remote';
+  // mash contributions: my own mashing pushes toward whichever side the local player's domain belongs to
+  if (meId === c.a) myPush = c.mash; else if (meId === c.b) foePush = c.mash;
+  // bots (solo) auto-mash
+  const diff = DIFF[Settings.diff] || DIFF.normal, botRate = (diff.m1 || 0.8) * 7 * dt;
+  const oa = G.fighters.get(c.a), ob = G.fighters.get(c.b);
+  if (oa && oa.kind === 'ai') c.prog += botRate / 60; if (ob && ob.kind === 'ai') c.prog -= botRate / 60;
+  if (meId === c.a) c.prog += c.mash * 0.012; if (meId === c.b) c.prog -= c.mash * 0.012;
+  c.mash = 0;
+  // drift toward center slightly
+  c.prog += (0.5 - c.prog) * dt * 0.25;
+  c.prog = clamp(c.prog, 0, 1);
+  $('clashFill').style.width = (c.prog * 100) + '%';
+  if (!c.resolved && (c.t >= c.dur || c.prog <= 0.03 || c.prog >= 0.97)) {
+    c.resolved = true;
+    const aWins = c.prog >= 0.5;
+    const winOwner = aWins ? c.a : c.b, loseD = aWins ? c.db : c.da, loseOwner = aWins ? c.b : c.a;
+    endDomain(loseD, 'clash');
+    const lf = G.fighters.get(loseOwner); if (lf && lf.kind !== 'remote') { lf.stunT = Math.max(lf.stunT, 2); lf.setAnim('hurt'); }
+    announce((nameOf(winOwner)) + ' WON THE CLASH!', '#ffd36a', true, 2.4);
+    SFX.play('boom'); if (G.mode === 'online' && G.me && G.me.id === winOwner) Net.send({ t: 'clash', w: winOwner, l: loseOwner });
+    setTimeout(() => { $('clashBox').style.display = 'none'; G.clash = null; }, 900);
+  }
+}
+
+function clearDomains() { for (const d of G.domains.values()) disposeDome(d); G.domains.clear(); G.clash = null; G.domainEnv = null; const cb = $('clashBox'); if (cb) cb.style.display = 'none'; const dr = $('domReady'); if (dr) dr.style.display = 'none'; }
+function clearWorldEvents() { G.wevt = null; G.wevtEnv = null; wevtTimer = rand(70, 120); }
 function loop(now) {
   requestAnimationFrame(loop);
   const rdt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now; frame++;
@@ -5129,14 +5389,18 @@ function loop(now) {
   if (admOn('instaw') && !me.awakened) me.meter = 100;
   if (admOn('god') && me.alive) { me.stunT = 0; me.hp = Math.max(me.hp, 1); }
   if (me.lastActionFrame === frame) clearBuffers(me.lastActionKind);
+  if (G.domains.has(me.id)) buf.dom = 0;
   const freeze = admOn('freezeBots');
   for (const f of G.fighters.values()) if (f.kind === 'ai') simFighter(f, dt, (G.frozen || (freeze && !f.boss)) ? emptyIntent() : aiIntent(f, dt));
   separate();
+  updateDomains(dt); updateClash(rdt); updateWorldEvent(rdt);
   if (G.cine) updateCineChoreo(dt);
   for (const f of G.fighters.values()) { const cp = G.cine && (f.id === G.cine.kf || f.id === G.cine.vf); if (f.kind === 'remote' && !cp) updateRemoteFighter(f, rdt); f.animT += dt; updateVisuals(f, dt); }
   updateProjectiles(dt); updateEffects(dt); updateParts(dt); updateDebris(dt); updateLights(dt); updateNums(rdt); updateWorld(rdt); updateKothVisual();
   if (G.mode === 'online') { netAcc += rdt; if (netAcc >= 0.05) { netAcc = 0; if (!G.cine) sendState(); } }
   updateCamera(rdt); sunFollow(camLook); updateHUD(rdt); updateCombo(rdt); updateLockRing(); updateMinimap(rdt); updateReticle(); updateFps(rdt);
+  { const dr = $('domReady'); if (dr) { const show = G.me && canOpenDomain(G.me) && G.mode !== 'menu'; dr.style.display = show ? 'block' : 'none'; if (show) dr.textContent = '◈ DOMAIN READY — ' + keyName(KB.domain); }
+    const sl = $('speedLines'); if (sl) { const sub = camSubject(); const spd = sub ? Math.hypot(sub.vel.x, sub.vel.z) : 0; const o = Settings.low ? 0 : clamp((spd - 18) / 26, 0, 0.6); sl.style.opacity = o; } }
   for (const pd of PADS) pd.glow.material.opacity = 0.55 + Math.sin(performance.now() / 200) * 0.3;
   renderer.render(scene, camera);
 }
@@ -5164,7 +5428,7 @@ setTimeout(() => {
   requestAnimationFrame(loop);
   setTimeout(() => window.__ldDone && window.__ldDone(), 120);
 }, 30);
-window.__game = { dealHit, openAdmin, G_adm: () => G_adm, isAdmin, AURAS, KILLFX, SOUNDPACKS, unsummonBoss, startCine, Backups, showLogin, G_env, combatants, MOVESETS, spawnBoss, startMeteor, hostSpawnPickup, setEnv, pickups, onChat, saveKOCard, randomOpenSpot, lmb: () => { buf.m1 = 0.3; }, G, Net, Profiles, camCtl, Settings, DIFF, dealHit, Presence, stat, breakBlock, blocks: () => blocks, startGame, backToMenu };
+window.__game = { dealHit, openAdmin, G_adm: () => G_adm, isAdmin, AURAS, KILLFX, SOUNDPACKS, unsummonBoss, startCine, Backups, showLogin, G_env, combatants, MOVESETS, spawnBoss, startMeteor, hostSpawnPickup, setEnv, pickups, onChat, saveKOCard, randomOpenSpot, lmb: () => { buf.m1 = 0.3; }, G, Net, Profiles, camCtl, Settings, DIFF, dealHit, Presence, stat, breakBlock, blocks: () => blocks, startGame, backToMenu, openDomain, canOpenDomain, domains: () => G.domains, setWorldEvent, DOMAIN, endDomain, startClash, updateDomains, updateClash, punchBarrier, clashMash, gt: () => gameTime };
 </script>
 </body>
 </html>
