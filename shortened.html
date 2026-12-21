@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Loading Game...</title>
+</head>
+<body style="background:#0d0714;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;">
+  <p>Loading latest version...</p>
+  <script>
+    fetch('https://raw.githubusercontent.com/kidzap52/anime-game/refs/heads/main/game.html?v=' + Date.now(), { cache: 'no-store' })
+      .then(r => {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.text();
+      })
+      .then(html => {
+        document.open();
+        document.write(html);
+        document.close();
+      })
+      .catch(err => {
+        document.body.innerHTML = '<p>Failed to load game: ' + err.message + '</p>';
+      });
+  </script>
+</body>
+</html>
