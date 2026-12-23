@@ -122,15 +122,6 @@ textarea{width:100%;height:70px;resize:none;font-family:Consolas,monospace;font-
 #combo span{font-size:14px;letter-spacing:4px}
 #combo.pop b{animation:cpop .18s}
 @keyframes cpop{from{transform:scale(1.4)}}
-#comboRank{display:inline-block;font-size:28px;font-weight:900;letter-spacing:2px;margin-bottom:2px;padding:1px 10px;border-radius:6px;background:rgba(10,12,20,.7);border:2px solid #889;color:#cfe;text-shadow:0 0 12px currentColor;opacity:0;transition:opacity .2s,transform .15s}
-#comboRank.show{opacity:1}
-#comboRank.pop{animation:cpop .2s}
-#bfRingWrap{position:fixed;left:50%;top:54%;transform:translate(-50%,-50%);width:116px;height:116px;pointer-events:none;z-index:26;display:none}
-#bfRingWrap.active{display:block}
-#bfRingTarget{position:absolute;inset:24px;border-radius:50%;border:3px solid rgba(255,48,48,.92);box-shadow:0 0 18px rgba(255,20,20,.8),inset 0 0 12px rgba(255,20,20,.5)}
-#bfRingShrink{position:absolute;inset:0;border-radius:50%;border:4px solid #fff;box-shadow:0 0 16px #ff2a2a}
-#bfRingLabel{position:absolute;left:50%;top:106%;transform:translateX(-50%);white-space:nowrap;font:900 11px/1 system-ui,sans-serif;letter-spacing:2px;color:#ff4a4a;text-shadow:0 2px 6px #000}
-#bfChain{position:fixed;left:50%;top:43%;transform:translateX(-50%);font:900 22px/1 system-ui,sans-serif;letter-spacing:2px;color:#ff2a2a;text-shadow:0 0 18px #ff1010,0 3px 0 #000;pointer-events:none;z-index:27;opacity:0;transition:opacity .25s}
 .cards{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important}
 .card{padding:10px}.card .nm{font-size:17px}.card ul{font-size:11px}.card li{padding:3px 0}
 .card li i{width:auto;min-width:18px;padding:0 3px;background:transparent;font-size:13px}
@@ -277,7 +268,7 @@ textarea{width:100%;height:70px;resize:none;font-family:Consolas,monospace;font-
 #emoteMenu{display:block;width:0;height:0}#emoteMenu .btn{position:absolute;transform:translate(-50%,-50%);width:max-content;padding:9px 10px;font-size:12px;border-radius:20px}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
-<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
+</head>
 <body>
 <div id="loading">
   <div class="ldLogo">CURSED CLASH</div>
@@ -330,10 +321,7 @@ textarea{width:100%;height:70px;resize:none;font-family:Consolas,monospace;font-
       <div class="row"><select id="dummyCount"><option value="1">1 AI Dummy</option><option value="2">2 AI Dummies</option><option value="3">3 AI Dummies</option></select></div>
       <button class="btn big red" id="btnSolo">PLAY VS AI DUMMY</button>
       <button class="btn big" id="btnTraining" style="background:#5a4a1e">🎯 TRAINING / SANDBOX</button>
-      <div class="row" style="gap:6px;margin-bottom:6px">
-        <button class="btn big green" id="btnPublic" style="flex:1;margin:0">PLAY PUBLIC LOBBY</button>
-        <select id="pubShardSel" title="Choose Public Lobby" style="width:104px;font-weight:800"><option value="auto">Auto</option><option value="0">Lobby #1</option><option value="1">Lobby #2</option><option value="2">Lobby #3</option><option value="3">Lobby #4</option><option value="4">Lobby #5</option></select>
-      </div>
+      <button class="btn big green" id="btnPublic">PLAY PUBLIC LOBBY</button>
       <button class="btn big blue" id="btnHost">HOST ROOM <span id="hostModeTag" style="font-size:12px;opacity:.8"></span></button>
       <div class="row" style="margin-top:12px"><input id="joinCode" maxlength="4" placeholder="CODE" style="text-transform:uppercase;letter-spacing:4px;font-weight:800;text-align:center"><button class="btn green" id="btnJoin">JOIN ROOM</button></div>
       <div class="msg" id="netMsg"></div>
@@ -365,9 +353,7 @@ textarea{width:100%;height:70px;resize:none;font-family:Consolas,monospace;font-
   <div id="banner"></div>
   <div id="lockHint">Click to capture mouse · or hold Right-Click and drag to look</div>
   <div id="respawnText"></div>
-  <div id="combo"><div id="comboRank">D</div><b id="comboN">0</b><span>HITS</span><em id="comboDmg"></em></div>
-  <div id="bfRingWrap"><div id="bfRingTarget"></div><div id="bfRingShrink"></div><div id="bfRingLabel">LMB / DASH · BLACK FLASH</div></div>
-  <div id="bfChain"></div>
+  <div id="combo"><b id="comboN">0</b><span>HITS</span><em id="comboDmg"></em></div>
   <div id="itemHud"><span class="iico" id="itemIco"></span><div class="imeta"><span class="iname" id="itemName"></span><span class="iuse" id="itemUses"></span><span class="ikeys" id="itemKeys"></span></div></div>
   <div id="pickupPrompt"></div>
   <div id="bottomHud">
@@ -407,7 +393,6 @@ textarea{width:100%;height:70px;resize:none;font-family:Consolas,monospace;font-
   <div class="setRow"><label>SFX volume</label><input type="range" id="setSfx" min="0" max="1" step="0.05"><span class="val" id="setSfxV"></span></div>
   <div class="setRow"><label>Field of view</label><input type="range" id="setFov" min="60" max="110" step="1"><span class="val" id="setFovV"></span></div>
   <div class="setRow"><label>Low graphics</label><input type="checkbox" id="setLow"><span style="font-weight:600;color:#9aa">FPS boost: lower resolution, no shadows, fewer particles</span></div>
-  <div class="setRow"><label>Emote auras</label><select id="setAura" style="flex:1"><option value="extreme">EXTREME (Max Aura)</option><option value="normal">Normal</option><option value="lite">Lite (FPS friendly)</option></select></div>
   <div class="setRow"><label>FPS counter</label><input type="checkbox" id="setFps"><label style="width:auto;margin-left:14px">Damage numbers</label><input type="checkbox" id="setDmg"><label style="width:auto;margin-left:14px">Killfeed</label><input type="checkbox" id="setKf"></div>
   <div class="setRow"><label>Weather FX</label><input type="checkbox" id="setWeather"><label style="width:auto;margin-left:14px">Ambient music</label><input type="checkbox" id="setAmb"><label style="width:auto;margin-left:14px">Touch controls</label><input type="checkbox" id="setTouch"></div>
   <div class="setRow"><label>Time of day</label><select id="setTod" style="flex:1"><option value="auto">Auto cycle</option><option value="noon">Clear Noon</option><option value="sunset">Sunset</option><option value="night">Midnight Neon</option><option value="rain">Light Rain</option></select><span style="font-weight:600;color:#9aa;font-size:11px">Host's choice is synced online</span></div>
@@ -928,7 +913,7 @@ const Backups = {
 const SET_KEY = 'cursedclash_settings_v1';
 const DEFAULT_KEYS = { lockon: 'KeyX', chat: 'KeyT', forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD', jump: 'Space', dash: 'KeyQ', block: 'KeyF', pickup: 'KeyE', throwItem: 'KeyR', dropItem: 'KeyZ', ab1: 'Digit1', ab2: 'Digit2', ab3: 'Digit3', ab4: 'Digit4', awaken: 'KeyG', domain: 'KeyV', emote: 'KeyB', scores: 'Tab', freecam: 'KeyC' };
 const KEY_LABELS = { lockon: 'Lock-on target', chat: 'Chat', forward: 'Move forward', back: 'Move back', left: 'Move left', right: 'Move right', jump: 'Jump / Wall-Run', dash: 'Dash', block: 'Block / Parry', pickup: 'Pick up / Swap item', throwItem: 'Throw / Item special', dropItem: 'Drop item', ab1: 'Ability 1', ab2: 'Ability 2', ab3: 'Ability 3', ab4: 'Ability 4', awaken: 'Awakening', domain: 'Domain Expansion', emote: 'Emote menu', scores: 'Leaderboard', freecam: 'Free Cam (spectate)' };
-const Settings = Object.assign({ sens: 1, vol: 0.8, sfx: 0.9, shadows: true, shake: true, diff: 'easy', low: false, fov: 70, fps: false, dmgNums: true, killfeed: true, weather: true, tod: 'auto', ambient: false, chatMute: false, profanity: true, touch: ('ontouchstart' in window) && !matchMedia('(pointer: fine)').matches, bossRaid: false, gmode: 'ffa', cine: true, cursedMix: false, healOnKill: false, swapPenalty: false, allowLoadouts: false, map: 'city', auraLevel: 'extreme' }, (() => { try { return JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) { return {}; } })());
+const Settings = Object.assign({ sens: 1, vol: 0.8, sfx: 0.9, shadows: true, shake: true, diff: 'easy', low: false, fov: 70, fps: false, dmgNums: true, killfeed: true, weather: true, tod: 'auto', ambient: false, chatMute: false, profanity: true, touch: ('ontouchstart' in window) && !matchMedia('(pointer: fine)').matches, bossRaid: false, gmode: 'ffa', cine: true, cursedMix: false, healOnKill: false, swapPenalty: false, allowLoadouts: false, map: 'city' }, (() => { try { return JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) { return {}; } })());
 function saveSettings() { try { localStorage.setItem(SET_KEY, JSON.stringify(Settings)); } catch (e) { } }
 const DIFF = {
   easy:   { evade: 0.25, react: 1.1, block: 0.10, counter: 0.04, dodge: 0.06, abil: 0.3, m1: 0.55, rest: [1.4, 2.6], breakCombo: 0.45, dmg: 0.6, speed: 0.82, awaken: false, playerWeight: 1.5, aimErr: 0.35 },
@@ -1149,24 +1134,6 @@ const SFX = {
       case 'pickup': this.tone(0.08, 'sine', 520, 780, 0.18 * v); this.tone(0.1, 'sine', 780, 1140, 0.16 * v); break;
       case 'parrychime': this.tone(0.32, 'triangle', 1480, 1520, 0.22 * v); this.tone(0.42, 'sine', 2220, 2180, 0.18 * v); this.noise(0.07, 'highpass', 4500, 7500, 0.24 * v); break;
       case 'aurapulse': this.tone(0.55, 'sine', 110, 220, 0.18 * v); this.tone(0.45, 'triangle', 330, 660, 0.08 * v); break;
-      case 'em_aura': this.tone(0.8, 'sawtooth', 62, 124, 0.14 * v); this.tone(0.6, 'sine', 248, 744, 0.11 * v); this.noise(0.5, 'bandpass', 400, 2600, 0.2 * v); break;
-      case 'em_honor': [262, 392, 523, 784].forEach((f, i) => setTimeout(() => this.ctx && this.tone(0.42, 'sine', f, f * 1.01, 0.1 * v), i * 55)); break;
-      case 'em_boss': this.tone(0.95, 'sawtooth', 50, 38, 0.24 * v); this.tone(0.75, 'sine', 92, 46, 0.2 * v); this.noise(0.35, 'lowpass', 700, 120, 0.22 * v); break;
-      case 'em_fit': this.tone(0.28, 'triangle', 1200, 2400, 0.13 * v); this.noise(0.18, 'highpass', 3800, 7200, 0.16 * v); break;
-      case 'em_flex': this.tone(0.45, 'sawtooth', 98, 196, 0.18 * v); this.noise(0.25, 'lowpass', 1800, 320, 0.24 * v); break;
-      case 'em_victory': [523, 659, 784, 1046, 1318].forEach((f, i) => setTimeout(() => this.ctx && this.tone(0.32, 'triangle', f, f, 0.12 * v), i * 65)); break;
-      case 'em_meditate': this.tone(1.1, 'sine', 432, 432, 0.14 * v); this.tone(0.9, 'sine', 648, 648, 0.08 * v); break;
-      case 'em_taunt': this.tone(0.16, 'square', 220, 165, 0.14 * v); this.tone(0.22, 'sawtooth', 185, 110, 0.14 * v); break;
-      case 'em_wait': this.tone(0.06, 'square', 1760, 1760, 0.1 * v); setTimeout(() => this.ctx && this.tone(0.08, 'triangle', 2640, 2640, 0.1 * v), 160); break;
-      case 'em_laugh': [420, 520, 440, 560].forEach((f, i) => setTimeout(() => this.ctx && this.tone(0.1, 'sawtooth', f, f * 0.78, 0.11 * v), i * 75)); break;
-      case 'em_bow': this.tone(0.45, 'sine', 523, 659, 0.09 * v); break;
-      case 'em_wave': this.tone(0.22, 'sine', 587, 880, 0.1 * v); break;
-      case 'em_sit': this.tone(0.42, 'sine', 293, 220, 0.09 * v); break;
-      case 'geyser': this.noise(0.8, 'bandpass', 600, 2800, 0.34 * v); this.tone(0.45, 'sine', 160, 520, 0.16 * v); break;
-      case 'crate': this.noise(0.22, 'lowpass', 1400, 240, 0.34 * v); this.tone(0.14, 'triangle', 260, 90, 0.24 * v); break;
-      case 'ramen': [523, 659, 784].forEach((f, i) => setTimeout(() => this.ctx && this.tone(0.2, 'sine', f, f * 1.1, 0.14 * v), i * 60)); break;
-      case 'gravzone': this.tone(0.55, 'sine', 180, 420, 0.15 * v); this.tone(0.45, 'triangle', 360, 140, 0.09 * v); break;
-      case 'truebf': this.noise(0.32, 'highpass', 1200, 6200, 0.42 * v); this.tone(0.38, 'sawtooth', 140, 38, 0.48 * v); this.tone(0.26, 'square', 880, 180, 0.22 * v); break;
     }
   }
 };
@@ -1460,7 +1427,7 @@ function updateWorld(dt) {
   const t = performance.now() / 1000;
   for (const pd of PADS) pd.rings.forEach((r, i) => { const k = ((t * 0.8 + i * 0.5) % 1); r.position.y = 0.3 + k * 2.4; r.material.opacity = 0.7 * (1 - k); r.scale.setScalar(1 - k * 0.3); });
   chevTex.offset.y = -(t * 1.5 % 1);
-  updateEnv(dt); updatePickups(dt); updateCraters(dt); updateInteractiveWorld(dt);
+  updateEnv(dt); updatePickups(dt); updateCraters(dt);
   if (G.mode !== 'menu') for (const f of G.fighters.values()) if (f.kind !== 'remote' && f.alive && f.onGround && f.pos.y < 0.3 && onSpeedTile(f)) { if (f.speedT < 1.5 && f.kind === 'local') { SFX.play('speed', f.pos); burst(f.pos.clone().setY(0.5), 0xffd36a, 8, 5, 0.12, 0.4, { up: 3 }); } f.speedT = Math.max(f.speedT, 2.5); }
 }
 
@@ -2470,12 +2437,7 @@ function applyPose(f, dt) {
   m.armL.rotation.x = lerp(m.armL.rotation.x, P.la[0], k); m.armL.rotation.y = lerp(m.armL.rotation.y, P.la[1], k); m.armL.rotation.z = lerp(m.armL.rotation.z, P.la[2], k);
   m.armR.rotation.x = lerp(m.armR.rotation.x, P.ra[0], k); m.armR.rotation.y = lerp(m.armR.rotation.y, P.ra[1], k); m.armR.rotation.z = lerp(m.armR.rotation.z, P.ra[2], k);
   m.legL.rotation.x = lerp(m.legL.rotation.x, P.ll, k); m.legR.rotation.x = lerp(m.legR.rotation.x, P.rl, k);
-  if (!f.onGround && (f.stunT || 0) > 0.08 && f.vel && f.vel.length() > 14 && !f.boss) {
-    m.rig.rotation.x += dt * 11;
-    m.rig.rotation.z += dt * 4.2;
-  } else {
-    m.rig.rotation.x = lerp(m.rig.rotation.x, P.rigX, k); m.rig.rotation.y = lerp(m.rig.rotation.y, 0, k); m.rig.rotation.z = lerp(m.rig.rotation.z, P.rigZ || 0, k);
-  }
+  m.rig.rotation.x = lerp(m.rig.rotation.x, P.rigX, k); m.rig.rotation.y = lerp(m.rig.rotation.y, 0, k); m.rig.rotation.z = lerp(m.rig.rotation.z, P.rigZ || 0, k);
   m.rig.position.x = lerp(m.rig.position.x, 0, k); m.rig.position.y = lerp(m.rig.position.y, P.rigY, k); m.rig.position.z = lerp(m.rig.position.z, 0, k);
   m.armL.visible = true; m.armR.visible = true;
 }
@@ -2514,17 +2476,11 @@ function collideAxis(f, axis) {
 }
 function addShakeFor(f, a) { if (f.kind === 'local') addShake(a); }
 function physics(f, dt, grav) {
-  if (grav) f.vel.y -= 42 * dt * ((f.floatT || 0) > 0 ? 0.28 : 1) * wevtGrav() * antiGravFactor(f);
+  if (grav) f.vel.y -= 42 * dt * ((f.floatT || 0) > 0 ? 0.28 : 1) * wevtGrav();
   f.pos.x += f.vel.x * dt; collideAxis(f, 'x');
   f.pos.z += f.vel.z * dt; collideAxis(f, 'z');
   f.pos.y += f.vel.y * dt; f.onGround = false; collideAxis(f, 'y');
-  if (f.pos.y <= 0) {
-    if (!f.onGround && f.vel.y < -14 && !Settings.low) burst(V(f.pos.x, 0.2, f.pos.z), 0xd8d0c0, 6, 4.5, 0.22, 0.45, { up: 2, dark: true });
-    f.pos.y = 0; if (f.vel.y < 0) f.vel.y = 0; f.onGround = true;
-  }
-  if (f.onGround && f.alive && f.stunT > 0.05 && Math.hypot(f.vel.x, f.vel.z) > 10 && !Settings.low && Math.random() < dt * 22) {
-    burst(V(f.pos.x, 0.16, f.pos.z), 0xc8c0b0, 1, 2.2, 0.26, 0.45, { up: 1.5, dark: true });
-  }
+  if (f.pos.y <= 0) { f.pos.y = 0; if (f.vel.y < 0) f.vel.y = 0; f.onGround = true; }
   if (f.onGround && f.alive && f.pos.y < 0.3 && f.stunT <= 0) for (const pd of PADS) if (Math.hypot(f.pos.x - pd.x, f.pos.z - pd.z) < 1.3) { f.vel.y = 26; f.onGround = false; playFx('pad', { p: arr(f.pos) }); break; }
   if (Math.abs(f.pos.x) > ARENA) { f.pos.x = clamp(f.pos.x, -ARENA, ARENA); f.vel.x *= -0.3; }
   if (Math.abs(f.pos.z) > ARENA) { f.pos.z = clamp(f.pos.z, -ARENA, ARENA); f.vel.z *= -0.3; }
@@ -2618,7 +2574,6 @@ function receiveHit(t, h) {
     t.playAnim(kb.length() > 12 ? 'knock' : 'hurt');
     playFx(h.fx, { p: arr(cp) });
   }
-  if (att && !blocked && dmg > 0) damageInteractiveNear(cp, 2.2, Math.min(6, dmg * 0.45), att, true);
   t.hp = Math.max(0, Math.round((t.hp - dmg) * 10) / 10);
   const m = { t: 'dmg', id: t.id, hp: t.hp, a: dmg, from: h.from, b: blocked, p: arr(cp), c: h.c, co: h.co };
   Net.send(m); onDmg(m);
@@ -2813,7 +2768,6 @@ function attackClash(f) {
 // JJS-style dash: direction is relative to where you're LOOKING and keeps following your camera mid-dash,
 // so flicking the mouse curves the dash (front dash around someone's back). Side dashes orbit your target.
 function doDash(f, mv) {
-  if (tryTriggerTrueBlackFlash(f)) return;
   const cf = viewFwd(f), cr = V().crossVectors(cf, UP).normalize();
   const fa = mv.dot(cf), sa = mv.dot(cr);
   const type = mv.lengthSq() < 0.01 ? 'front' : Math.abs(sa) > Math.abs(fa) * 1.1 ? 'side' : fa > 0 ? 'front' : 'back';
@@ -2853,7 +2807,6 @@ function doEvasive(f, mv) {
   if (f.kind === 'local') showBanner('EVASIVE!', '#ffd36a', 0.8);
 }
 function doM1(f, it) {
-  if (tryTriggerTrueBlackFlash(f)) return;
   if (f.comboTimer > 0.8) f.comboStep = 0;
   const step = f.comboStep + 1; const d = aimFace(f, 6, 0.3);
   const air = !f.onGround, up = !air && step === 4 && it && it.jump;
@@ -2865,9 +2818,7 @@ function doM1(f, it) {
     m1: true, dur: (step === 4 ? 0.45 : 0.3) * (f.awakened && (f.ms === 'projection' || f.ms === 'soul' || f.ms === 'boogie') ? 0.65 : 1),
     anim: step < 4 ? 'm1_' + step : air ? 'slam' : up ? 'uppercut' : 'm1_4', _fast: f.awakened && (f.ms === 'projection' || f.ms === 'soul'),
     ev: [[step === 4 ? 0.15 : 0.09, () => {
-      damageInteractiveNear(f.pos.clone().addScaledVector(d, 2.2), 2.8, step === 4 ? 10 : 5, f, true);
       const ts = targetsInCone(f, air ? 4 : 3.5, 0.2);
-      if (step === 4 && ts.length && f.kind === 'local' && !air) openBfWindow();
       for (const o of ts) {
         const dd = o.pos.clone().sub(f.pos).setY(0).normalize();
         let h;
@@ -3825,233 +3776,165 @@ const PEER_ICE_CONFIG = {
   ],
   iceCandidatePoolSize: 4
 };
-const PEER_OPTS = (debug = 1) => ({ debug, pingInterval: 5000, config: PEER_ICE_CONFIG });
+const PEER_OPTS = (debug = 1) => ({ debug, config: PEER_ICE_CONFIG });
 const CODE_CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 const PUBLIC_ID = 'jjs-public-arena-host-9942', PUBLIC_SHARDS = 5;
 const Net = {
   peer: null, conns: new Map(), host: null, isHost: false, online: false, code: '', id: 'me',
-  isPublic: false, wantPublic: false, retryTimer: 0, _recTimer: 0, _gen: 0, migrating: false, ping: 0, welcomed: false, specIds: new Set(), _pubLock: false,
+  isPublic: false, wantPublic: false, retryTimer: 0, migrating: false, ping: 0, welcomed: false, specIds: new Set(),
   send(m) {
     if (!this.online) return;
     if (this.isHost) { for (const c of this.conns.values()) if (c.open) { try { c.send(m); } catch (e) { } } }
     else if (this.host && this.host.open) { try { this.host.send(m); } catch (e) { } }
   },
   relay(m, from) { for (const c of this.conns.values()) if (c !== from && c.open) { try { c.send(m); } catch (e) { } } },
-  _destroyPeer(p) { if (!p) return; try { p.removeAllListeners && p.removeAllListeners(); } catch (_) { } try { !p.destroyed && p.destroy(); } catch (_) { } },
-  _clearDeadShard() { try { localStorage.removeItem('cursedclash_deadShard'); } catch (_) { } },
-  _sendWelcome(conn) {
-    const isSpec = G.gm === 'duel' && combatants().length >= 2;
-    try {
-      conn.send({ t: 'welcome', broken: brokenIds(), ages: brokenIds().map(id => Math.round(nowS() - blocks[id].brokenAt)), scores: G.scores, stats: G.stats, host: this.id, gm: G.gm, rules: G.rules, map: currentMap, env: G_env.name, pk: [...pickups.values()].map(q => [q.id, q.ty, arr(q.p)]), koth: G.koth, duel: G.duel, spec: isSpec, shard: this.shard });
-    } catch (e) { }
-    if (isSpec) this.specIds.add(conn.peer);
-  },
   hostRoom(onReady, onErr, attempt = 0) {
     if (typeof Peer === 'undefined') { onErr({ type: 'nopeer' }); return; }
-    const gen = ++this._gen;
     let code = ''; for (let i = 0; i < 4; i++) code += CODE_CH[(Math.random() * CODE_CH.length) | 0];
     const peer = new Peer(PREFIX + code, PEER_OPTS(1)); let opened = false;
     peer.on('open', id => {
-      if (gen !== this._gen) { this._destroyPeer(peer); return; }
       opened = true; this.peer = peer; this.isHost = true; this.online = true; this.code = code; this.id = id; onReady(code);
     });
-    this.attachHost(peer, gen);
+    this.attachHost(peer);
     peer.on('error', e => {
-      if (gen !== this._gen) return;
-      if (!opened && e.type === 'unavailable-id' && attempt < 6) { this._destroyPeer(peer); this.hostRoom(onReady, onErr, attempt + 1); }
-      else if (!opened) { this._destroyPeer(peer); onErr(e); }
+      if (!opened && e.type === 'unavailable-id' && attempt < 6) { try { peer.destroy(); } catch (_) { } this.hostRoom(onReady, onErr, attempt + 1); }
+      else if (!opened) { try { peer.destroy(); } catch (_) { } onErr(e); }
     });
   },
-  // Host relay: keep WebRTC DataChannels alive even if the signaling server blips; NEVER step down on own unavailable-id
-  attachHost(peer, gen) {
-    let recAttempt = 0;
+  // Host relay: accepts incoming connections, relays every message to all other players
+  attachHost(peer) {
     peer.on('connection', conn => {
-      if (gen !== this._gen || this.peer !== peer) { try { conn.close(); } catch (_) { } return; }
-      const accept = () => {
-        if (this.conns.size >= 7) { try { conn.send({ t: 'full' }); } catch (e) { } setTimeout(() => { try { conn.close(); } catch (_) { } }, 250); return; }
+      conn.on('open', () => {
+        if (this.conns.size >= 7) { try { conn.send({ t: 'full' }); } catch (e) { } setTimeout(() => conn.close(), 300); return; }
         this.conns.set(conn.peer, conn); conn._seen = performance.now();
-        this._sendWelcome(conn);
-        if (G.mode === 'online' && this.isPublic) $('modeInfo').textContent = `${GM_NAMES[G.gm]} · Public #${this.shard + 1} (HOST · ${this.conns.size + 1}/8)`;
-      };
-      if (conn.open) accept(); else conn.on('open', accept);
+        conn.send({ t: 'welcome', broken: brokenIds(), ages: brokenIds().map(id => Math.round(nowS() - blocks[id].brokenAt)), scores: G.scores, stats: G.stats, host: this.id, gm: G.gm, rules: G.rules, map: currentMap, env: G_env.name, pk: [...pickups.values()].map(q => [q.id, q.ty, arr(q.p)]), koth: G.koth, duel: G.duel, spec: G.gm === 'duel' && combatants().length >= 2 }); if (G.gm === 'duel' && combatants().length >= 2) this.specIds.add(conn.peer);
+      });
       conn.on('data', m => this.onData(m, conn));
       conn.on('close', () => this.dropConn(conn));
       conn.on('error', () => this.dropConn(conn));
     });
-    const keepAlive = () => {
-      if (gen !== this._gen || !this.online || !this.isHost || this.peer !== peer || peer.destroyed || !peer.disconnected) return;
-      recAttempt++;
-      const delay = Math.min(12000, 2500 + recAttempt * 1800);
-      try { peer.reconnect(); } catch (e) { }
-      clearTimeout(this._recTimer);
-      this._recTimer = setTimeout(keepAlive, delay);
-    };
-    peer.on('open', () => { recAttempt = 0; clearTimeout(this._recTimer); });
-    peer.on('disconnected', () => {
-      if (gen !== this._gen || this.peer !== peer || !this.isHost || peer.destroyed) return;
-      clearTimeout(this._recTimer);
-      this._recTimer = setTimeout(keepAlive, 1800);
-    });
+    // Keep the host's claim on its ID alive: retry the signaling server until it answers (data channels keep working meanwhile)
+    const keepAlive = () => { if (this.online && this.isHost && this.peer === peer && !peer.destroyed && peer.disconnected) { try { peer.reconnect(); } catch (e) { } setTimeout(keepAlive, 3000); } };
+    peer.on('disconnected', () => setTimeout(keepAlive, 500));
   },
   stepDown() {
     if (!this.isHost) return;
     this.send({ t: 'migrate' });
     const conns = [...this.conns.values()]; this.conns.clear();
-    setTimeout(() => conns.forEach(c => { try { c.close(); } catch (e) { } }), 200);
+    setTimeout(() => conns.forEach(c => { try { c.close(); } catch (e) { } }), 400);
     this.isHost = false; this.beginMigration();
   },
-  /* ---------- Public lobby: stable shards (#1-#5), immediate cleanup, zero host self-migration loops ---------- */
-  shard: 0, shardFails: {}, status: null, pinnedShard: false,
+  /* ---------- Public lobby: claim the fixed host ID, or join whoever holds it ---------- */
+  /* ---------- Public lobby: claim the fixed host ID, or join whoever holds it ----------
+     Lobbies are "shards": jjs-public-arena-host-9942, -2, -3 … Everyone tries #1 first; if its host is
+     frozen/unreachable or the lobby is full, we fall through to the next one, so one stuck tab can't block everybody. */
+  shard: 0, shardFails: {}, status: null,
   lobbyId(sh) { return sh ? `${PUBLIC_ID}-${sh + 1}` : PUBLIC_ID; },
   setStatus(t) { if (this.status) this.status(t); },
-  publicLobby(onReady, onErr, attempt = 0, shard = this.shard, pinned = this.pinnedShard) {
+  publicLobby(onReady, onErr, attempt = 0, shard = this.shard) {
     if (typeof Peer === 'undefined') { onErr({ type: 'nopeer' }); return; }
-    if (this._pubLock && attempt === 0 && !this.migrating) return;
-    this._pubLock = true;
-    const gen = ++this._gen;
-    clearTimeout(this.retryTimer); clearTimeout(this._recTimer);
-    if (this.peer) { const old = this.peer; this.peer = null; this._destroyPeer(old); }
-    this.wantPublic = true; this.isPublic = true; this.shard = shard; this.pinnedShard = !!pinned;
+    this.wantPublic = true; this.isPublic = true; this.shard = shard;
     this.setStatus(`Looking for Public Lobby #${shard + 1}…`);
-    let peer;
-    try { peer = new Peer(this.lobbyId(shard), PEER_OPTS(1)); } catch (e) { this._pubLock = false; this.retryPublic(onReady, onErr, attempt, e, shard); return; }
-    let settled = false;
-    const to = setTimeout(() => {
-      if (settled || gen !== this._gen) return; settled = true;
-      this._destroyPeer(peer);
-      this.retryPublic(onReady, onErr, attempt, { type: 'broker-timeout' }, shard);
-    }, 8000);
+    const peer = new Peer(this.lobbyId(shard), PEER_OPTS(1)); let settled = false;
+    // the broker must answer within 7s, otherwise retry (this was the "Finding lobby…" forever bug)
+    const to = setTimeout(() => { if (settled) return; settled = true; try { peer.destroy(); } catch (_) { } this.retryPublic(onReady, onErr, attempt, { type: 'broker-timeout' }, shard); }, 7000);
     peer.on('open', id => {
-      if (gen !== this._gen || !this.wantPublic) { this._destroyPeer(peer); return; }
-      if (settled) return;
-      settled = true; clearTimeout(to);
-      this._pubLock = false; this._clearDeadShard();
-      this.peer = peer; this.id = id; this.isHost = true; this.online = true; this.code = 'PUBLIC'; this.shardFails = {}; this.migrating = false;
+      if (settled || !this.wantPublic) { try { peer.destroy(); } catch (_) { } return; }
+      settled = true; clearTimeout(to); this.peer = peer; this.id = id; this.isHost = true; this.online = true; this.code = 'PUBLIC'; this.shardFails = {};
       onReady('host');
     });
-    this.attachHost(peer, gen);
+    this.attachHost(peer);
     peer.on('error', e => {
-      if (gen !== this._gen) return;
-      // CRITICAL FIX: While actively hosting, NEVER stepDown() or trigger a reconnect loop on signaling 'unavailable-id' / blip!
-      if (settled && this.peer === peer && this.isHost) {
-        if (e && (e.type === 'disconnected' || e.type === 'network' || e.type === 'unavailable-id')) return;
-        return;
-      }
+      if (settled && this.peer === peer && this.isHost && e.type === 'unavailable-id') { this.stepDown(); return; }
       if (settled) return; settled = true; clearTimeout(to);
-      this._destroyPeer(peer);
-      if (!this.wantPublic) { this._pubLock = false; return; }
-      if (e && e.type === 'unavailable-id') this.joinPublic(onReady, onErr, attempt, shard, gen);
+      try { peer.destroy(); } catch (_) { }
+      if (!this.wantPublic) return;
+      if (e.type === 'unavailable-id') this.joinPublic(onReady, onErr, attempt, shard);
       else this.retryPublic(onReady, onErr, attempt, e, shard);
     });
   },
-  joinPublic(onReady, onErr, attempt, shard, gen = this._gen) {
-    if (gen !== this._gen || !this.wantPublic) return;
-    this.setStatus(`Lobby #${shard + 1} found — connecting to host…`);
-    let peer;
-    try { peer = new Peer(PEER_OPTS(1)); } catch (e) { this.retryPublic(onReady, onErr, attempt, e, shard); return; }
-    let done = false, wt = 0;
+  joinPublic(onReady, onErr, attempt, shard) {
+    this.setStatus(`Lobby #${shard + 1} found — connecting to its host…`);
+    const peer = new Peer(PEER_OPTS(1)); let done = false;
     const fail = e => {
-      if (done || gen !== this._gen) return; done = true; clearTimeout(to); clearTimeout(wt);
-      this._destroyPeer(peer);
-      if (!this.wantPublic) { this._pubLock = false; return; }
+      if (done) return; done = true; clearTimeout(to);
+      try { peer.destroy(); } catch (_) { }
+      if (!this.wantPublic) return;
+      // host exists but won't answer (frozen tab) or lobby full → move on to the next lobby after 2 strikes
       const n = (this.shardFails[shard] = (this.shardFails[shard] || 0) + 1);
-      if (!this.migrating && !this.pinnedShard && (e.type === 'full' || n >= 2) && shard < PUBLIC_SHARDS - 1) {
-        if (e.type !== 'full') { try { localStorage.setItem('cursedclash_deadShard', JSON.stringify({ s: shard, until: Date.now() + 90000 })); } catch (_) { } }
-        this.setStatus(e.type === 'full' ? `Lobby #${shard + 1} is full — trying #${shard + 2}…` : `Lobby #${shard + 1} unreachable — trying #${shard + 2}…`);
-        clearTimeout(this.retryTimer);
-        this.retryTimer = setTimeout(() => this.publicLobby(onReady, onErr, attempt + 1, shard + 1, false), 350);
+      if (!this.migrating && (e.type === 'full' || n >= 2) && shard < PUBLIC_SHARDS - 1) {
+        if (e.type !== 'full') { try { localStorage.setItem('cursedclash_deadShard', JSON.stringify({ s: shard, until: Date.now() + 120000 })); } catch (_) { } }
+        this.setStatus(e.type === 'full' ? `Lobby #${shard + 1} is full — trying Lobby #${shard + 2}…` : `Lobby #${shard + 1}'s host isn't responding — trying Lobby #${shard + 2}…`);
+        clearTimeout(this.retryTimer); this.retryTimer = setTimeout(() => this.publicLobby(onReady, onErr, attempt + 1, shard + 1), 300);
         return;
       }
       this.retryPublic(onReady, onErr, attempt, e, shard);
     };
-    const to = setTimeout(() => fail({ type: 'timeout' }), 8500);
+    const to = setTimeout(() => fail({ type: 'timeout' }), 6500);
     peer.on('open', id => {
-      if (gen !== this._gen || !this.wantPublic) { fail({ type: 'cancelled' }); return; }
+      if (!this.wantPublic) { fail({ type: 'cancelled' }); return; }
       const conn = peer.connect(this.lobbyId(shard), { reliable: true, serialization: 'json' });
       let full = false;
       conn.on('open', () => {
-        if (gen !== this._gen || done) return;
-        wt = setTimeout(() => fail({ type: 'no-welcome' }), 6000);
+        // wait for the host's first message so a full lobby can bounce us before we "join"
+        const wt = setTimeout(() => fail({ type: 'no-welcome' }), 5000);
         conn.once('data', m => {
-          clearTimeout(wt); if (done || gen !== this._gen) return;
+          clearTimeout(wt); if (done) return;
           if (m && m.t === 'full') { full = true; fail({ type: 'full' }); return; }
           done = true; clearTimeout(to);
-          this._pubLock = false; this._clearDeadShard();
-          this.peer = peer; this.id = id; this.host = conn; conn._seen = performance.now();
-          this.online = true; this.isHost = false; this.code = 'PUBLIC'; this.welcomed = false; this.shardFails = {}; this.migrating = false;
+          this.peer = peer; this.id = id; this.host = conn; conn._seen = performance.now(); this.online = true; this.isHost = false; this.code = 'PUBLIC'; this.welcomed = false; this.shardFails = {};
           onReady('client');
           this.onData(m, conn);
         });
       });
       conn.on('data', m => { if (done && this.host === conn) this.onData(m, conn); });
-      conn.on('close', () => { if (done && this.host === conn) this.onHostLost(); else if (!full) fail({ type: 'conn-closed' }); });
+      conn.on('close', () => { if (this.host === conn) this.onHostLost(); else if (!full) fail({ type: 'conn-closed' }); });
       conn.on('error', () => { if (!done) fail({ type: 'conn' }); else if (this.host === conn) this.onHostLost(); });
     });
     peer.on('error', e => {
-      if (gen !== this._gen) return;
-      if (!done) { fail(e); return; }
-      // CRITICAL FIX: Keep playing if the WebRTC DataChannel is still alive; only migrate if it actually died!
-      if (this.host && this.host.open) return;
-      if (this.host && this.peer === peer && ['peer-unavailable'].includes(e && e.type)) this.onHostLost();
+      if (!done) fail(e);
+      else if (this.host && this.peer === peer && ['network', 'disconnected', 'server-error', 'socket-closed', 'peer-unavailable'].includes(e.type)) this.onHostLost();
     });
   },
   retryPublic(onReady, onErr, attempt, e, shard = this.shard) {
-    if (!this.wantPublic) { this._pubLock = false; return; }
-    const maxAttempts = this.migrating ? 6 : 8;
-    if (attempt >= maxAttempts) {
-      this._pubLock = false; this.wantPublic = false; this.migrating = false;
-      onErr(e || { type: 'lobby' });
-      return;
-    }
+    if (!this.wantPublic) return;
+    if (!this.migrating && attempt >= 8) { this.wantPublic = false; onErr(e || { type: 'lobby' }); return; }
     clearTimeout(this.retryTimer);
-    const delay = Math.min(4500, 900 + attempt * 500 + Math.random() * 600);
-    this.setStatus(`${e && e.type === 'broker-timeout' ? 'Lobby server is slow to answer' : 'Lobby busy'} — retrying (${attempt + 2}/${maxAttempts + 1})…`);
-    this.retryTimer = setTimeout(() => this.publicLobby(onReady, onErr, attempt + 1, shard, this.pinnedShard), delay);
+    const delay = attempt < 4 ? 900 + Math.random() * 900 : 2000 + Math.random() * 2000;
+    this.setStatus(`${e && e.type === 'broker-timeout' ? 'Lobby server is slow to answer' : 'Lobby busy'} — retrying (${attempt + 2}/8)…`);
+    this.retryTimer = setTimeout(() => this.publicLobby(onReady, onErr, attempt + 1, shard), delay);
   },
-  // Host vanished: tear down immediately so IDs don't collide, then elect a new host cleanly
+  // Host vanished: tear down and race to become the new host after 1-2 s
   onHostLost() {
-    if (this.isHost) return; // host must NEVER think it lost itself
     if (!this.isPublic || !this.wantPublic) { if (this.online) backToMenu('Disconnected from host.'); return; }
     this.beginMigration();
   },
   beginMigration() {
-    if (this.migrating || this.isHost) return;
-    this.migrating = true; this.online = false; this._pubLock = false;
-    const gen = ++this._gen;
-    const conn = this.host; this.host = null;
+    if (this.migrating) return; this.migrating = true;
+    this.online = false; const conn = this.host; this.host = null;
     try { conn && conn.close(); } catch (_) { }
-    const p = this.peer; this.peer = null; this._destroyPeer(p);
+    const p = this.peer; this.peer = null; setTimeout(() => { try { p && p.destroy(); } catch (_) { } }, 500);
     lobbyMigrating();
     clearTimeout(this.retryTimer);
     this.retryTimer = setTimeout(() => {
-      if (gen !== this._gen || !this.wantPublic) return;
-      this.publicLobby(
-        role => { this.migrating = false; lobbyRejoined(role); },
-        () => { this.migrating = false; backToMenu('Lost the public lobby. Try again or pick another lobby #.'); },
-        0, this.shard, this.pinnedShard
-      );
-    }, 1100 + Math.random() * 900);
+      this.publicLobby(role => { this.migrating = false; lobbyRejoined(role); },
+        () => { this.migrating = false; backToMenu('Lost the public lobby. Try again in a moment.'); });
+    }, 1000 + Math.random() * 1000);
   },
   join(code, onReady, onErr) {
     if (typeof Peer === 'undefined') { onErr({ type: 'nopeer' }); return; }
-    const gen = ++this._gen;
     const peer = new Peer(PEER_OPTS(1)); let done = false;
-    const fail = e => { if (done || gen !== this._gen) return; done = true; clearTimeout(to); this._destroyPeer(peer); onErr(e); };
+    const fail = e => { if (done) return; done = true; clearTimeout(to); try { peer.destroy(); } catch (_) { } onErr(e); };
     const to = setTimeout(() => fail({ type: 'timeout' }), 12000);
     peer.on('open', id => {
-      if (gen !== this._gen) { this._destroyPeer(peer); return; }
       this.peer = peer; this.id = id;
       const conn = peer.connect(PREFIX + code, { reliable: true, serialization: 'json' });
-      conn.on('open', () => { if (done || gen !== this._gen) return; done = true; clearTimeout(to); this.host = conn; conn._seen = performance.now(); this.online = true; this.isHost = false; this.code = code; this.welcomed = false; onReady(); });
+      conn.on('open', () => { if (done) return; done = true; clearTimeout(to); this.host = conn; conn._seen = performance.now(); this.online = true; this.isHost = false; this.code = code; this.welcomed = false; onReady(); });
       conn.on('data', m => this.onData(m, conn));
       conn.on('close', () => { if (this.online && this.host === conn) this.onHostLost(); });
       conn.on('error', () => { if (!done) fail({ type: 'conn' }); });
     });
-    peer.on('error', e => {
-      if (gen !== this._gen) return;
-      if (!done) fail(e);
-      else if (this.online && (!this.host || !this.host.open) && (e.type === 'network' || e.type === 'disconnected')) backToMenu('Connection lost.');
-    });
+    peer.on('error', e => { if (!done) fail(e); else if (this.online && (e.type === 'network' || e.type === 'disconnected')) backToMenu('Connection lost.'); });
   },
   onData(m, conn) {
     conn._seen = performance.now();
@@ -4064,20 +3947,16 @@ const Net = {
   dropConn(conn) {
     if (!this.conns.has(conn.peer)) return;
     this.conns.delete(conn.peer); const m = { t: 'leave', id: conn.peer }; this.send(m); handleNet(m);
-    if (G.mode === 'online' && this.isHost && this.isPublic) $('modeInfo').textContent = `${GM_NAMES[G.gm]} · Public #${this.shard + 1} (HOST · ${this.conns.size + 1}/8)`;
   },
   leave() {
-    this._gen++; this._pubLock = false;
-    this.wantPublic = false; this.isPublic = false; this.migrating = false; this.pinnedShard = false;
-    clearTimeout(this.retryTimer); clearTimeout(this._recTimer);
-    this.shard = 0; this.shardFails = {}; this.status = null;
+    this.wantPublic = false; this.isPublic = false; this.migrating = false; clearTimeout(this.retryTimer); this.shard = 0; this.shardFails = {}; this.status = null;
     if (this.online) { try { this.send({ t: 'leave', id: this.id }); } catch (e) { } }
     this.online = false;
     for (const c of this.conns.values()) { try { c.close(); } catch (e) { } }
     this.conns.clear();
     if (this.host) { try { this.host.close(); } catch (e) { } }
     this.host = null;
-    const p = this.peer; this.peer = null; this._destroyPeer(p);
+    const p = this.peer; this.peer = null; if (p) setTimeout(() => { try { p.destroy(); } catch (e) { } }, 200);
     this.isHost = false; this.code = ''; this.id = 'me'; this.welcomed = false; this.specIds.clear();
   }
 };
@@ -4093,7 +3972,7 @@ setInterval(() => {
   if (!Net.isHost) Net.send({ t: 'ping', ts: performance.now() });
   if (Net.isHost) {
     for (const c of [...Net.conns.values()]) if (now - (c._seen || now) > 30000) { try { c.close(); } catch (e) { } Net.dropConn(c); }
-  } else if (Net.host && now - (Net.host._seen || now) > 15000) Net.onHostLost();
+  } else if (Net.host && now - (Net.host._seen || now) > 8000) Net.onHostLost();
 }, 1000);
 function rekeyMe(newId) {
   const me = G.me; if (!me || me.id === newId) return;
@@ -4101,19 +3980,17 @@ function rekeyMe(newId) {
   G.fighters.delete(me.id); me.id = newId; G.fighters.set(newId, me);
 }
 function lobbyMigrating() {
-  if (G.mode !== 'online' || Net.isHost) return;
+  if (G.mode !== 'online') return;
   for (const f of [...G.fighters.values()]) if (f.kind === 'remote') removeFighter(f.id);
   G.matchOver = false;
-  showBanner('HOST LEFT · RECONNECTING LOBBY…', '#ffd36a', 3);
+  showBanner('HOST LEFT · KEEPING LOBBY ALIVE…', '#ffd36a', 3);
   $('netInfo').textContent = 'Reconnecting…';
 }
 function lobbyRejoined(role) {
   if (G.mode !== 'online') return;
   rekeyMe(Net.id);
-  $('netInfo').textContent = role === 'host' ? 'Hosting' : 'Connected';
-  $('modeInfo').textContent = `${GM_NAMES[G.gm]} · Public #${Net.shard + 1}${role === 'host' ? ' (HOST · ' + (Net.conns.size + 1) + '/8)' : ''}`;
-  showBanner(role === 'host' ? `PUBLIC #${Net.shard + 1} · YOU ARE HOST` : `JOINED PUBLIC #${Net.shard + 1}`, '#7cf29a', 2);
-  feed(`<span style="color:#7cf29a">${role === 'host' ? 'You are now hosting Public Lobby #' + (Net.shard + 1) : 'Rejoined Public Lobby #' + (Net.shard + 1)}</span>`);
+  showBanner(role === 'host' ? 'LOBBY STILL OPEN · YOU ARE HOST' : 'LOBBY STILL OPEN', '#7cf29a', 2);
+  feed(`<span style="color:#7cf29a">${role === 'host' ? 'You took over hosting the public lobby' : 'Rejoined the public lobby'}</span>`);
 }
 function handleNet(m) {
   if (G.mode !== 'online') return;
@@ -4154,15 +4031,12 @@ function handleNet(m) {
       if (m.stats && typeof m.stats === 'object') for (const [id, st] of Object.entries(m.stats)) if (st && typeof st === 'object' && id !== (G.me && G.me.uid)) G.stats[id] = { k: st.k | 0, d: st.d | 0, streak: st.streak | 0, multi: 0, lastKill: -99 };
       break;
     }
-    case 'arena': resetArena(); populateWorldItems(); populateInteractiveWorld(); break;
+    case 'arena': resetArena(); populateWorldItems(); break;
     case 'it_sp': if (m.id && m.k && Array.isArray(m.p)) spawnWorldItem(m.id, m.k, toV(m.p), false); break;
     case 'it_grab': { if (m.id) removeWorldItem(m.id); const gf = G.fighters.get(m.fid); if (gf && gf.kind === 'remote' && m.k) equipItem(gf, m.k); break; }
     case 'it_drop': { const df = G.fighters.get(m.fid); if (df && df.kind === 'remote') detachHeldItem(df); if (m.id && m.k && Array.isArray(m.p)) spawnWorldItem(m.id, m.k, toV(m.p), false); break; }
     case 'it_throw': { const tf = G.fighters.get(m.fid); if (tf && tf.kind === 'remote') detachHeldItem(tf); if (m.k && Array.isArray(m.o) && Array.isArray(m.d)) spawnThrownItem(tf, m.k, toV(m.o), toV(m.d), false); break; }
     case 'it_ban': { const bf = G.fighters.get(m.fid); if (Array.isArray(m.p)) spawnBananaTrap(bf, toV(m.p), false); break; }
-    case 'crate_b': { const cc = supplyCrates[m.id | 0]; if (cc && cc.alive) breakSupplyCrate(cc, null, false); break; }
-    case 'hyd_b': { const hh = fireHydrants[m.id | 0]; if (hh && hh.alive) ruptureHydrant(hh, false); break; }
-    case 'gz': if (typeof m.i === 'number') spawnGravZone(m.i, false); break;
     case 'restore': if (Array.isArray(m.ids)) for (const id of m.ids) if (typeof id === 'number') restoreBlock(id); break;
     case 'win': onWin(m); break;
     case 'full': backToMenu('That room is full.'); break;
@@ -4487,46 +4361,27 @@ function getEmoteSigilTex() {
   _emoteSigilTex = new THREE.CanvasTexture(c); _emoteSigilTex.colorSpace = THREE.SRGBColorSpace;
   return _emoteSigilTex;
 }
-const _eaRingGeo = new THREE.TorusGeometry(2.15, 0.095, 10, 44);
-const _eaRingThinGeo = new THREE.TorusGeometry(1.65, 0.05, 8, 40);
-const _eaRingWideGeo = new THREE.TorusGeometry(2.95, 0.06, 8, 48);
-const _eaSigilGeo = new THREE.PlaneGeometry(6.4, 6.4);
-const _eaColGeo = new THREE.CylinderGeometry(1.25, 2.05, 7.6, 20, 1, true);
-const _eaPillarGeo = new THREE.CylinderGeometry(0.65, 0.95, 14.5, 14, 1, true);
-const _eaConeGeo = new THREE.ConeGeometry(0.28, 3.2, 6);
-const _eaSpikeBigGeo = new THREE.ConeGeometry(0.42, 4.4, 5);
-const _eaOrbGeo = new THREE.SphereGeometry(0.38, 12, 12);
-const _eaCoreGeo = new THREE.SphereGeometry(1.18, 16, 16);
-const _eaDomeGeo = new THREE.SphereGeometry(2.8, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.55);
-const _eaOctGeo = new THREE.OctahedronGeometry(0.55, 0);
-const _eaBoxBeamGeo = new THREE.BoxGeometry(0.14, 7.2, 0.14);
-const _eaSlashGeo = new THREE.BoxGeometry(0.16, 2.1, 0.08);
-const _eaPetalGeo = new THREE.PlaneGeometry(0.36, 0.22);
-const _eaClockHandGeo = new THREE.BoxGeometry(0.12, 0.05, 2.25);
-const _eaGearGeo = new THREE.TorusGeometry(2.65, 0.13, 6, 12);
-const _eaSpotGeo = new THREE.ConeGeometry(2.4, 11.5, 16, 1, true);
-const _eaLanternGeo = new THREE.CylinderGeometry(0.26, 0.2, 0.54, 8);
-const _eaHaloArcGeo = new THREE.TorusGeometry(2.25, 0.11, 8, 24, Math.PI * 1.15);
-const _eaBeadGeo = new THREE.SphereGeometry(0.22, 8, 8);
-
+const _eaRingGeo = new THREE.TorusGeometry(2.05, 0.08, 8, 40);
+const _eaRingThinGeo = new THREE.TorusGeometry(1.55, 0.045, 8, 36);
+const _eaSigilGeo = new THREE.PlaneGeometry(5.6, 5.6);
+const _eaColGeo = new THREE.CylinderGeometry(1.45, 1.95, 5.2, 20, 1, true);
 const EMOTE_AURA_DEF = {
-  aura:     { c1: 0x9b5cff, c2: 0x3ef0ff, c3: 0xff3df0, dark: 0x0c0416, int: 1.9, zap: 1, fov: 8.5, shake: 0.34, sfx: 'em_aura' },
-  honor:    { c1: 0x8fd8ff, c2: 0xff3b5c, c3: 0xb24dff, dark: 0x101830, int: 1.85, zap: 1, fov: 8.0, shake: 0.3, sfx: 'em_honor' },
-  boss:     { c1: 0xff1e3c, c2: 0x8b2cff, c3: 0xff9a2a, dark: 0x120206, int: 1.85, zap: 1, fov: 7.5, shake: 0.36, sfx: 'em_boss' },
-  fit:      { c1: 0x5ef0ff, c2: 0xffe47a, c3: 0xffffff, dark: 0x0c1a24, int: 1.75, zap: 1, fov: 7.0, shake: 0.24, sfx: 'em_fit' },
-  flex:     { c1: 0xff7b1a, c2: 0xffe45c, c3: 0xff2a1a, dark: 0x240c04, int: 1.65, zap: 1, fov: 6.0, shake: 0.32, sfx: 'em_flex' },
-  victory:  { c1: 0xffd34a, c2: 0xfff5c0, c3: 0xff62c4, dark: 0x241804, int: 1.7, zap: 0, fov: 6.2, shake: 0.18, sfx: 'em_victory' },
-  meditate: { c1: 0x3effb4, c2: 0x7ce0ff, c3: 0xd0ffe8, dark: 0x041e16, int: 1.55, zap: 0, fov: 4.5, shake: 0.08, sfx: 'em_meditate' },
-  taunt:    { c1: 0xff3b2f, c2: 0xffb830, c3: 0xffffff, dark: 0x220604, int: 1.5, zap: 1, fov: 5.0, shake: 0.24, sfx: 'em_taunt' },
-  wait:     { c1: 0xd8f6ff, c2: 0x45c8ff, c3: 0xffffff, dark: 0x0a1420, int: 1.6, zap: 1, fov: 6.5, shake: 0.16, sfx: 'em_wait' },
-  laugh:    { c1: 0xffd02a, c2: 0xff4ec8, c3: 0x9b5cff, dark: 0x1c081a, int: 1.45, zap: 1, fov: 4.4, shake: 0.22, sfx: 'em_laugh' },
-  bow:      { c1: 0xffa8d4, c2: 0x8ad8ff, c3: 0xffffff, dark: 0x161224, int: 1.3, zap: 0, fov: 3.0, shake: 0.04, sfx: 'em_bow' },
-  wave:     { c1: 0x58e4ff, c2: 0xbef8ff, c3: 0xffe46b, dark: 0x0a1c28, int: 1.25, zap: 0, fov: 2.6, shake: 0.04, sfx: 'em_wave' },
-  sit:      { c1: 0xffa04a, c2: 0xb090ff, c3: 0xffe09a, dark: 0x140c18, int: 1.28, zap: 0, fov: 2.2, shake: 0.02, sfx: 'em_sit' }
+  aura:     { c1: 0x9b5cff, c2: 0x3ef0ff, dark: 0x10081c, int: 1.5, zap: 1, fov: 6, shake: 0.25 },
+  honor:    { c1: 0x9fd8ff, c2: 0xffffff, dark: 0x182640, int: 1.45, zap: 1, fov: 5.5, shake: 0.22 },
+  boss:     { c1: 0xff3b5c, c2: 0x7b2cff, dark: 0x14040a, int: 1.4, zap: 1, fov: 5, shake: 0.2 },
+  fit:      { c1: 0x5ef0ff, c2: 0xffd36a, dark: 0x10202a, int: 1.35, zap: 1, fov: 4.5, shake: 0.18 },
+  flex:     { c1: 0xff9a2a, c2: 0xffe46b, dark: 0x261408, int: 1.15, zap: 1, fov: 3.5, shake: 0.16 },
+  victory:  { c1: 0xffd36a, c2: 0xfff4c2, dark: 0x2a1d06, int: 1.2, zap: 0, fov: 4, shake: 0.12 },
+  meditate: { c1: 0x6bffc4, c2: 0x9fd8ff, dark: 0x062018, int: 1.1, zap: 0, fov: 3, shake: 0.05 },
+  taunt:    { c1: 0xff5a3a, c2: 0xffd040, dark: 0x200a08, int: 0.9, zap: 0, fov: 2.5, shake: 0.08 },
+  wait:     { c1: 0xffffff, c2: 0x80d8ff, dark: 0x121822, int: 1.0, zap: 1, fov: 4, shake: 0.1 },
+  laugh:    { c1: 0xffd040, c2: 0xff6ac0, dark: 0x201018, int: 0.85, zap: 0, fov: 2, shake: 0.06 },
+  bow:      { c1: 0x9fd8ff, c2: 0xe6e0ff, dark: 0x121822, int: 0.75, zap: 0, fov: 1.5, shake: 0 },
+  wave:     { c1: 0x7ef0ff, c2: 0xffffff, dark: 0x102028, int: 0.65, zap: 0, fov: 1, shake: 0 },
+  sit:      { c1: 0x86c8ff, c2: 0xc5a8ff, dark: 0x0e101c, int: 0.7, zap: 0, fov: 1, shake: 0 }
 };
 const emoteAuras = new Map(), fadeOutAuras = [];
 let _emoteFovPulse = 0;
-function auraScale() { return Settings.low || Settings.auraLevel === 'lite' ? 0.55 : Settings.auraLevel === 'normal' ? 0.78 : 1.0; }
 function _disposeAuraObj(a) {
   scene.remove(a.g);
   for (const mt of a.mats) mt.dispose();
@@ -4536,9 +4391,9 @@ function stopEmoteAura(f, instant = false) {
   const id = typeof f === 'string' ? f : f.id;
   const a = emoteAuras.get(id); if (!a) return;
   emoteAuras.delete(id);
-  if (a.light) { a.light.hold = false; a.light.t = 0; a.light.life = 0.28; a.light.i0 = Math.min(a.light.i0, 42); a.light.follow = null; a.light = null; }
+  if (a.light) { a.light.hold = false; a.light.t = 0; a.light.life = 0.25; a.light.i0 = Math.min(a.light.i0, 35); a.light.follow = null; a.light = null; }
   if (instant) { _disposeAuraObj(a); return; }
-  a.fade = 0.4; a.maxFade = 0.4; fadeOutAuras.push(a);
+  a.fade = 0.36; a.maxFade = 0.36; fadeOutAuras.push(a);
 }
 function clearAllEmoteAuras() {
   for (const a of emoteAuras.values()) _disposeAuraObj(a);
@@ -4550,175 +4405,40 @@ function updateFadeAuras(dt) {
   for (let i = fadeOutAuras.length - 1; i >= 0; i--) {
     const a = fadeOutAuras[i]; a.fade -= dt;
     const k = Math.max(0, a.fade / a.maxFade);
-    a.g.scale.setScalar(1 + (1 - k) * 0.26);
+    a.g.scale.setScalar(1 + (1 - k) * 0.22);
     for (let j = 0; j < a.mats.length; j++) a.mats[j].opacity = a.baseOp[j] * k;
     if (a.fade <= 0) { _disposeAuraObj(a); fadeOutAuras.splice(i, 1); }
   }
-  _emoteFovPulse = Math.max(0, _emoteFovPulse - dt * 9.5);
-}
-function _eaMkMat(a, color, op, additive = true, map = null, doubleSide = true) {
-  const mt = new THREE.MeshBasicMaterial({ color, map: map || null, transparent: true, opacity: op, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending, side: doubleSide ? THREE.DoubleSide : THREE.FrontSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 });
-  a.mats.push(mt); a.baseOp.push(op); return mt;
-}
-function _eaAdd(a, geo, color, op, additive = true, map = null) {
-  const m = new THREE.Mesh(geo, _eaMkMat(a, color, op, additive, map));
-  a.g.add(m); return m;
+  _emoteFovPulse = Math.max(0, _emoteFovPulse - dt * 10);
 }
 function _createEmoteAura(f, em) {
   stopEmoteAura(f, true);
   const M = MOVESETS[f.ms] || MOVESETS.vessel;
   const D = EMOTE_AURA_DEF[em] || EMOTE_AURA_DEF.wave;
-  const sc = auraScale();
   const c1 = (em === 'aura' || em === 'fit') && M.glow ? M.glow : D.c1;
-  const c2 = D.c2, c3 = D.c3;
+  const c2 = D.c2;
   const g = new THREE.Group(); g.position.copy(f.pos); scene.add(g);
-  const a = { g, em, mats: [], baseOp: [], parts: {}, light: null, c1, c2, c3, D, sc, t: 0, pulseT: 0, zapT: 0.2, fwT: 0.25, animId: f.animId };
-  const P = a.parts;
-  const sigilTex = getEmoteSigilTex();
-
-  // ---- 13 completely distinct 3D aura architectures ----
-  if (em === 'aura') {
-    P.sigil = _eaAdd(a, _eaSigilGeo, c1, 0.9 * sc, true, sigilTex); P.sigil.rotation.x = -Math.PI / 2; P.sigil.position.y = 0.14;
-    P.pillar = _eaAdd(a, _eaPillarGeo, c1, 0.22 * sc); P.pillar.position.y = 7.2;
-    P.pillar2 = _eaAdd(a, _eaColGeo, c2, 0.26 * sc); P.pillar2.position.y = 3.8;
-    P.eclipse = _eaAdd(a, _eaCoreGeo, 0x05020a, 0.92, false); P.eclipse.position.set(0, 3.8, -1.6);
-    P.eclipseRim = _eaAdd(a, _eaRingThinGeo, c2, 0.95 * sc); P.eclipseRim.position.set(0, 3.8, -1.6); P.eclipseRim.scale.setScalar(0.84);
-    P.hel1 = _eaAdd(a, _eaRingGeo, c1, 0.85 * sc); P.hel1.position.y = 2.0; P.hel1.rotation.x = Math.PI * 0.36;
-    P.hel2 = _eaAdd(a, _eaRingWideGeo, c3, 0.68 * sc); P.hel2.position.y = 2.2; P.hel2.rotation.x = -Math.PI * 0.32;
-    P.sats = [];
-    for (let i = 0; i < 4; i++) { const o = _eaAdd(a, _eaOctGeo, i % 2 ? c2 : c3, 0.92 * sc); o.scale.setScalar(0.65); P.sats.push(o); }
-  } else if (em === 'honor') {
-    P.halo = _eaAdd(a, _eaRingWideGeo, c1, 0.88 * sc); P.halo.position.set(0, 3.1, -0.9); P.halo.scale.setScalar(0.85);
-    P.halo2 = _eaAdd(a, _eaRingThinGeo, 0xffffff, 0.72 * sc); P.halo2.position.set(0, 3.1, -0.9);
-    P.orbR = _eaAdd(a, _eaOrbGeo, c2, 0.95 * sc);
-    P.orbB = _eaAdd(a, _eaOrbGeo, 0x3ea8ff, 0.95 * sc);
-    P.orbP = _eaAdd(a, _eaOrbGeo, c3, 0.9 * sc); P.orbP.scale.setScalar(0.1);
-    P.shafts = [];
-    for (let i = 0; i < 4; i++) {
-      const sh = _eaAdd(a, _eaPillarGeo, i % 2 ? c1 : 0xffffff, 0.12 * sc);
-      sh.scale.set(0.45, 1, 0.45); sh.position.set(Math.cos(i * 1.57) * 2.1, 7.2, Math.sin(i * 1.57) * 2.1);
-      P.shafts.push(sh);
-    }
-    P.sigil = _eaAdd(a, _eaSigilGeo, c1, 0.55 * sc, true, sigilTex); P.sigil.rotation.x = -Math.PI / 2; P.sigil.position.y = 0.14;
-  } else if (em === 'boss') {
-    P.vortex = _eaAdd(a, _eaSigilGeo, c1, 0.88 * sc, true, sigilTex); P.vortex.rotation.x = -Math.PI / 2; P.vortex.position.y = 0.14; P.vortex.scale.setScalar(1.22);
-    P.darkPool = _eaAdd(a, _eaRingWideGeo, D.dark, 0.85, false); P.darkPool.rotation.x = -Math.PI / 2; P.darkPool.position.y = 0.11; P.darkPool.scale.setScalar(1.1);
-    P.crown = _eaAdd(a, _eaRingThinGeo, c3, 0.95 * sc); P.crown.rotation.x = Math.PI / 2; P.crown.position.y = 4.35; P.crown.scale.setScalar(0.58);
-    P.spikes = [];
-    for (let i = 0; i < 6; i++) {
-      const sp = _eaAdd(a, _eaSpikeBigGeo, i % 2 ? c1 : c2, 0.86 * sc);
-      const ang = (i / 5 - 0.5) * 2.2;
-      sp.position.set(Math.sin(ang) * 1.9, 2.5 + Math.cos(ang) * 0.9, -1.35);
-      sp.rotation.z = -ang * 0.72;
-      P.spikes.push(sp);
-    }
-    P.shk = _eaAdd(a, _eaRingGeo, c1, 0.8 * sc); P.shk.rotation.x = -Math.PI / 2; P.shk.position.y = 0.45;
-  } else if (em === 'fit') {
-    P.prism = _eaAdd(a, _eaOctGeo, c1, 0.88 * sc); P.prism.position.set(0, 4.4, -0.3); P.prism.scale.set(0.9, 1.35, 0.9);
-    P.flareH = _eaAdd(a, _eaBoxBeamGeo, c3, 0.65 * sc); P.flareH.position.set(0, 2.4, -0.7); P.flareH.rotation.z = Math.PI / 2;
-    P.flareV = _eaAdd(a, _eaBoxBeamGeo, c1, 0.58 * sc); P.flareV.position.set(0, 2.4, -0.7);
-    P.spots = [];
-    for (let i = 0; i < 2; i++) {
-      const sp = _eaAdd(a, _eaSpotGeo, i ? c2 : c1, 0.16 * sc);
-      sp.position.set(i ? 2.4 : -2.4, 5.6, 0); sp.rotation.z = i ? -0.38 : 0.38;
-      P.spots.push(sp);
-    }
-    P.ring = _eaAdd(a, _eaRingWideGeo, c2, 0.78 * sc); P.ring.position.y = 0.15; P.ring.rotation.x = -Math.PI / 2;
-  } else if (em === 'flex') {
-    P.plumeL = _eaAdd(a, _eaSpikeBigGeo, c1, 0.78 * sc); P.plumeL.position.set(-1.35, 3.0, -0.2);
-    P.plumeR = _eaAdd(a, _eaSpikeBigGeo, c1, 0.78 * sc); P.plumeR.position.set(1.35, 3.0, -0.2);
-    P.spikes = [];
-    for (let i = 0; i < 8; i++) {
-      const sp = _eaAdd(a, _eaConeGeo, i % 2 ? c2 : c3, 0.85 * sc);
-      const a0 = (i / 8) * Math.PI * 2;
-      sp.position.set(Math.cos(a0) * 1.4, 1.9, Math.sin(a0) * 1.4);
-      sp.rotation.z = -Math.cos(a0) * 1.1; sp.rotation.x = Math.sin(a0) * 1.1;
-      P.spikes.push({ m: sp, a0 });
-    }
-    P.seismic = _eaAdd(a, _eaRingWideGeo, c2, 0.82 * sc); P.seismic.rotation.x = -Math.PI / 2; P.seismic.position.y = 0.15;
-    P.col = _eaAdd(a, _eaColGeo, c1, 0.24 * sc); P.col.position.y = 2.8;
-  } else if (em === 'victory') {
-    P.crown = _eaAdd(a, _eaRingThinGeo, c1, 0.96 * sc); P.crown.rotation.x = Math.PI / 2; P.crown.position.y = 4.6; P.crown.scale.setScalar(0.62);
-    P.gems = [];
-    for (let i = 0; i < 6; i++) {
-      const gm = _eaAdd(a, _eaOctGeo, i % 2 ? c2 : c3, 0.92 * sc); gm.scale.setScalar(0.45); P.gems.push(gm);
-    }
-    P.spot = _eaAdd(a, _eaSpotGeo, c2, 0.18 * sc); P.spot.position.y = 5.8;
-    P.ribbons = [_eaAdd(a, _eaRingGeo, c1, 0.72 * sc), _eaAdd(a, _eaRingGeo, c3, 0.65 * sc)];
-    P.ribbons[0].position.y = 1.6; P.ribbons[1].position.y = 2.8;
-  } else if (em === 'meditate') {
-    P.dome = _eaAdd(a, _eaDomeGeo, c1, 0.2 * sc); P.dome.position.y = 0.1;
-    P.petals = [];
-    for (let i = 0; i < 8; i++) {
-      const pt = _eaAdd(a, _eaSpikeBigGeo, i % 2 ? c1 : c2, 0.56 * sc);
-      const a0 = (i / 8) * Math.PI * 2;
-      pt.scale.set(1.15, 0.42, 0.35);
-      pt.position.set(Math.cos(a0) * 1.9, 0.55, Math.sin(a0) * 1.9);
-      pt.rotation.y = -a0; pt.rotation.z = -1.1;
-      P.petals.push({ m: pt, a0 });
-    }
-    P.beads = [];
-    for (let i = 0; i < 9; i++) { const bd = _eaAdd(a, _eaBeadGeo, i % 3 === 0 ? c3 : c1, 0.95 * sc); P.beads.push(bd); }
-    P.sigil = _eaAdd(a, _eaSigilGeo, c2, 0.58 * sc, true, sigilTex); P.sigil.rotation.x = -Math.PI / 2; P.sigil.position.y = 0.13;
-  } else if (em === 'taunt') {
-    P.slashes = [];
-    for (const side of [-1, 1]) {
-      const s1 = _eaAdd(a, _eaSlashGeo, c1, 0.92 * sc); s1.position.set(side * 1.9, 2.7, 0); s1.rotation.z = 0.78;
-      const s2 = _eaAdd(a, _eaSlashGeo, c2, 0.92 * sc); s2.position.set(side * 1.9, 2.7, 0); s2.rotation.z = -0.78;
-      P.slashes.push([s1, s2]);
-    }
-    P.saw = _eaAdd(a, _eaGearGeo, c1, 0.8 * sc); P.saw.rotation.x = -Math.PI / 2; P.saw.position.y = 0.28;
-    P.saw2 = _eaAdd(a, _eaRingThinGeo, c2, 0.7 * sc); P.saw2.position.y = 2.0; P.saw2.rotation.x = Math.PI * 0.4;
-  } else if (em === 'wait') {
-    P.gear = _eaAdd(a, _eaGearGeo, c2, 0.86 * sc); P.gear.rotation.x = -Math.PI / 2; P.gear.position.y = 0.18;
-    P.inner = _eaAdd(a, _eaRingThinGeo, c1, 0.76 * sc); P.inner.rotation.x = -Math.PI / 2; P.inner.position.y = 0.22;
-    P.handL = _eaAdd(a, _eaClockHandGeo, c3, 0.95 * sc); P.handL.position.y = 0.24;
-    P.handS = _eaAdd(a, _eaClockHandGeo, c2, 0.95 * sc); P.handS.scale.set(1.2, 1, 0.62); P.handS.position.y = 0.26;
-    P.glint1 = _eaAdd(a, _eaBoxBeamGeo, c3, 0.9 * sc); P.glint1.scale.set(0.7, 0.45, 0.7);
-    P.glint2 = _eaAdd(a, _eaBoxBeamGeo, c1, 0.9 * sc); P.glint2.scale.set(0.7, 0.45, 0.7); P.glint2.rotation.z = Math.PI / 2;
-    P.shards = [];
-    for (let i = 0; i < 6; i++) { const sd = _eaAdd(a, _eaOctGeo, c1, 0.82 * sc); sd.scale.setScalar(0.4); P.shards.push(sd); }
-  } else if (em === 'laugh') {
-    P.rings = [];
-    for (let i = 0; i < 3; i++) {
-      const r = _eaAdd(a, _eaRingThinGeo, [c1, c2, c3][i], 0.86 * sc);
-      r.position.y = 1.6 + i * 0.9; r.scale.setScalar(0.85 + i * 0.16);
-      P.rings.push(r);
-    }
-    P.star = _eaAdd(a, _eaGearGeo, c1, 0.78 * sc); P.star.position.set(0, 3.6, -0.8); P.star.scale.setScalar(0.55);
-  } else if (em === 'bow') {
-    P.arcL = _eaAdd(a, _eaHaloArcGeo, c1, 0.82 * sc); P.arcL.position.set(-0.3, 2.2, -0.5); P.arcL.rotation.z = Math.PI * 0.42;
-    P.arcR = _eaAdd(a, _eaHaloArcGeo, c2, 0.82 * sc); P.arcR.position.set(0.3, 2.2, -0.5); P.arcR.rotation.z = -Math.PI * 0.58;
-    P.rip1 = _eaAdd(a, _eaRingThinGeo, c2, 0.7 * sc); P.rip1.rotation.x = -Math.PI / 2; P.rip1.position.y = 0.14;
-    P.rip2 = _eaAdd(a, _eaRingGeo, c1, 0.65 * sc); P.rip2.rotation.x = -Math.PI / 2; P.rip2.position.y = 0.16;
-  } else if (em === 'wave') {
-    P.w1 = _eaAdd(a, _eaRingThinGeo, c1, 0.8 * sc); P.w1.rotation.x = -Math.PI / 2; P.w1.position.y = 0.18;
-    P.w2 = _eaAdd(a, _eaRingGeo, c2, 0.68 * sc); P.w2.position.y = 2.0; P.w2.rotation.x = Math.PI * 0.3;
-    P.orbs = [];
-    for (let i = 0; i < 4; i++) { const o = _eaAdd(a, _eaBeadGeo, i % 2 ? c1 : c3, 0.9 * sc); o.scale.setScalar(0.85); P.orbs.push(o); }
-  } else { // sit
-    P.campRing = _eaAdd(a, _eaRingThinGeo, c1, 0.76 * sc); P.campRing.rotation.x = -Math.PI / 2; P.campRing.position.y = 0.15;
-    P.dome = _eaAdd(a, _eaDomeGeo, c2, 0.16 * sc); P.dome.position.y = 0.08; P.dome.scale.setScalar(0.95);
-    P.lanterns = [];
-    for (let i = 0; i < 4; i++) {
-      const ln = _eaAdd(a, _eaLanternGeo, i % 2 ? c1 : c3, 0.88 * sc);
-      P.lanterns.push(ln);
-    }
-  }
-
-  const light = flashLight(f.pos.clone().add(V(0, 2.6, 0)), c1, 46 * D.int * sc, 20, 99, p => p.set(f.pos.x, f.pos.y + 2.6, f.pos.z));
-  if (light) { light.hold = true; a.light = light; }
-  emoteAuras.set(f.id, a);
-  fxRing(f.pos.clone().add(V(0, 0.16, 0)), c1, 0.8, (6.0 + D.int) * sc, 0.6);
-  fxRing(f.pos.clone().add(V(0, 0.24, 0)), c2, 0.4, 4.4 * sc, 0.46);
-  burst(f.pos.clone().add(V(0, 1.3, 0)), c1, Math.round(18 * sc), 9, 0.24, 0.85, { up: 7, spread: 0.9 });
-  if (D.zap && !Settings.low) fxLightning(f.pos.clone().add(V(0, 2.2, 0)), c2, 4, 3.8, 0.32);
-  if (f.kind === 'local') {
-    _emoteFovPulse = Math.max(_emoteFovPulse, D.fov * sc);
-    addShake(D.shake * sc);
-    SFX.play(D.sfx || 'aurapulse', f.pos);
-  }
-  return a;
+  const mats = [], baseOp = [];
+  const mk = (color, op, map) => {
+    const mt = new THREE.MeshBasicMaterial({ color, map: map || null, transparent: true, opacity: op, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 });
+    mats.push(mt); baseOp.push(op); return mt;
+  };
+  const sigil = new THREE.Mesh(_eaSigilGeo, mk(c1, 0.72 * D.int, getEmoteSigilTex()));
+  sigil.rotation.x = -Math.PI / 2; sigil.position.y = 0.13; g.add(sigil);
+  const r1 = new THREE.Mesh(_eaRingGeo, mk(c1, 0.65)); r1.position.y = 1.9; r1.rotation.x = Math.PI * 0.35; g.add(r1);
+  const r2 = new THREE.Mesh(_eaRingThinGeo, mk(c2, 0.72)); r2.position.y = 2.4; r2.rotation.x = -Math.PI * 0.38; g.add(r2);
+  const r3 = new THREE.Mesh(_eaRingGeo, mk(c2, 0.42)); r3.position.y = 0.55; r3.rotation.x = Math.PI / 2; g.add(r3);
+  const col = new THREE.Mesh(_eaColGeo, mk(c1, 0.18 * D.int)); col.position.y = 2.55; g.add(col);
+  const light = flashLight(f.pos.clone().add(V(0, 2.2, 0)), c1, 36 * D.int, 16, 99, p => p.set(f.pos.x, f.pos.y + 2.2, f.pos.z));
+  if (light) light.hold = true;
+  const obj = { g, em, sigil, r1, r2, r3, col, mats, baseOp, light, c1, c2, D, t: 0, pulseT: 0, zapT: 0.25, animId: f.animId };
+  emoteAuras.set(f.id, obj);
+  fxRing(f.pos.clone().add(V(0, 0.16, 0)), c1, 0.8, 5.2 + D.int, 0.55);
+  fxRing(f.pos.clone().add(V(0, 0.22, 0)), c2, 0.5, 3.8, 0.42);
+  burst(f.pos.clone().add(V(0, 1.1, 0)), c1, 14, 7.5, 0.22, 0.75, { up: 6, spread: 0.8 });
+  if (D.zap && !Settings.low) fxLightning(f.pos.clone().add(V(0, 2.1, 0)), c2, 3, 3.2, 0.28);
+  if (f.kind === 'local') { _emoteFovPulse = Math.max(_emoteFovPulse, D.fov); addShake(D.shake); SFX.play('aurapulse', f.pos); }
+  return obj;
 }
 function emoteFx(f, dt) {
   const last = f.lastXZ || (f.lastXZ = f.pos.clone()); f.speed2 = Math.min(30, Math.hypot(f.pos.x - last.x, f.pos.z - last.z) / Math.max(dt, 0.001)); f.walking = f.speed2 > 0.5; last.copy(f.pos);
@@ -4733,117 +4453,39 @@ function emoteFx(f, dt) {
   let a = emoteAuras.get(f.id);
   if (!a || a.em !== em || a.animId !== f.animId) a = _createEmoteAura(f, em);
   a.t += dt; a.g.position.copy(f.pos);
-  const t = a.t, P = a.parts, D = a.D, sc = a.sc;
-
-  if (em === 'aura') {
-    P.sigil.rotation.z += dt * 1.6; P.sigil.scale.setScalar(1 + Math.sin(t * 5) * 0.09);
-    P.pillar.rotation.y += dt * 2.4; P.pillar.scale.set(1 + Math.sin(t * 7) * 0.14, 1, 1 + Math.cos(t * 7) * 0.14);
-    P.pillar2.rotation.y -= dt * 3.1;
-    P.eclipseRim.rotation.z += dt * 3.5; P.eclipseRim.scale.setScalar(0.84 + Math.sin(t * 6) * 0.06);
-    P.hel1.rotation.z += dt * 3.2; P.hel1.rotation.y += dt * 1.4;
-    P.hel2.rotation.z -= dt * 2.6; P.hel2.rotation.x = -Math.PI * 0.32 + Math.sin(t * 2) * 0.3;
-    P.sats.forEach((o, i) => { const ang = t * 2.3 + i * Math.PI * 0.5; o.position.set(Math.cos(ang) * 2.5, 2.2 + Math.sin(t * 3 + i) * 0.9, Math.sin(ang) * 2.5); o.rotation.x += dt * 3; o.rotation.y += dt * 4; });
-  } else if (em === 'honor') {
-    P.halo.rotation.z += dt * 1.2; P.halo2.rotation.z -= dt * 2.4;
-    const conv = 0.55 + Math.abs(Math.sin(t * 1.15)) * 1.55;
-    P.orbR.position.set(Math.cos(t * 2.6) * conv, 2.8 + Math.sin(t * 2) * 0.35, Math.sin(t * 2.6) * conv);
-    P.orbB.position.set(Math.cos(t * 2.6 + Math.PI) * conv, 2.8 - Math.sin(t * 2) * 0.35, Math.sin(t * 2.6 + Math.PI) * conv);
-    const clash = conv < 0.85 ? (0.85 - conv) * 4.5 : 0.08;
-    P.orbP.position.set(0, 2.8, 0); P.orbP.scale.setScalar(clash);
-    P.shafts.forEach((sh, i) => { sh.rotation.y += dt * 0.8; sh.position.y = 7.2 + Math.sin(t * 1.5 + i) * 0.6; });
-    P.sigil.rotation.z -= dt * 0.8;
-  } else if (em === 'boss') {
-    P.vortex.rotation.z -= dt * 2.2; P.vortex.scale.setScalar(1.22 + Math.sin(t * 4) * 0.1);
-    P.crown.rotation.z += dt * 1.8; P.crown.position.y = 4.35 + Math.sin(t * 3) * 0.12;
-    const beat = 1 + Math.pow(Math.max(0, Math.sin(t * 5.2)), 6) * 0.25;
-    P.spikes.forEach((sp, i) => sp.scale.set(1, beat + (i % 2) * 0.12, 1));
-    const sp = (t * 1.1) % 1; P.shk.scale.setScalar(0.6 + sp * 1.9); P.shk.material.opacity = a.baseOp[a.mats.indexOf(P.shk.material)] * (1 - sp);
-  } else if (em === 'fit') {
-    P.prism.rotation.y += dt * 2.2; P.prism.rotation.x = Math.sin(t * 1.6) * 0.3;
-    const fp = 0.75 + Math.sin(t * 6.5) * 0.35;
-    P.flareH.scale.set(1, fp, 1); P.flareV.scale.set(1, fp * 0.85, 1);
-    P.spots[0].rotation.z = 0.38 + Math.sin(t * 1.2) * 0.16;
-    P.spots[1].rotation.z = -0.38 - Math.sin(t * 1.2) * 0.16;
-    P.ring.rotation.z += dt * 1.4;
-  } else if (em === 'flex') {
-    const fl = 0.88 + Math.sin(t * 14) * 0.22;
-    P.plumeL.scale.set(fl, fl * 1.15, fl); P.plumeR.scale.set(fl, fl * 1.15, fl);
-    P.spikes.forEach(({ m, a0 }, i) => { const r = 1.45 + Math.sin(t * 9 + i) * 0.22; m.position.set(Math.cos(a0) * r, 1.9 + Math.sin(t * 8 + i) * 0.18, Math.sin(a0) * r); });
-    const sp = (t * 1.3) % 1; P.seismic.scale.setScalar(0.65 + sp * 1.25); P.seismic.material.opacity = a.baseOp[a.mats.indexOf(P.seismic.material)] * (1 - sp);
-    P.col.rotation.y += dt * 4.5;
-  } else if (em === 'victory') {
-    P.crown.rotation.z += dt * 2.2; P.crown.position.y = 4.6 + Math.sin(t * 3.5) * 0.14;
-    P.gems.forEach((gm, i) => { const ang = t * 2.4 + (i / 6) * Math.PI * 2; gm.position.set(Math.cos(ang) * 1.25, 4.6 + Math.sin(t * 4 + i) * 0.14, Math.sin(ang) * 1.25); gm.rotation.y += dt * 4; });
-    P.ribbons[0].rotation.z += dt * 2.6; P.ribbons[0].rotation.x = Math.sin(t * 1.8) * 0.55;
-    P.ribbons[1].rotation.z -= dt * 2.2; P.ribbons[1].rotation.y = Math.cos(t * 1.8) * 0.55;
-    a.fwT -= dt;
-    if (a.fwT <= 0 && !Settings.low) {
-      a.fwT = rand(0.42, 0.72);
-      const fp = f.pos.clone().add(V(rand(-3.2, 3.2), rand(4.5, 7.6), rand(-3.2, 3.2)));
-      const fc = [0xffd34a, 0xff5ac8, 0x5ef0ff, 0x9bff72][Math.floor(Math.random() * 4)];
-      burst(fp, fc, Math.round(14 * sc), 9.5, 0.22, 0.75, { g: 7, spread: 1 });
-      fxSphere(fp, 0xffffff, 0.25, 1.4, 0.22, 0.5);
-    }
-  } else if (em === 'meditate') {
-    P.dome.scale.setScalar(1 + Math.sin(t * 1.8) * 0.06);
-    P.petals.forEach(({ m, a0 }, i) => { m.position.y = 0.55 + Math.sin(t * 2 + i * 0.8) * 0.14; m.rotation.z = -1.1 + Math.sin(t * 1.4 + i) * 0.08; });
-    P.beads.forEach((bd, i) => { const ang = t * 1.35 + (i / 9) * Math.PI * 2; bd.position.set(Math.cos(ang) * 2.15, 2.35 + Math.sin(ang * 2 + t) * 0.55, Math.sin(ang) * 2.15); });
-    P.sigil.rotation.z += dt * 0.45;
-  } else if (em === 'taunt') {
-    const fl = 0.9 + Math.abs(Math.sin(t * 11)) * 0.3;
-    P.slashes.forEach(([s1, s2], i) => { s1.scale.setScalar(fl); s2.scale.setScalar(fl); const y = 2.7 + Math.sin(t * 6 + i * 2) * 0.2; s1.position.y = y; s2.position.y = y; });
-    P.saw.rotation.z += dt * 5.2; P.saw2.rotation.z -= dt * 4.4;
-  } else if (em === 'wait') {
-    P.gear.rotation.z += dt * 0.65; P.inner.rotation.z -= dt * 1.1;
-    P.handL.rotation.y = -Math.floor(t * 2) * (Math.PI / 6);
-    P.handS.rotation.y = -t * 0.28;
-    const fw = dirFromYaw(f.yaw), gp = V(fw.x * 1.15, 3.25, fw.z * 1.15);
-    P.glint1.position.copy(gp); P.glint2.position.copy(gp);
-    const gs = 0.7 + Math.sin(t * 10) * 0.35;
-    P.glint1.scale.set(0.7, 0.45 * gs, 0.7); P.glint2.scale.set(0.7, 0.45 * gs, 0.7);
-    P.shards.forEach((sd, i) => { const ang = i * 1.047 + Math.sin(t * 0.4) * 0.12; sd.position.set(Math.cos(ang) * 2.4, 1.5 + (i % 3) * 0.9 + Math.sin(t * 1.2 + i) * 0.08, Math.sin(ang) * 2.4); });
-  } else if (em === 'laugh') {
-    P.rings.forEach((r, i) => { r.rotation.x = Math.sin(t * 5 + i) * 0.9; r.rotation.z += dt * (3 + i * 1.2) * (i % 2 ? -1 : 1); r.position.y = 1.6 + i * 0.8 + Math.sin(t * 9 + i) * 0.25; });
-    P.star.rotation.z += dt * 5.5;
-  } else if (em === 'bow') {
-    P.arcL.rotation.z = Math.PI * 0.42 + Math.sin(t * 1.8) * 0.08;
-    P.arcR.rotation.z = -Math.PI * 0.58 - Math.sin(t * 1.8) * 0.08;
-    const p1 = (t * 0.65) % 1, p2 = (t * 0.65 + 0.5) % 1;
-    P.rip1.scale.setScalar(0.55 + p1 * 1.85); P.rip2.scale.setScalar(0.55 + p2 * 1.85);
-    P.rip1.material.opacity = a.baseOp[a.mats.indexOf(P.rip1.material)] * (1 - p1); P.rip2.material.opacity = a.baseOp[a.mats.indexOf(P.rip2.material)] * (1 - p2);
-  } else if (em === 'wave') {
-    const p1 = (t * 0.8) % 1; P.w1.scale.setScalar(0.6 + p1 * 1.7); P.w1.material.opacity = a.baseOp[a.mats.indexOf(P.w1.material)] * (1 - p1);
-    P.w2.rotation.z += dt * 2.4;
-    P.orbs.forEach((o, i) => { const ang = t * 2.6 + i * 1.57; o.position.set(Math.cos(ang) * 1.9, 1.4 + ((t * 1.8 + i * 0.7) % 2.8), Math.sin(ang) * 1.9); });
-  } else { // sit
-    P.campRing.rotation.z += dt * 0.5;
-    P.dome.scale.setScalar(0.95 + Math.sin(t * 1.6) * 0.05);
-    P.lanterns.forEach((ln, i) => { const ang = t * 0.7 + i * 1.57; ln.position.set(Math.cos(ang) * 2.1, 1.7 + Math.sin(t * 2 + i) * 0.25, Math.sin(ang) * 2.1); });
-  }
-
-  if (a.light) a.light.i0 = (32 + Math.sin(t * 8) * 18) * D.int * sc;
+  const pulseWave = 1 + Math.sin(a.t * 4.2) * 0.08;
+  a.sigil.rotation.z += dt * (0.9 + a.D.int * 0.65);
+  a.sigil.scale.setScalar(pulseWave);
+  a.r1.rotation.z += dt * 2.2; a.r1.rotation.y += dt * 1.1; a.r1.scale.setScalar(0.95 + Math.sin(a.t * 5) * 0.12);
+  a.r2.rotation.z -= dt * 2.8; a.r2.rotation.x += dt * 0.7; a.r2.scale.setScalar(0.9 + Math.cos(a.t * 4.5) * 0.14);
+  const r3p = (a.t * 0.9) % 1;
+  a.r3.scale.setScalar(0.85 + r3p * 0.95);
+  a.mats[3].opacity = a.baseOp[3] * (1 - r3p);
+  a.col.scale.set(0.9 + Math.sin(a.t * 6) * 0.08, 0.95 + Math.cos(a.t * 4) * 0.1, 0.9 + Math.sin(a.t * 6) * 0.08);
+  a.col.rotation.y += dt * 1.4;
+  if (a.light) a.light.i0 = (26 + Math.sin(a.t * 7) * 14) * a.D.int;
   a.pulseT -= dt;
   if (a.pulseT <= 0) {
-    a.pulseT = Math.max(0.5, 1.05 - D.int * 0.22);
-    fxRing(f.pos.clone().add(V(0, 0.16, 0)), a.c1, 0.7, (4.8 + D.int * 1.3) * sc, 0.68);
-    if (em === 'aura' || em === 'honor' || em === 'boss' || em === 'fit') fxSphere(f.pos.clone().add(V(0, 2.2, 0)), a.c2, 0.8, 3.4 * sc, 0.55, 0.18);
-    if (f.kind === 'local' && D.fov >= 4.0) { _emoteFovPulse = Math.max(_emoteFovPulse, D.fov * 0.65 * sc); addShake(D.shake * 0.5 * sc); }
+    a.pulseT = Math.max(0.55, 1.05 - a.D.int * 0.2);
+    fxRing(f.pos.clone().add(V(0, 0.16, 0)), a.c1, 0.7, 4.4 + a.D.int * 1.2, 0.65);
+    if (em === 'fit' || em === 'aura' || em === 'honor') fxSphere(f.pos.clone().add(V(0, 2.0, 0)), a.c2, 0.8, 2.8, 0.55, 0.16);
+    if (f.kind === 'local' && a.D.fov >= 3.5) { _emoteFovPulse = Math.max(_emoteFovPulse, a.D.fov * 0.65); addShake(a.D.shake * 0.55); }
   }
   a.zapT -= dt;
-  if (a.zapT <= 0 && D.zap && !Settings.low) {
-    a.zapT = rand(0.24, 0.58);
-    fxLightning(f.pos.clone().add(V(rand(-0.7, 0.7), rand(1.1, 3.0), rand(-0.7, 0.7))), [a.c1, a.c2, a.c3][Math.floor(Math.random() * 3)], 3, 3.4, 0.24);
-  }
-  const rate = (Settings.low ? 8 : 30 * sc) * D.int * 0.85;
-  if (Math.random() < dt * rate) {
-    const p = V(f.pos.x + rand(-1.7, 1.7), f.pos.y + rand(0.15, em === 'bow' ? 4.4 : 1.0), f.pos.z + rand(-1.7, 1.7));
-    if (em === 'bow') {
-      burst(p, Math.random() < 0.7 ? 0xffb6d9 : 0xffffff, 1, 1.4, 0.22, 1.35, { up: -1.4, drag: 1.5 });
-    } else {
-      const isDark = Math.random() < (em === 'boss' ? 0.55 : em === 'aura' ? 0.34 : 0.12);
-      const col = isDark ? D.dark : [a.c1, a.c2, a.c3][Math.floor(Math.random() * 3)];
-      burst(p, col, 1, em === 'laugh' ? 3.2 : 1.3, isDark ? 0.34 : 0.22, 0.9, { up: em === 'sit' ? 2.2 : 5.2 + D.int * 2.2, dark: isDark, drag: 1.15 });
+  if (a.zapT <= 0 && a.D.zap && !Settings.low) {
+    a.zapT = rand(0.28, 0.65);
+    fxLightning(f.pos.clone().add(V(rand(-0.5, 0.5), rand(1.1, 2.7), rand(-0.5, 0.5))), Math.random() < 0.5 ? a.c1 : a.c2, 2, 2.8, 0.22);
+    if (em === 'wait') {
+      const p = f.pos.clone().add(V(0, 3.2, 0)).addScaledVector(dirFromYaw(f.yaw), 1);
+      fxSphere(p, 0xffffff, 0.1, 0.85, 0.28);
+      for (const d of [V(1, 0, 0), V(0, 1, 0)]) fxStreak(p, d, 0xffffff, 2.2, 0.08, 0.35);
     }
+  }
+  const rate = (Settings.low ? 9 : 24) * a.D.int;
+  if (Math.random() < dt * rate) {
+    const p = V(f.pos.x + rand(-1.3, 1.3), f.pos.y + rand(0.15, 0.9), f.pos.z + rand(-1.3, 1.3));
+    const isDark = Math.random() < (em === 'boss' ? 0.65 : em === 'aura' ? 0.38 : 0.18);
+    burst(p, isDark ? a.D.dark : (Math.random() < 0.65 ? a.c1 : a.c2), 1, 1.2, isDark ? 0.32 : 0.2, 0.85, { up: 4.5 + a.D.int * 2.5, dark: isDark, drag: 1.2 });
   }
 }
 /* ---------- capes (cached geometries + color-matched aura) ---------- */
@@ -5201,249 +4843,6 @@ function useHeldItem(f, isSpecial = false) {
     }]]
   });
 }
-/* ======================= ORIGINAL WORLD OBJECTS & COMBAT SYSTEMS ======================= */
-const CRATE_SPOTS = [[-22, 0], [22, 0], [0, 30], [0, -30], [34, -34], [-34, 34]];
-const HYDRANT_SPOTS = [[16, 16], [-16, 16], [16, -16], [-16, -16], [30, -8], [-30, 8]];
-const GRAV_SPOTS = [[0, 0], [28, 22], [-28, -22], [-26, 26], [26, -26]];
-const supplyCrates = [], fireHydrants = [], gravZones = [];
-let gravSpawnT = 14, _bfWin = 0, _bfWinMax = 0.58, _bfChain = 0, _bfChainT = 0;
-const _crateGeo = new THREE.BoxGeometry(1.75, 1.75, 1.75);
-const _crateBandGeo = new THREE.BoxGeometry(1.86, 0.24, 1.86);
-const _hydBodyGeo = new THREE.CylinderGeometry(0.42, 0.52, 1.55, 10);
-const _hydCapGeo = new THREE.SphereGeometry(0.42, 10, 8);
-const _hydNozGeo = new THREE.CylinderGeometry(0.16, 0.16, 1.05, 8);
-const _gravDomeGeo = new THREE.SphereGeometry(9.5, 22, 14, 0, Math.PI * 2, 0, Math.PI * 0.5);
-const _gravRingGeo = new THREE.TorusGeometry(9.5, 0.18, 8, 48);
-
-function clearInteractiveWorld() {
-  for (const c of supplyCrates) scene.remove(c.g);
-  supplyCrates.length = 0;
-  for (const h of fireHydrants) scene.remove(h.g);
-  fireHydrants.length = 0;
-  for (const z of gravZones) { scene.remove(z.g); z.mats.forEach(m => m.dispose()); }
-  gravZones.length = 0;
-  gravSpawnT = 14;
-  closeBfWindow();
-}
-function populateInteractiveWorld() {
-  clearInteractiveWorld();
-  CRATE_SPOTS.forEach(([x, z], i) => {
-    const g = new THREE.Group(); g.position.set(x, 0, z);
-    const body = new THREE.Mesh(_crateGeo, new THREE.MeshStandardMaterial({ color: i % 2 ? 0xd94e3a : 0x3b82d6, roughness: 0.45, metalness: 0.25 }));
-    body.position.y = 0.9; body.castShadow = !Settings.low; body.userData.sharedGeo = true; g.add(body);
-    const band = new THREE.Mesh(_crateBandGeo, new THREE.MeshStandardMaterial({ color: 0xffd34a, emissive: 0x664400, emissiveIntensity: 0.45, roughness: 0.3, metalness: 0.5 }));
-    band.position.y = 0.92; band.userData.sharedGeo = true; g.add(band);
-    scene.add(g);
-    supplyCrates.push({ id: i, g, x, z, hp: 10, alive: true, resp: 0 });
-  });
-  HYDRANT_SPOTS.forEach(([x, z], i) => {
-    const g = new THREE.Group(); g.position.set(x, 0, z);
-    const red = new THREE.MeshStandardMaterial({ color: 0xe62b2b, roughness: 0.38, metalness: 0.5 });
-    const body = new THREE.Mesh(_hydBodyGeo, red); body.position.y = 0.78; body.userData.sharedGeo = true; g.add(body);
-    const cap = new THREE.Mesh(_hydCapGeo, red); cap.position.y = 1.56; cap.userData.sharedGeo = true; g.add(cap);
-    const noz = new THREE.Mesh(_hydNozGeo, new THREE.MeshStandardMaterial({ color: 0xc8d0d8, roughness: 0.3, metalness: 0.8 }));
-    noz.position.y = 1.1; noz.rotation.z = Math.PI / 2; noz.userData.sharedGeo = true; g.add(noz);
-    scene.add(g);
-    fireHydrants.push({ id: i, g, x, z, alive: true, geyserT: 0, resp: 0, fxT: 0 });
-  });
-}
-function spawnGravZone(spotIdx = null, send = true) {
-  if (gravZones.length >= 2) return;
-  const i = spotIdx != null ? spotIdx : (Math.random() * GRAV_SPOTS.length) | 0;
-  const [x, z] = GRAV_SPOTS[i] || [0, 0];
-  if (gravZones.some(gz => Math.hypot(gz.x - x, gz.z - z) < 12)) return;
-  const g = new THREE.Group(); g.position.set(x, 0.08, z);
-  const mDome = new THREE.MeshBasicMaterial({ color: 0x9b5cff, transparent: true, opacity: 0.14, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false });
-  const mRing = new THREE.MeshBasicMaterial({ color: 0x7ef0ff, transparent: true, opacity: 0.78, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 });
-  const dome = new THREE.Mesh(_gravDomeGeo, mDome); dome.userData.sharedGeo = true; g.add(dome);
-  const ring = new THREE.Mesh(_gravRingGeo, mRing); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.22; ring.userData.sharedGeo = true; g.add(ring);
-  const ring2 = new THREE.Mesh(_gravRingGeo, mRing.clone()); ring2.rotation.x = -Math.PI / 2; ring2.position.y = 1.2; ring2.scale.setScalar(0.75); ring2.userData.sharedGeo = true; g.add(ring2);
-  scene.add(g);
-  gravZones.push({ g, x, z, r: 9.5, life: 16, maxLife: 16, t: 0, ring2, mats: [mDome, mRing, ring2.material] });
-  if (G.mode !== 'menu') { SFX.play('gravzone', V(x, 2, z)); toast('🌀 Anti-Gravity Zone active!'); }
-  if (send && G.mode === 'online' && Net.isHost) Net.send({ t: 'gz', i });
-}
-function antiGravFactor(f) {
-  for (let i = 0; i < gravZones.length; i++) {
-    const gz = gravZones[i];
-    if (f.pos.y < 14 && Math.hypot(f.pos.x - gz.x, f.pos.z - gz.z) < gz.r) return 0.36;
-  }
-  return 1;
-}
-function damageInteractiveNear(pos, radius, dmg, att, send = true) {
-  const p = pos;
-  for (const c of supplyCrates) {
-    if (!c.alive || Math.hypot(p.x - c.x, p.z - c.z) > radius + 1.1) continue;
-    c.hp -= dmg;
-    burst(V(c.x, 1.0, c.z), 0xffd34a, 6, 6, 0.2, 0.45, { g: 10 });
-    if (c.hp <= 0) breakSupplyCrate(c, att, send);
-  }
-  for (const h of fireHydrants) {
-    if (!h.alive || Math.hypot(p.x - h.x, p.z - h.z) > radius + 0.9) continue;
-    ruptureHydrant(h, send);
-  }
-}
-function breakSupplyCrate(c, att, send = true) {
-  if (!c.alive) return;
-  c.alive = false; c.resp = 35; c.g.visible = false;
-  const cp = V(c.x, 1.1, c.z);
-  SFX.play('crate', cp);
-  burst(cp, 0xffd34a, 18, 12, 0.28, 0.7, { g: 14 });
-  fxRing(V(c.x, 0.18, c.z), 0xffd34a, 0.5, 4.6, 0.42);
-  if (send && G.mode === 'online') Net.send({ t: 'crate_b', id: c.id });
-  if (!att || att.kind !== 'local') return;
-  const roll = Math.random();
-  if (roll < 0.42) {
-    att.hp = Math.min(att.maxHp, att.hp + 22);
-    SFX.play('ramen', cp);
-    dmgNumber(cp, '+22 HP 🍜', '#7cf29a', 1.25);
-    toast('🍜 Ramen Bowl! +22 HP');
-    burst(cp, 0x7cf29a, 14, 7, 0.2, 0.7, { up: 5 });
-  } else if (roll < 0.72) {
-    Profiles.cur.coins = (Profiles.cur.coins || 0) + 35; Profiles.save();
-    dmgNumber(cp, '+35 🪙', '#ffd34a', 1.25);
-    toast('💰 Supply Crate! +35 Coins');
-  } else {
-    const pool = ['crowbar', 'chicken', 'mallet', 'barrel', 'banana', 'stopsign'];
-    const k = pool[(Math.random() * pool.length) | 0];
-    if (G.mode !== 'online' || Net.isHost) spawnWorldItem('cr_' + Date.now() + '_' + c.id, k, V(c.x, 0.1, c.z), true);
-    toast('🎁 Supply Crate dropped a ' + ITEMS[k].ico + ' ' + ITEMS[k].name + '!');
-  }
-}
-function ruptureHydrant(h, send = true) {
-  if (!h.alive) return;
-  h.alive = false; h.geyserT = 4.6; h.resp = 28; h.g.visible = false;
-  SFX.play('geyser', V(h.x, 1.0, h.z));
-  fxRing(V(h.x, 0.2, h.z), 0x6ce8ff, 0.6, 5.2, 0.55);
-  burst(V(h.x, 1.2, h.z), 0xc8f6ff, 22, 12, 0.3, 0.8, { up: 18, g: 14 });
-  if (send && G.mode === 'online') Net.send({ t: 'hyd_b', id: h.id });
-}
-function updateInteractiveWorld(dt) {
-  if (G.mode === 'menu') return;
-  for (const c of supplyCrates) {
-    if (!c.alive) { c.resp -= dt; if (c.resp <= 0) { c.alive = true; c.hp = 10; c.g.visible = true; fxRing(V(c.x, 0.2, c.z), 0xffd34a, 0.4, 3.0, 0.45); } }
-    else c.g.rotation.y += dt * 0.45;
-  }
-  for (const h of fireHydrants) {
-    if (!h.alive) {
-      if (h.geyserT > 0) {
-        h.geyserT -= dt; h.fxT -= dt;
-        if (h.fxT <= 0) {
-          h.fxT = Settings.low ? 0.11 : 0.045;
-          burst(V(h.x + rand(-0.4, 0.4), 0.35, h.z + rand(-0.4, 0.4)), Math.random() < 0.65 ? 0x6ce8ff : 0xffffff, Settings.low ? 2 : 4, 3.2, 0.3, 0.72, { up: 24, g: 18 });
-        }
-        for (const f of G.fighters.values()) {
-          if (f.kind === 'remote' || !f.alive) continue;
-          if (f.pos.y < 14 && Math.hypot(f.pos.x - h.x, f.pos.z - h.z) < 2.2) {
-            f.vel.y = Math.max(f.vel.y, 26); f.onGround = false; f.floatT = Math.max(f.floatT || 0, 0.35);
-            if (f.kind === 'local') bumpStyle('geyser');
-          }
-        }
-      } else {
-        h.resp -= dt; if (h.resp <= 0) { h.alive = true; h.g.visible = true; }
-      }
-    }
-  }
-  gravSpawnT -= dt;
-  if (gravSpawnT <= 0 && (G.mode === 'solo' || Net.isHost)) {
-    gravSpawnT = rand(34, 48);
-    spawnGravZone(null, true);
-  }
-  for (let i = gravZones.length - 1; i >= 0; i--) {
-    const gz = gravZones[i]; gz.life -= dt; gz.t += dt;
-    const k = Math.min(1, gz.life / 1.5);
-    const upK = (gz.t * 0.65) % 1;
-    gz.ring2.position.y = 0.25 + upK * 7.5; gz.ring2.scale.setScalar(1 - upK * 0.55);
-    gz.mats[0].opacity = (0.12 + Math.sin(gz.t * 2.4) * 0.04) * k;
-    gz.mats[1].opacity = 0.75 * k;
-    gz.mats[2].opacity = 0.7 * (1 - upK) * k;
-    if (gz.life <= 0) { scene.remove(gz.g); gz.mats.forEach(m => m.dispose()); gravZones.splice(i, 1); }
-  }
-  // Black Flash Sweet-Spot timing ring update
-  if (_bfWin > 0) {
-    _bfWin -= dt;
-    const wrap = $('bfRingWrap'), sh = $('bfRingShrink');
-    const prog = Math.max(0, _bfWin / _bfWinMax);
-    const s = 0.32 + prog * 0.68;
-    sh.style.transform = `scale(${s.toFixed(3)})`;
-    const sweet = prog >= 0.16 && prog <= 0.44;
-    sh.style.borderColor = sweet ? '#ff2020' : '#ffffff';
-    sh.style.boxShadow = sweet ? '0 0 26px #ff1010' : '0 0 12px #fff';
-    if (_bfWin <= 0) closeBfWindow();
-  }
-  if (_bfChainT > 0) {
-    _bfChainT -= dt;
-    if (_bfChainT <= 0) { _bfChain = 0; const el = $('bfChain'); if (el) el.style.opacity = 0; }
-  }
-}
-function openBfWindow() {
-  _bfWin = _bfWinMax;
-  const wrap = $('bfRingWrap'); if (wrap) wrap.classList.add('active');
-}
-function closeBfWindow() {
-  _bfWin = 0;
-  const wrap = $('bfRingWrap'); if (wrap) wrap.classList.remove('active');
-}
-function tryTriggerTrueBlackFlash(f) {
-  if (!f || f.kind !== 'local' || _bfWin <= 0) return false;
-  const prog = _bfWin / _bfWinMax;
-  closeBfWindow();
-  if (prog < 0.16 || prog > 0.44) return false;
-  _bfChain++; _bfChainT = 4.2;
-  const bc = $('bfChain');
-  if (bc) { bc.textContent = `⚡ BLACK FLASH x${_bfChain}!`; bc.style.opacity = 1; }
-  screenFlash('#ff1010', 0.45, 0.22);
-  addShake(0.95); G.hitstop = Math.max(G.hitstop, 0.24); _emoteFovPulse = Math.max(_emoteFovPulse, 9.0);
-  f.meter = Math.min(100, (f.meter || 0) + 22);
-  const cp = chest(f).addScaledVector(dirFromYaw(f.yaw), 2.2);
-  SFX.play('truebf', cp);
-  fxLightning(cp, 0xff1010, 9, 5.2, 0.42);
-  fxLightning(cp, 0x050505, 7, 4.4, 0.45, false);
-  fxRing(cp, 0xff1a1a, 0.5, 6.2, 0.4, true, f.yaw);
-  burst(cp, 0xff1a1a, 24, 18, 0.28, 0.55);
-  burst(cp, 0x050505, 16, 12, 0.3, 0.6, { dark: true });
-  const ts = targetsInCone(f, 5.8, 0.1);
-  for (const o of ts) {
-    const dd = o.pos.clone().sub(f.pos).setY(0).normalize();
-    dealHit(f, o, { dmg: 11 + _bfChain * 2, stun: 1.45, kb: dd.multiplyScalar(28).setY(12), gb: true, hs: 0.24, fx: 'blackflash', src: 'Black Flash' });
-  }
-  bumpStyle('blackflash');
-  bumpCombo(11 + _bfChain * 2);
-  return true;
-}
-
-/* ---------- Live Combo Style Rank (D -> SSS) ---------- */
-let styleScore = 0, styleKinds = new Set(), styleLastKind = '';
-const STYLE_TIERS = [
-  { t: 0,  r: 'D',   c: '#9aa4b2', bonus: 0 },
-  { t: 18, r: 'C',   c: '#5ad2ff', bonus: 0 },
-  { t: 38, r: 'B',   c: '#7cf29a', bonus: 5 },
-  { t: 62, r: 'A',   c: '#ffd34a', bonus: 10 },
-  { t: 92, r: 'S',   c: '#ff7b2a', bonus: 18 },
-  { t: 130, r: 'SS', c: '#ff3b5c', bonus: 28 },
-  { t: 175, r: 'SSS', c: '#d85cff', bonus: 45 }
-];
-function getStyleTier() {
-  let cur = STYLE_TIERS[0];
-  for (const st of STYLE_TIERS) if (styleScore >= st.t) cur = st;
-  return cur;
-}
-function bumpStyle(kind) {
-  const fresh = kind !== styleLastKind;
-  styleScore += fresh ? 14 : 6;
-  styleKinds.add(kind);
-  if (fresh && styleKinds.size >= 3) styleScore += 4;
-  styleLastKind = kind;
-  const st = getStyleTier(), el = $('comboRank');
-  if (el && comboN >= 2) {
-    el.textContent = st.r;
-    el.style.color = st.c;
-    el.style.borderColor = st.c;
-    el.classList.add('show');
-    el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
-  }
-}
-
 function updateWorldItemsAndFX(dt) {
   // Bobbing ground items
   for (const wi of worldItems.values()) {
@@ -5591,7 +4990,7 @@ function startGame(mode, opts = {}) {
   for (const k in G_adm) if (typeof G_adm[k] === 'boolean') G_adm[k] = false;
   if (G.gm === 'duel') duelReset(); else G.duel = null;
   if (G.gm === 'koth') kothReset(); else G.koth = null;
-  clearPickups(); clearCraters(); clearDomains(); clearWorldEvents(); tourneyReset(); populateWorldItems(); populateInteractiveWorld(); pickupTimer = 8; meteorTimer = 90; G.bossNext = (Settings.bossRaid && isAdmin()) ? nowS() + 3600 : 0;
+  clearPickups(); clearCraters(); clearDomains(); clearWorldEvents(); tourneyReset(); populateWorldItems(); pickupTimer = 8; meteorTimer = 90; G.bossNext = (Settings.bossRaid && isAdmin()) ? nowS() + 3600 : 0;
   if (G.mode === 'solo' || mode === 'host' || (mode === 'public' && Net.isHost)) { G_env.idx = (Math.random() * 3) | 0; setEnv(localEnvChoice(), true); }
   ensureQuests();
   G.session = { start: Date.now(), gm: G.gm, where: mode === 'training' ? 'Training' : G.mode === 'solo' ? 'Solo vs AI' : mode === 'public' ? 'Public Lobby' : 'Room ' + (Net.code || ''), res: null };
@@ -5614,14 +5013,14 @@ function startGame(mode, opts = {}) {
   $('roomBox').classList.toggle('hidden', G.mode === 'solo');
   $('btnCopyRoom').classList.toggle('hidden', mode === 'public');
   $('roomCode').textContent = Net.code || '----';
-  $('modeInfo').textContent = GM_NAMES[G.gm] + (mode === 'public' ? ` · Public #${Net.shard + 1}${Net.isHost ? ' (HOST · ' + (Net.conns.size + 1) + '/8)' : ''}` : '');
+  $('modeInfo').textContent = GM_NAMES[G.gm] + (mode === 'public' ? ` · Public Lobby #${Net.shard + 1}` : '');
   $('trainHint').classList.toggle('hidden', G.gm !== 'training'); syncTouch(); Ambient.sync(); closeChat(); $('chatLog').innerHTML = '';
   showBanner(mode === 'training' ? 'TRAINING · ESC FOR OPTIONS' : mode === 'solo' ? GM_NAMES[G.gm].toUpperCase() : mode === 'public' ? (Net.isHost ? 'PUBLIC LOBBY · YOU ARE HOST' : 'JOINED PUBLIC LOBBY') : mode === 'host' ? `ROOM ${Net.code}` : 'JOINED!', '#ffffff', 1.8);
   document.activeElement && document.activeElement.blur && document.activeElement.blur();
 }
 function backToMenu(msg) {
   recordSession(); endCine();
-  Net.leave(); clearWorld(); clearPickups(); clearCraters(); clearDomains(); clearWorldEvents(); clearInteractiveWorld(); tourneyReset(); G.frozen = false; G.duel = null; G.koth = null; kothVis.g.visible = false; G.gm = 'ffa'; Ambient.sync(); setEnv('noon');
+  Net.leave(); clearWorld(); clearPickups(); clearCraters(); clearDomains(); clearWorldEvents(); tourneyReset(); G.frozen = false; G.duel = null; G.koth = null; kothVis.g.visible = false; G.gm = 'ffa'; Ambient.sync(); setEnv('noon');
   G.mode = 'menu'; G.matchOver = false; syncTouch(); closeChat(); $('reticle').style.display = 'none'; $('adminModal').classList.add('hidden'); for (const k in G_adm) if (typeof G_adm[k] === 'boolean') G_adm[k] = false; G.paused = false; $('pause').classList.add('hidden'); $('deathScreen').classList.add('hidden'); toggleEmotes(false); showLeaderboard(false); lockRing.visible = false; resetArena(); startDemo(); demoT = 0;
   if (document.pointerLockElement) document.exitPointerLock();
   $('hud').classList.add('hidden'); $('title').classList.remove('hidden'); $('banner').style.opacity = 0;
@@ -5897,22 +5296,16 @@ $('btnSolo').onclick = () => { SFX.init(); setNetMsg(''); startGame('solo', { du
 let netBusy = false;
 let publicSearching = false;
 function endPublicSearch() { publicSearching = false; netBusy = false; $('btnPublic').textContent = 'PLAY PUBLIC LOBBY'; }
-function startPublicSearch(shardArg = null) {
+function startPublicSearch(shard = 0) {
   if (publicSearching) { Net.leave(); endPublicSearch(); setNetMsg('Search cancelled.'); return; }
-  if (netBusy) return;
-  const sel = $('pubShardSel') ? $('pubShardSel').value : 'auto';
-  const pinned = sel !== 'auto' && shardArg === null;
-  let shard = shardArg !== null ? shardArg : (pinned ? (+sel | 0) : 0);
-  if (!pinned && shardArg === null) {
-    try { const ds = JSON.parse(localStorage.getItem('cursedclash_deadShard') || 'null'); if (ds && ds.until > Date.now() && ds.s === shard && shard < PUBLIC_SHARDS - 1) shard++; } catch (_) { }
-  }
-  SFX.init(); netBusy = true; publicSearching = true;
-  $('btnPublic').textContent = '✕ CANCEL SEARCH'; setNetMsg(`Contacting Lobby #${shard + 1}…`);
+  try { const ds = JSON.parse(localStorage.getItem('cursedclash_deadShard') || 'null'); if (ds && ds.until > Date.now() && ds.s === shard && shard < PUBLIC_SHARDS - 1) shard++; } catch (_) { }
+  if (netBusy) return; SFX.init(); netBusy = true; publicSearching = true;
+  $('btnPublic').textContent = '✕ CANCEL SEARCH'; setNetMsg('Contacting the lobby server…');
   Net.status = t => { if (publicSearching) setNetMsg(t); };
   Net.publicLobby(role => { endPublicSearch(); Net.status = null; setNetMsg(''); startGame('public'); },
-    e => { endPublicSearch(); Net.leave(); setNetMsg(e.type === 'nopeer' ? 'PeerJS failed to load — check your connection.' : e.type === 'broker-timeout' ? "Can't reach the PeerJS lobby server (blocked network or ad-blocker?). Try another Lobby # or Host Room." : 'Could not join that public lobby. Try another Lobby # or Host Room.', true); }, 0, shard, pinned);
+    e => { endPublicSearch(); Net.leave(); setNetMsg(e.type === 'nopeer' ? 'PeerJS failed to load — check your connection.' : e.type === 'broker-timeout' ? "Can't reach the PeerJS lobby server (blocked network or ad-blocker?). Try again, or Host Room instead." : 'Could not get into a public lobby right now. Try again in a few seconds.', true); }, 0, shard);
 }
-$('btnPublic').onclick = () => startPublicSearch(null);
+$('btnPublic').onclick = () => startPublicSearch(0);
 $('btnHost').onclick = () => {
   if (netBusy) return; SFX.init(); netBusy = true; setNetMsg('Creating room…');
   Net.hostRoom(code => { netBusy = false; setNetMsg(''); startGame('host'); copyText(code); },
@@ -5935,33 +5328,17 @@ addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; cam
 /* ======================= COMBO / LOCK-ON / PAUSE / SETTINGS ======================= */
 let comboN = 0, comboT = 0, comboDmg = 0;
 function bumpCombo(dmg) {
-  comboDmg = (comboT > 0 ? comboDmg : 0) + (dmg || 0); comboN = comboT > 0 ? comboN + 1 : 1; comboT = 2.0;
-  if (G.me) bumpStyle((G.me.lastActionKind || 'm1') + (G.me.onGround ? '' : '_air'));
+  comboDmg = (comboT > 0 ? comboDmg : 0) + (dmg || 0); comboN = comboT > 0 ? comboN + 1 : 1; comboT = 1.8;
   if (comboN >= 2) { const el = $('combo'); $('comboN').textContent = comboN; $('comboDmg').textContent = Math.round(comboDmg) + ' DMG'; el.style.opacity = 1; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
 }
 function finalizeCombo() {
-  const st = getStyleTier();
-  if (st.bonus > 0 && G.me && comboN >= 4) {
-    Profiles.cur.coins = (Profiles.cur.coins || 0) + st.bonus; Profiles.save();
-    if (!G.me.awakened) G.me.meter = Math.min(100, (G.me.meter || 0) + Math.round(st.bonus * 0.4));
-    toast(`Style Rank ${st.r}! +${st.bonus} Coins`);
-  }
   if (comboN >= 3 && G.me) { const ms = G.me.ms, rec = loadBestCombos(); const cur = rec[ms] || { hits: 0, dmg: 0 }; let best = false;
     if (comboN > cur.hits) { cur.hits = comboN; best = true; } if (Math.round(comboDmg) > cur.dmg) { cur.dmg = Math.round(comboDmg); best = true; }
     if (best) { rec[ms] = cur; saveBestCombos(rec); toast('🔥 New best combo: ' + comboN + ' hits · ' + Math.round(comboDmg) + ' dmg'); } }
 }
 function loadBestCombos() { try { return JSON.parse(localStorage.getItem('cc2_bestcombo') || '{}') || {}; } catch (e) { return {}; } }
 function saveBestCombos(r) { try { localStorage.setItem('cc2_bestcombo', JSON.stringify(r)); } catch (e) {} }
-function updateCombo(dt) {
-  if (comboT > 0) {
-    comboT -= dt;
-    if (comboT <= 0) {
-      finalizeCombo(); $('combo').style.opacity = 0; comboN = 0; comboDmg = 0;
-      styleScore = 0; styleKinds.clear(); styleLastKind = '';
-      const rk = $('comboRank'); if (rk) rk.classList.remove('show');
-    }
-  }
-}
+function updateCombo(dt) { if (comboT > 0) { comboT -= dt; if (comboT <= 0) { finalizeCombo(); $('combo').style.opacity = 0; comboN = 0; comboDmg = 0; } } }
 const lockRing = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: 0xff4040, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 }));
 lockRing.rotation.x = -Math.PI / 2; lockRing.visible = false; scene.add(lockRing);
 function updateLockRing() {
@@ -6086,7 +5463,6 @@ function initSettingsUI() {
   const sens = $('setSens'), vol = $('setVol'), sh = $('setShadows'), sk = $('setShake'), low = $('setLow');
   const bindChk = (id, key, after) => { const el = $(id); el.checked = !!Settings[key]; el.onchange = () => { Settings[key] = el.checked; saveSettings(); after && after(); }; };
   bindChk('setFps', 'fps'); bindChk('setDmg', 'dmgNums'); bindChk('setKf', 'killfeed'); bindChk('setWeather', 'weather'); bindChk('setAmb', 'ambient', () => { SFX.init(); Ambient.sync(); }); bindChk('setTouch', 'touch', syncTouch); bindChk('setChatMute', 'chatMute'); bindChk('setCine', 'cine'); bindChk('setProf', 'profanity');
-  const auraSel = $('setAura'); if (auraSel) { auraSel.value = Settings.auraLevel || 'extreme'; auraSel.onchange = () => { Settings.auraLevel = auraSel.value; saveSettings(); }; }
   const sfx = $('setSfx'), fov = $('setFov'), tod = $('setTod');
   sfx.value = Settings.sfx; fov.value = Settings.fov; tod.value = Settings.tod;
   const upd2 = () => { $('setSfxV').textContent = Math.round(Settings.sfx * 100); $('setFovV').textContent = Settings.fov; };
@@ -6219,11 +5595,6 @@ function initFriendsUI() {
 
 /* ======================= UPDATE LOG ======================= */
 const CHANGELOG = [
-  { v: '4.6', title: '13 Unique EXTREME Auras, Public Lobby Fix & Original World Features', date: 'Dec 23, 2026', notes: [
-    '<b>13 Completely Unique EXTREME Emote Auras:</b> every single emote now has its own bespoke 3D aura architecture, lighting, camera pulse, particle choreography &amp; sound signature (Eclipse pillar, Honored One converging Red/Blue→Purple orbs, Final Boss 6-horn crown, Fit prism &amp; spotlights, Flex flame plumes &amp; seismic spikes, Victory laurel &amp; fireworks, Meditate 8-petal lotus &amp; prayer beads, Taunt X-slashes &amp; saw ring, Wait clockwork gears &amp; star glint, Laugh neon rings, Bow sakura petals &amp; ripples, Wave helix, Sit paper lanterns). Choose <b>EXTREME / Normal / Lite</b> in Settings.',
-    '<b>Public Lobby &amp; Host Loop Fixed:</b> stopped hosts from stepping down or flickering "Connecting to public lobby" on signaling blips, protected active WebRTC DataChannels from signaling drops, destroyed old peers immediately to prevent ghost IDs, added a <b>Lobby #1–#5 picker</b>, capped migration retries, raised heartbeat timeout to 15s, and added global chat backoff.',
-    '<b>Original New World &amp; Combat Features:</b> smashable <b>Supply Crates</b> (Ramen Bowl heals, coins, or surprise items), bursting <b>Street Fire Hydrants</b> (4.6s water geysers for aerial combos), dynamic <b>Anti-Gravity Shift Zones</b> (moon gravity domes), <b>Black Flash Sweet-Spot Timing Ring</b> (LMB/Dash on finisher for Black Flash chains!), <b>Combo Style Rank (D → SSS)</b>, and high-knockback tumble spins with ground skid dust.'
-  ] },
   { v: '4.5', title: 'Aura Overhaul, Crowbar, Funny Pickups & Balance', date: 'Dec 23, 2026', notes: [
     '<b>Emote Fixes &amp; JJS-Style Auras:</b> fixed arm clipping &amp; duplicate bow emote, clean full-limb pose reset on cancel/interrupt, and massive multi-layer auras with floor sigils, counter-rotating rings, lightning streaks, point lighting, and FOV/shake pulses that fade out cleanly.',
     '<b>Floor Flickering Fixed &amp; Huge FPS Boost:</b> staggered floor decals with polygonOffset, tuned shadow bias &amp; camera depth range, 2-draw-call InstancedMesh particle pool, cached cape geometries, and fast alive-block collision caching.',
@@ -7552,13 +6923,12 @@ async function receive(m) {
   if (m.t === 'c' && !hit(n, 'mute') && !hit(n, 'ban') && (!m.clan || m.clan === Profiles.cur.clan)) line((m.clan ? '(clan) ' : '') + (role ? '[' + role + '] ' : '') + (p.cl ? '<' + String(p.cl).slice(0, 5) + '> ' : '') + n + ': ' + cleanText(String(m.x).slice(0, 200)));
   draw();
 }
-let hubBackoff = 4000;
 function connect() {
   if (typeof Peer === 'undefined') return;
   const ID = 'cursedclash-global-v1', host = new Peer(ID, PEER_OPTS(0));
-  const again = () => { if (hub) { try { hub.destroy(); } catch (_) { } hub = null; up = null; conns.clear(); hubBackoff = Math.min(45000, Math.round(hubBackoff * 1.5)); setTimeout(connect, hubBackoff + Math.random() * 2500); } };
+  const again = () => { if (hub) { hub.destroy(); hub = null; up = null; conns.clear(); setTimeout(connect, 2000 + Math.random() * 3000); } };
   hub = host;
-  host.on('open', () => { hubBackoff = 4000; host.on('connection', c => { conns.add(c); c.on('data', m => { for (const o of conns) if (o !== c && o.open) o.send(m); receive(m); }); c.on('close', () => conns.delete(c)); }); });
+  host.on('open', () => host.on('connection', c => { conns.add(c); c.on('data', m => { for (const o of conns) if (o !== c && o.open) o.send(m); receive(m); }); c.on('close', () => conns.delete(c)); }));
   host.on('error', e => {
     if (e.type !== 'unavailable-id') return again();
     host.destroy(); const me = hub = new Peer(PEER_OPTS(0));
