@@ -302,7 +302,7 @@ textarea{width:100%;height:70px;resize:none;font-family:Consolas,monospace;font-
 #emoteMenu{display:block;width:0;height:0}#emoteMenu .btn{position:absolute;transform:translate(-50%,-50%);width:max-content;padding:9px 10px;font-size:12px;border-radius:20px}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
-<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
+</head>
 <body>
 <div id="loading">
   <div class="ldLogo">CURSED CLASH</div>
@@ -955,8 +955,8 @@ const Backups = {
 
 /* ======================= SETTINGS & DIFFICULTY ======================= */
 const SET_KEY = 'cursedclash_settings_v1';
-const DEFAULT_KEYS = { lockon: 'KeyX', chat: 'KeyT', forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD', jump: 'Space', dash: 'KeyQ', block: 'KeyF', pickup: 'KeyE', throwItem: 'KeyR', dropItem: 'KeyZ', ab1: 'Digit1', ab2: 'Digit2', ab3: 'Digit3', ab4: 'Digit4', awaken: 'KeyG', domain: 'KeyV', emote: 'KeyB', scores: 'Tab', freecam: 'KeyC' };
-const KEY_LABELS = { lockon: 'Lock-on target', chat: 'Chat', forward: 'Move forward', back: 'Move back', left: 'Move left', right: 'Move right', jump: 'Jump / Wall-Run', dash: 'Dash', block: 'Block / Parry', pickup: 'Pick up / Swap item', throwItem: 'Throw / Item special', dropItem: 'Drop item', ab1: 'Ability 1', ab2: 'Ability 2', ab3: 'Ability 3', ab4: 'Ability 4', awaken: 'Awakening', domain: 'Domain Expansion', emote: 'Emote menu', scores: 'Leaderboard', freecam: 'Free Cam (spectate)' };
+const DEFAULT_KEYS = { lockon: 'KeyX', chat: 'KeyT', forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD', jump: 'Space', dash: 'KeyQ', block: 'KeyF', pickup: 'KeyE', throwItem: 'KeyR', dropItem: 'KeyZ', ab1: 'Digit1', ab2: 'Digit2', ab3: 'Digit3', ab4: 'Digit4', awaken: 'KeyG', domain: 'KeyV', special: 'KeyH', emote: 'KeyB', scores: 'Tab', freecam: 'KeyC' };
+const KEY_LABELS = { lockon: 'Lock-on target', chat: 'Chat', forward: 'Move forward', back: 'Move back', left: 'Move left', right: 'Move right', jump: 'Jump / Wall-Run', dash: 'Dash', block: 'Block / Parry', pickup: 'Pick up / Swap item', throwItem: 'Throw / Item special', dropItem: 'Drop item', ab1: 'Ability 1', ab2: 'Ability 2', ab3: 'Ability 3', ab4: 'Ability 4', awaken: 'Awakening', domain: 'Domain Expansion', special: 'Character Special (Boogie Woogie, etc.)', emote: 'Emote menu', scores: 'Leaderboard', freecam: 'Free Cam (spectate)' };
 const Settings = Object.assign({ sens: 1, vol: 0.8, sfx: 0.9, shadows: true, shake: true, diff: 'easy', low: false, fov: 70, fps: false, dmgNums: true, killfeed: true, weather: true, tod: 'auto', ambient: false, chatMute: false, profanity: true, touch: ('ontouchstart' in window) && !matchMedia('(pointer: fine)').matches, bossRaid: false, gmode: 'ffa', cine: true, cursedMix: false, healOnKill: false, swapPenalty: false, allowLoadouts: false, map: 'city', auraLevel: 'extreme' }, (() => { try { return JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) { return {}; } })());
 function saveSettings() { try { localStorage.setItem(SET_KEY, JSON.stringify(Settings)); } catch (e) { } }
 const DIFF = {
@@ -1205,6 +1205,7 @@ const SFX = {
       case 'ramen': [523, 659, 784].forEach((f, i) => setTimeout(() => this.ctx && this.tone(0.2, 'sine', f, f * 1.1, 0.14 * v), i * 60)); break;
       case 'gravzone': this.tone(0.55, 'sine', 180, 420, 0.15 * v); this.tone(0.45, 'triangle', 360, 140, 0.09 * v); break;
       case 'truebf': this.noise(0.32, 'highpass', 1200, 6200, 0.42 * v); this.tone(0.38, 'sawtooth', 140, 38, 0.48 * v); this.tone(0.26, 'square', 880, 180, 0.22 * v); break;
+      case 'clap': this.noise(0.06, 'bandpass', 1800, 3600, 0.65 * v); this.tone(0.07, 'triangle', 680, 220, 0.35 * v); this.tone(0.09, 'sine', 1400, 920, 0.2 * v); break;
     }
   }
 };
@@ -1340,7 +1341,7 @@ const ZONES = [
   { n: 'SHRINE & PARK', t: p => p.x < -46 },
   { n: 'THE CROSSING', t: () => true }
 ];
-const zoneOf = p => ZONES.find(z => z.t(p)).n;
+const zoneOf = p => (currentMap === 'city' && Math.abs(p.z + 100) < 20 && Math.abs(p.x) < 58) ? 'SHIBUYA SUBWAY · B2F' : ZONES.find(z => z.t(p)).n;
 
 /* ======================= WORLD: PAD RINGS, SPEED TILES, PICKUPS, WEATHER, METEORS ======================= */
 for (const pd of PADS) {
@@ -2491,7 +2492,20 @@ function poseTarget(f) {
     case 'victory': { const s = Math.sin(t * 6); P.ra = [-0.18, 0, -2.72]; P.la = [-0.1, 0, 0.65 + s * 0.12]; P.hx = -0.24; P.rigY = Math.max(0, s) * 0.38; P.bz = s * 0.05; break; }
     case 'meditate': P.rigY = -0.78 + Math.sin(t * 2.2) * 0.18; P.ll = -1.3; P.rl = -1.3; P.la = [-0.88, 0, 0.56]; P.ra = [-0.88, 0, -0.56]; P.bx = 0.04; P.hx = 0.08; P.rigX = 0; break;
     case 'laugh': { const s = Math.sin(t * 22); P.bx = -0.24 + s * 0.08; P.hx = -0.34 + s * 0.1; P.la = [-0.28, 0, 0.58 + s * 0.1]; P.ra = [-1.2, 0, -0.38]; break; }
-    case 'flex': { const s = Math.abs(Math.sin(t * 4.5)); P.la = [-0.35, 0, 1.48 + s * 0.28]; P.ra = [-0.35, 0, -1.48 - s * 0.28]; P.bx = -0.1; P.hx = -0.15; P.rigY = s * 0.06; break; }
+    case 'flex': { const s = Math.abs(Math.sin(t * 2.6)); P.la = [-0.35, 0, 1.48 + s * 0.24]; P.ra = [-0.35, 0, -1.48 - s * 0.24]; P.bx = -0.1; P.hx = -0.15; P.rigY = s * 0.05; break; }
+    case 'cursedwalk': { const w = f.walking ? Math.sin(t * 4.4) * 0.52 : 0; const sw = f.walking ? Math.sin(t * 4.4) * 0.14 : Math.sin(t * 1.4) * 0.05; P.la = [0.34 - sw, 0, 0.36]; P.ra = [0.34 + sw, 0, -0.36]; P.ll = w; P.rl = -w; P.bx = -0.16; P.by = f.walking ? Math.sin(t * 4.4) * 0.07 : 0; P.hx = 0.2; P.hz = Math.sin(t * 1.2) * 0.06; P.rigY = f.walking ? Math.abs(Math.cos(t * 4.4)) * 0.08 : Math.sin(t * 1.3) * 0.05; break; }
+    case 'shadowclone': { const s = Math.sin(t * 1.8) * 0.05; P.la = [-1.05 + s, 0, 0.62]; P.ra = [-1.05 - s, 0, -0.62]; P.bx = 0.12; P.hx = 0.08; P.ll = -0.22; P.rl = 0.22; break; }
+    case 'zenith': { const p = Math.sin(t * 1.6); P.rigY = 0.85 + p * 0.18; P.la = [-0.25, 0, 1.15 + p * 0.06]; P.ra = [-0.25, 0, -1.15 - p * 0.06]; P.hx = -0.32; P.rl = -0.28; P.ll = 0.12; P.bx = -0.06; break; }
+    case 'frostthrone': { const p = Math.sin(t * 1.5) * 0.04; P.rigY = -0.45 + p; P.ll = -0.85; P.rl = -0.85; P.la = [-0.52, 0, 0.72]; P.ra = [-0.52, 0, -0.72]; P.bx = -0.1; P.hx = 0.12; break; }
+    case 'crimsonrain': { const p = Math.sin(t * 1.4) * 0.05; P.la = [0.18, 0, 0.42 + p]; P.ra = [-0.82, 0, -0.48]; P.hx = -0.26; P.bx = -0.08; P.ll = -0.08; P.rl = 0.08; break; }
+    case 'lightninggod': { const p = Math.sin(t * 1.8); P.rigY = 0.48 + p * 0.14; P.la = [-0.4, 0, 1.32]; P.ra = [-0.4, 0, -1.32]; P.hx = -0.18; P.rl = -0.2; P.ll = 0.14; break; }
+    case 'sakuradrift': { const p = Math.sin(t * 1.5); P.la = [-0.35 + p * 0.08, 0, 0.78]; P.ra = [-0.65 - p * 0.08, 0, -0.58]; P.hx = -0.12; P.hz = 0.12; P.bx = -0.05; break; }
+    case 'royalcape': { P.la = [0.2, 0, 0.56]; P.ra = [-0.72, 0, -0.22]; P.bx = -0.14; P.by = 0.35; P.hy = -0.3; P.hx = 0.06; break; }
+    case 'phantomfloat': { const p = Math.sin(t * 1.7); P.rigY = 0.92 + p * 0.2; P.la = [-0.9, 0, -0.48]; P.ra = [-0.9, 0, 0.48]; P.ll = -0.28; P.rl = -0.52; P.bx = 0.08; P.hx = 0.16; break; }
+    case 'goldengod': { const p = Math.sin(t * 1.5); P.rigY = 0.72 + p * 0.16; P.la = [-0.15, 0, 1.48]; P.ra = [-0.15, 0, -1.48]; P.hx = -0.28; P.bx = -0.08; P.ll = 0.08; P.rl = -0.24; break; }
+    case 'voidgaze': { const p = Math.sin(t * 1.4) * 0.05; P.la = [0.26, 0, 0.22]; P.ra = [0.26, 0, -0.22]; P.bx = 0.08 + p; P.hx = 0.24; P.hz = -0.12; break; }
+    case 'thunderclap': { const p = Math.sin(t * 2.0) * 0.08; P.la = [-0.82 + p, 0, 0.88]; P.ra = [-0.82 - p, 0, -0.88]; P.ll = -0.26; P.rl = 0.26; P.bx = 0.06; P.hx = -0.08; break; }
+    case 'coffee': { const sip = Math.max(0, Math.sin(t * 1.1)); P.ra = [-1.05 - sip * 0.35, 0, -0.16]; P.la = [0.14, 0, 0.24]; P.hx = 0.06 - sip * 0.12; P.bx = -0.04; break; }
     case 'slip': { const s = Math.sin(t * 20); P.rigX = -1.15; P.rigZ = s * 0.25; P.la = [-2.4, 0, 0.95]; P.ra = [-2.4, 0, -0.95]; P.ll = -0.8; P.rl = 0.4; P.rigY = 0.45; break; }
     case 'item_swing': { const k = env(t, 0.05, 0.18, 0.14); P.ra = [-2.1 + k * 2.5, 0, -0.38 - (1 - k) * 0.35]; P.la = [-0.55, 0, 0.42]; P.by = 0.5 - k * 1.15; P.bx = 0.16 * k; P.ll = -0.25; P.rl = 0.28; break; }
     case 'item_heavy': { const k = clamp(t / 0.36, 0, 1), sw = k < 0.55 ? k / 0.55 : 1; P.ra = k < 0.55 ? [-2.7 * sw, 0, -0.32] : [-2.7 + (k - 0.55) / 0.45 * 3.1, 0, -0.26]; P.la = k < 0.55 ? [-2.3 * sw, 0, 0.34] : [-2.3 + (k - 0.55) / 0.45 * 2.5, 0, 0.3]; P.bx = k < 0.55 ? -0.22 * sw : 0.38 * ((k - 0.55) / 0.45); break; }
@@ -2938,6 +2952,116 @@ function doM1(f, it) {
       if (air && step === 4) f.vel.y = -13;
     }]]
   });
+}
+/* ======================= JJS CHARACTER SPECIAL ABILITIES (Key H) ======================= */
+const CHAR_SPECIALS = {
+  boogie:     { n: 'Boogie Woogie',    i: '👏', cd: 4.0, c: 0xffd23a },
+  honored:    { n: 'Limitless Warp',   i: '🔵', cd: 5.0, c: 0x4cc9ff },
+  king:       { n: 'Dismantle Snap',   i: '🔪', cd: 4.2, c: 0xff3b5c },
+  vessel:     { n: 'Manji Feint',      i: '👊', cd: 4.5, c: 0xff6b35 },
+  shadows:    { n: 'Shadow Step',      i: '🌑', cd: 4.8, c: 0x7b2cff },
+  flame:      { n: 'Ember Blink',      i: '🔥', cd: 4.5, c: 0xff5a1a },
+  gravity:    { n: 'Gravity Flip',     i: '🌀', cd: 5.2, c: 0x9b5cff },
+  frost:      { n: 'Ice Glide',        i: '❄️', cd: 4.4, c: 0x8ae8ff },
+  blood:      { n: 'Convergence',      i: '🩸', cd: 6.0, c: 0xd91a3c },
+  projection: { n: 'Frame Dash',       i: '🎞️', cd: 3.8, c: 0xcfe8ff },
+  gambler:    { n: 'Shutter Step',     i: '🎰', cd: 4.8, c: 0x4aff8c },
+  reaper:     { n: 'Soul Reap',        i: '💀', cd: 5.5, c: 0x9b4dff },
+  tempest:    { n: 'Static Step',      i: '⚡', cd: 4.2, c: 0x7ef0ff },
+  soul:       { n: 'Flesh Morph',      i: '🖐️', cd: 4.6, c: 0x7a9cff },
+  stone:      { n: 'Rock Launch',      i: '🪨', cd: 5.0, c: 0xd4a373 },
+  gale:       { n: 'Updraft',          i: '🌪️', cd: 4.2, c: 0x9bffcf },
+  venom:      { n: 'Spore Puff',       i: '☠️', cd: 4.8, c: 0x90ee3a },
+  omega:      { n: 'Omega Blink',      i: '👑', cd: 3.0, c: 0xffd34a }
+};
+function doCharSpecial(f) {
+  if (!f || !f.alive || (f.spCd || 0) > 0 || f.stunT > 0.25) return;
+  const sp = CHAR_SPECIALS[f.ms] || CHAR_SPECIALS.vessel;
+  f.spCd = sp.cd; f.spMax = sp.cd;
+  const fw = viewFwd(f).setY(0).normalize();
+  const aim = findAim(f, 34, 0.35);
+  const tgt = aim.o || nearestEnemy(f, 30);
+
+  if (f.ms === 'boogie') {
+    // TODO's iconic BOOGIE WOOGIE (Clap position swap!)
+    SFX.play('clap', f.pos);
+    let swapped = false;
+    if (tgt && tgt.alive) {
+      const myOld = f.pos.clone(), theirOld = tgt.pos.clone();
+      f.pos.copy(theirOld); tgt.pos.copy(myOld);
+      f.yaw = yawFromDir(myOld.clone().sub(theirOld).setY(0).normalize());
+      if (tgt.kind !== 'remote') {
+        tgt.vel.set(0, Math.max(tgt.vel.y, 4), 0); tgt.stunT = Math.max(tgt.stunT, 0.35);
+      } else Net.send({ t: 'sp_swap', to: tgt.id, p: arr(myOld), by: f.id });
+      fxRing(myOld.clone().add(V(0, 1.8, 0)), 0xffd23a, 0.4, 5.2, 0.35);
+      fxRing(theirOld.clone().add(V(0, 1.8, 0)), 0xffffff, 0.4, 5.2, 0.35);
+      burst(myOld.clone().add(V(0, 1.8, 0)), 0xffd23a, 14, 10, 0.22, 0.45);
+      burst(theirOld.clone().add(V(0, 1.8, 0)), 0x7ef0ff, 14, 10, 0.22, 0.45);
+      swapped = true;
+      if (f.kind === 'local') { impactFrame(0.06, '#ffd23a'); _emoteFovPulse = Math.max(_emoteFovPulse, 7.5); addShake(0.45); showBanner('👏 BOOGIE WOOGIE!', '#ffd23a', 0.9); bumpStyle('boogie'); }
+    } else {
+      // Fallback like real JJS: swap with the nearest grounded item!
+      let bestIt = null, bd = 26;
+      for (const wi of worldItems.values()) { const d = wi.pos.distanceTo(f.pos); if (d > 2 && d < bd) { bd = d; bestIt = wi; } }
+      if (bestIt) {
+        const myOld = f.pos.clone(), itOld = bestIt.pos.clone();
+        f.pos.copy(itOld); bestIt.pos.copy(myOld); bestIt.g.position.copy(myOld); bestIt.settled = false; bestIt.vel.set(0, 2, 0);
+        fxRing(myOld.clone().add(V(0, 1.5, 0)), 0xffd23a, 0.4, 4.2, 0.3);
+        fxRing(itOld.clone().add(V(0, 1.5, 0)), 0xffffff, 0.4, 4.2, 0.3);
+        if (f.kind === 'local') showBanner('👏 ITEM SWAP!', '#ffd23a', 0.8);
+      } else {
+        // Short feint clap!
+        fxRing(f.pos.clone().add(V(0, 2.0, 0)), 0xffd23a, 0.3, 4.0, 0.28);
+        if (f.kind === 'local') toast('👏 Clap feint! (No target in range)');
+      }
+    }
+    return;
+  }
+
+  // Other iconic JJS character specials!
+  if (f.ms === 'honored' || f.ms === 'shadows' || f.ms === 'omega') {
+    const dest = tgt && tgt.alive ? tgt.pos.clone().addScaledVector(dirFromYaw(tgt.yaw), -3.2) : f.pos.clone().addScaledVector(fw, 14);
+    dest.x = clamp(dest.x, -ARENA + 2, ARENA - 2); dest.z = clamp(dest.z, -ARENA + 2, ARENA - 2);
+    fxRing(f.pos.clone().add(V(0, 1.6, 0)), sp.c, 0.5, 4.6, 0.35);
+    f.pos.copy(dest); f.iframeT = Math.max(f.iframeT, 0.28);
+    if (tgt) f.yaw = yawFromDir(tgt.pos.clone().sub(f.pos).setY(0).normalize());
+    fxRing(dest.clone().add(V(0, 1.6, 0)), sp.c, 0.5, 5.2, 0.38); SFX.play('teleport', dest);
+    if (f.kind === 'local') { _emoteFovPulse = Math.max(_emoteFovPulse, 6.5); showBanner(sp.i + ' ' + sp.n.toUpperCase(), '#' + sp.c.toString(16).padStart(6, '0'), 0.8); }
+  } else if (f.ms === 'king') {
+    const p = chest(f).addScaledVector(fw, 3.5);
+    SFX.play('slash', p); fxRing(p, 0xff3b5c, 0.5, 5.5, 0.28, true, f.yaw);
+    for (const o of targetsInCone(f, 11, 0.45)) dealHit(f, o, { dmg: 6, stun: 0.45, kb: fw.clone().multiplyScalar(10).setY(3), hs: 0.08, fx: 'slash', src: 'Dismantle Snap' });
+  } else if (f.ms === 'vessel' || f.ms === 'soul') {
+    f.vel.set(fw.x * 24, Math.max(f.vel.y, 4), fw.z * 24); f.iframeT = Math.max(f.iframeT, 0.25); SFX.play('whoosh', f.pos);
+    for (const o of targetsInCone(f, 5.5, 0.2)) dealHit(f, o, { dmg: 6.5, stun: 0.7, kb: fw.clone().multiplyScalar(14).setY(6), hs: 0.1, fx: 'heavy', src: sp.n });
+  } else if (f.ms === 'gravity' || f.ms === 'stone') {
+    SFX.play('boom', f.pos); fxRing(f.pos.clone().add(V(0, 0.3, 0)), sp.c, 0.6, 8.5, 0.45);
+    if (f.ms === 'stone') { f.vel.y = 22; f.onGround = false; }
+    for (const o of targetsInSphere(f, chest(f), 8.0)) dealHit(f, o, { dmg: 5, stun: 0.85, kb: outward(f.pos, o, 6, 18), hs: 0.08, fx: 'heavy', src: sp.n, float: 1.0 });
+  } else if (f.ms === 'blood') {
+    f.buffT = Math.max(f.buffT || 0, 4.5); SFX.play('charge', f.pos);
+    burst(chest(f), 0xd91a3c, 16, 8, 0.22, 0.55, { up: 4 });
+    if (f.kind === 'local') showBanner('🩸 CONVERGENCE (+DMG)', '#ff3b5c', 1.0);
+  } else if (f.ms === 'gambler') {
+    f.meter = Math.min(100, (f.meter || 0) + 10); f.iframeT = Math.max(f.iframeT, 0.32);
+    f.vel.set(fw.x * 18, 8, fw.z * 18); f.onGround = false; SFX.play('pickup', f.pos);
+    if (f.kind === 'local') showBanner('🎰 +10% METER', '#4aff8c', 0.85);
+  } else if (f.ms === 'reaper') {
+    f.vel.set(fw.x * 22, 2, fw.z * 22); SFX.play('slash', f.pos);
+    const ts = targetsInCone(f, 6.2, 0.25);
+    for (const o of ts) { dealHit(f, o, { dmg: 7, stun: 0.6, kb: fw.clone().multiplyScalar(10).setY(4), hs: 0.1, fx: 'hit', src: 'Soul Reap' }); f.hp = Math.min(f.maxHp, f.hp + 7); }
+  } else if (f.ms === 'gale') {
+    f.vel.set(fw.x * 14, 24, fw.z * 14); f.onGround = false; SFX.play('whoosh', f.pos);
+    fxRing(f.pos.clone().add(V(0, 0.2, 0)), sp.c, 0.5, 5.2, 0.38);
+  } else {
+    // flame / frost / projection / tempest / venom
+    if (f.ms === 'projection' && !Settings.low) for (let i = 0; i < 3; i++) fxGhost(f, 0xbfe8ff, 0.35, 0.5);
+    const mult = f.ms === 'venom' ? -18 : 26;
+    f.vel.set(fw.x * mult, 6, fw.z * mult); f.iframeT = Math.max(f.iframeT, 0.26); SFX.play('whoosh', f.pos);
+    fxRing(f.pos.clone().add(V(0, 0.4, 0)), sp.c, 0.4, 4.8, 0.35);
+    for (const o of targetsInSphere(f, chest(f), 5.6)) dealHit(f, o, { dmg: 4.5, stun: 0.55, kb: outward(f.pos, o, 11, 5), slow: f.ms === 'frost' ? 2.5 : 0, hs: 0.06, fx: 'hit', src: sp.n });
+  }
+  if (f.kind === 'local') bumpStyle('special');
 }
 function doAwaken(f) {
   f.awakened = true; f.awakeT = 25; f.meter = 100; f.hp = Math.min(f.maxHp, f.hp + 15); f.iframeT = 1.0; f.lastActionKind = 'awk'; f.curSrc = MOVESETS[f.ms].awk.n; if (f.kind === 'local') questEvent('awaken');
@@ -3695,7 +3819,7 @@ function simFighter(f, dt, it) {
       if (o) { playFx('strike', { p: arr(o.pos) }); dealHit(f, o, { dmg: 3, stun: 0.35, kb: V(0, 4, 0), hs: 0.03, fx: 'zaphit', src: 'Supercell', nocrit: true }); } }
   }
   if (f.awakened && f.ms === 'gambler' && f.alive) f.hp = Math.min(f.maxHp, f.hp + 3.5 * dt);
-  f.dashCd = Math.max(0, f.dashCd - dt); f.m1Cd = Math.max(0, f.m1Cd - dt); f.stunT = Math.max(0, f.stunT - dt);
+  f.dashCd = Math.max(0, f.dashCd - dt); f.spCd = Math.max(0, (f.spCd || 0) - dt); f.m1Cd = Math.max(0, f.m1Cd - dt); f.stunT = Math.max(0, f.stunT - dt);
   f.iframeT = Math.max(0, f.iframeT - dt); f.counterT = Math.max(0, f.counterT - dt); f.comboTimer += dt; f.techWindow = Math.max(0, (f.techWindow || 0) - dt);
   if (f.awakened) { f.awakeT -= dt; f.meter = Math.max(0, f.awakeT / 25 * 100); if (f.awakeT <= 0) { f.awakened = false; f.meter = 0; if (f.kind === 'local') buildAbilityBar(); } }
   if (!f.alive) {
@@ -3726,7 +3850,7 @@ function simFighter(f, dt, it) {
   if (f.onGround) f.dj = false;
   if (it.jump && !f.jumpHeld && !f.onGround && !f.dj && f.stunT <= 0 && !f.action && f.kind === 'local') { f.vel.y = 14; f.dj = true; burst(f.pos.clone(), 0xffffff, 10, 4, 0.15, 0.4); }
   f.jumpHeld = it.jump;
-  const mv = f.action && f.action.emote && f.action.move ? it.move.clone().multiplyScalar(0.3) : it.move;
+  const mv = f.action && f.action.emote && f.action.move ? it.move.clone().multiplyScalar(f.anim === 'cursedwalk' ? 0.42 : 0.3) : it.move;
   const free = f.stunT <= 0 && (!f.action || f.action.move);
   if (free) {
     const sp = f.blocking ? speed * 0.35 : speed;
@@ -3890,7 +4014,7 @@ const Net = {
     else if (this.host && this.host.open) { try { this.host.send(m); } catch (e) { } }
   },
   relay(m, from) { for (const c of this.conns.values()) if (c !== from && c.open) { try { c.send(m); } catch (e) { } } },
-  _destroyPeer(p) { if (!p) return; try { p.removeAllListeners && p.removeAllListeners(); } catch (_) { } try { !p.destroyed && p.destroy(); } catch (_) { } },
+  _destroyPeer(p) { if (!p) return; try { !p.destroyed && p.destroy(); } catch (_) { } },
   _clearDeadShard() { try { localStorage.removeItem('cursedclash_deadShard'); } catch (_) { } },
   _sendWelcome(conn) {
     const isSpec = G.gm === 'duel' && combatants().length >= 2;
@@ -3932,7 +4056,16 @@ const Net = {
       conn.on('error', () => this.dropConn(conn));
     });
     const keepAlive = () => {
-      if (gen !== this._gen || !this.online || !this.isHost || this.peer !== peer || peer.destroyed || !peer.disconnected) return;
+      if (gen !== this._gen || !this.online || !this.isHost || this.peer !== peer) return;
+      if (peer.destroyed) {
+        if (this.isPublic && this.wantPublic) {
+          // Broker killed our signaling socket; keep existing DataChannels and quietly re-register ID
+          this._pubLock = false;
+          this._recTimer = setTimeout(() => { if (this.isHost && this.isPublic && this.wantPublic) { const np = new Peer(this.lobbyId(this.shard), PEER_OPTS(1)); np.on('open', id => { if (this.isHost && this.isPublic) { this.peer = np; this.id = id; this.attachHost(np, this._gen); } else this._destroyPeer(np); }); np.on('error', () => this._destroyPeer(np)); } }, 3500);
+        }
+        return;
+      }
+      if (!peer.disconnected) return;
       recAttempt++;
       const delay = Math.min(12000, 2500 + recAttempt * 1800);
       try { peer.reconnect(); } catch (e) { }
@@ -4008,9 +4141,9 @@ const Net = {
       this._destroyPeer(peer);
       if (!this.wantPublic) { this._pubLock = false; return; }
       const n = (this.shardFails[shard] = (this.shardFails[shard] || 0) + 1);
-      if (!this.migrating && !this.pinnedShard && (e.type === 'full' || n >= 2) && shard < PUBLIC_SHARDS - 1) {
+      if (!this.pinnedShard && (e.type === 'full' || n >= 2) && shard < PUBLIC_SHARDS - 1) {
         if (e.type !== 'full') { try { localStorage.setItem('cursedclash_deadShard', JSON.stringify({ s: shard, until: Date.now() + 90000 })); } catch (_) { } }
-        this.setStatus(e.type === 'full' ? `Lobby #${shard + 1} is full — trying #${shard + 2}…` : `Lobby #${shard + 1} unreachable — trying #${shard + 2}…`);
+        if (!this.migrating) this.setStatus(e.type === 'full' ? `Lobby #${shard + 1} is full — trying #${shard + 2}…` : `Lobby #${shard + 1} unreachable — trying #${shard + 2}…`);
         clearTimeout(this.retryTimer);
         this.retryTimer = setTimeout(() => this.publicLobby(onReady, onErr, attempt + 1, shard + 1, false), 350);
         return;
@@ -4021,22 +4154,23 @@ const Net = {
     peer.on('open', id => {
       if (gen !== this._gen || !this.wantPublic) { fail({ type: 'cancelled' }); return; }
       const conn = peer.connect(this.lobbyId(shard), { reliable: true, serialization: 'json' });
-      let full = false;
+      let full = false, accepted = false;
+      const handleFirst = m => {
+        if (accepted || gen !== this._gen) return;
+        if (m && m.t === 'full') { accepted = true; full = true; fail({ type: 'full' }); return; }
+        accepted = true; done = true; clearTimeout(to); clearTimeout(wt);
+        this._pubLock = false; this._clearDeadShard();
+        this.peer = peer; this.id = id; this.host = conn; conn._seen = performance.now();
+        this.online = true; this.isHost = false; this.code = 'PUBLIC'; this.welcomed = false; this.shardFails = {}; this.migrating = false;
+        onReady('client');
+        this.onData(m, conn);
+      };
+      conn.on('data', m => { if (!accepted) handleFirst(m); else if (done && this.host === conn) this.onData(m, conn); });
       conn.on('open', () => {
-        if (gen !== this._gen || done) return;
-        wt = setTimeout(() => fail({ type: 'no-welcome' }), 6000);
-        conn.once('data', m => {
-          clearTimeout(wt); if (done || gen !== this._gen) return;
-          if (m && m.t === 'full') { full = true; fail({ type: 'full' }); return; }
-          done = true; clearTimeout(to);
-          this._pubLock = false; this._clearDeadShard();
-          this.peer = peer; this.id = id; this.host = conn; conn._seen = performance.now();
-          this.online = true; this.isHost = false; this.code = 'PUBLIC'; this.welcomed = false; this.shardFails = {}; this.migrating = false;
-          onReady('client');
-          this.onData(m, conn);
-        });
+        if (gen !== this._gen || done || accepted) return;
+        try { conn.send({ t: 'hb' }); } catch (_) { }
+        wt = setTimeout(() => fail({ type: 'no-welcome' }), 7000);
       });
-      conn.on('data', m => { if (done && this.host === conn) this.onData(m, conn); });
       conn.on('close', () => { if (done && this.host === conn) this.onHostLost(); else if (!full) fail({ type: 'conn-closed' }); });
       conn.on('error', () => { if (!done) fail({ type: 'conn' }); else if (this.host === conn) this.onHostLost(); });
     });
@@ -4058,13 +4192,13 @@ const Net = {
     }
     clearTimeout(this.retryTimer);
     const delay = Math.min(4500, 900 + attempt * 500 + Math.random() * 600);
-    this.setStatus(`${e && e.type === 'broker-timeout' ? 'Lobby server is slow to answer' : 'Lobby busy'} — retrying (${attempt + 2}/${maxAttempts + 1})…`);
+    if (!this.migrating) this.setStatus(`${e && e.type === 'broker-timeout' ? 'Lobby server is slow to answer' : 'Lobby busy'} — retrying (${attempt + 2}/${maxAttempts + 1})…`);
     this.retryTimer = setTimeout(() => this.publicLobby(onReady, onErr, attempt + 1, shard, this.pinnedShard), delay);
   },
   // Host vanished: tear down immediately so IDs don't collide, then elect a new host cleanly
   onHostLost() {
     if (this.isHost) return; // host must NEVER think it lost itself
-    if (!this.isPublic || !this.wantPublic) { if (this.online) backToMenu('Disconnected from host.'); return; }
+    if (!this.isPublic || !this.wantPublic) { if (this.online) backToMenu('Room closed by host.'); return; }
     this.beginMigration();
   },
   _migAttempt: 0,
@@ -4171,7 +4305,6 @@ function lobbyMigrating() {
 function lobbyRejoined(role) {
   if (G.mode !== 'online') return;
   rekeyMe(Net.id);
-  $('netInfo').textContent = role === 'host' ? 'Hosting' : 'Connected';
   $('modeInfo').textContent = `${GM_NAMES[G.gm]} · Public #${Net.shard + 1}${role === 'host' ? ' (HOST · ' + (Net.conns.size + 1) + '/8)' : ''}`;
 }
 function handleNet(m) {
@@ -4227,6 +4360,7 @@ function handleNet(m) {
     case 'adm_kill': if (G.me && G.me.alive) killFighter(G.me, m.by || null); break;
     case 'adm_env': if (ENVS[m.e]) setEnv(m.e, true); break;
     case 'adm_grav': if (typeof m.g === 'number') _admGrav = clamp(m.g, 0.2, 3.5); break;
+    case 'sp_swap': if (G.me && Array.isArray(m.p)) { const oldP = G.me.pos.clone(); G.me.pos.copy(toV(m.p)); G.me.stunT = Math.max(G.me.stunT, 0.35); SFX.play('clap', G.me.pos); fxRing(oldP.add(V(0, 1.8, 0)), 0xffd23a, 0.4, 5, 0.35); showBanner('👏 BOOGIE WOOGIE!', '#ffd23a', 0.8); } break;
     case 'restore': if (Array.isArray(m.ids)) for (const id of m.ids) if (typeof id === 'number') restoreBlock(id); break;
     case 'win': onWin(m); break;
     case 'full': backToMenu('That room is full.'); break;
@@ -4303,6 +4437,7 @@ addEventListener('keydown', e => {
   if (e.code === KB.dash) buf.dash = 0.3;
   if (e.code === KB.awaken) buf.awk = 0.4;
   if (e.code === KB.domain) buf.dom = 0.4;
+  if (e.code === KB.special && !e.repeat && G.me && G.me.alive) doCharSpecial(G.me);
   if (e.code === KB.pickup && !e.repeat && G.me && G.me.alive) tryPickupItem(G.me);
   if (e.code === KB.throwItem && !e.repeat && G.me && G.me.alive && G.me.item) useHeldItem(G.me, true);
   if (e.code === KB.dropItem && !e.repeat && G.me && G.me.alive && G.me.item) dropHeldItem(G.me);
@@ -4407,7 +4542,7 @@ function buildAbilityBar() {
   const keys4 = [KB.ab1, KB.ab2, KB.ab3, KB.ab4];
   const defs = [];
   for (let i = 0; i < 4; i++) { const ic = G.me ? abSlot(G.me, i).def.i : M.abilities[i].i; defs.push([keys4[i], ic]); }
-  defs.push([KB.awaken, M.awk.i]); defs.push([KB.dash, '💨']);
+  defs.push([KB.awaken, M.awk.i]); defs.push([KB.dash, '💨']); defs.push([KB.special, (CHAR_SPECIALS[G.me ? G.me.ms : 'vessel'] || CHAR_SPECIALS.vessel).i]);
   for (const [k, ic] of defs) {
     const el = document.createElement('div'); el.className = 'slot';
     el.innerHTML = `<span class="ico">${ic}</span><div class="cdov"></div><span class="key">${escapeHtml(keyName(k))}</span><span class="nm"></span><span class="cdn"></span>`;
@@ -4444,6 +4579,7 @@ function updateHUD(dt) {
   if (f.awakened) setSlot(slotEls[4], 'AWAKENED', 0, Math.ceil(f.awakeT), 'awk');
   else setSlot(slotEls[4], M.awk.n, 1 - f.meter / 100, f.meter >= 100 ? '' : Math.floor(f.meter) + '%', f.meter >= 100 ? 'ready' : '');
   setSlot(slotEls[5], 'Dash', f.dashCd / (f.dashMax || 2), f.dashCd > 0 ? f.dashCd.toFixed(1) : '', f.dashCd <= 0 ? 'ready' : '');
+  if (slotEls[6]) { const _sp = CHAR_SPECIALS[f.ms] || CHAR_SPECIALS.vessel; const _sc = f.spCd || 0; setSlot(slotEls[6], _sp.n, _sc / (_sp.cd || 4), _sc > 0 ? _sc.toFixed(1) : '', _sc <= 0 ? 'ready' : ''); }
   $('lockHint').classList.toggle('hidden', camCtl.locked || camCtl.rdrag || G.matchOver);
   $('btnAdmin').classList.toggle('show', isAdmin());
   $('respawnText').textContent = '';
@@ -4486,7 +4622,7 @@ function updateHUD(dt) {
     $('modeChip').innerHTML = chip; $('modeChip').classList.toggle('hidden', !chip);
     const st = stat(f.id).streak; $('streakInfo').textContent = st >= 2 ? `🔥 ${st} streak${st >= 5 ? ' · 💰 BOUNTY' : ''}` : '';
     if (lbOpen) renderLeaderboard();
-    $('netInfo').textContent = G.mode === 'solo' ? 'Solo vs AI' : Net.migrating ? 'Reconnecting to lobby…' : `${Net.isPublic ? 'Public · ' : ''}${Net.isHost ? 'Host' : 'Client'} · ${G.fighters.size} player${G.fighters.size === 1 ? '' : 's'}`;
+    $('netInfo').textContent = G.mode === 'solo' ? 'Solo vs AI' : `${Net.isPublic ? 'Public #' + (Net.shard + 1) + ' · ' : ''}${Net.isHost ? 'Host' : 'Online'} · ${Math.max(1, G.fighters.size)} player${G.fighters.size === 1 ? '' : 's'}`;
   }
 }
 function feed(html) {
@@ -4605,23 +4741,36 @@ const _eaHaloArcGeo = new THREE.TorusGeometry(2.25, 0.11, 8, 24, Math.PI * 1.15)
 const _eaBeadGeo = new THREE.SphereGeometry(0.22, 8, 8);
 
 const EMOTE_AURA_DEF = {
-  aura:     { c1: 0x9b5cff, c2: 0x3ef0ff, c3: 0xff3df0, dark: 0x0c0416, int: 1.9, zap: 1, fov: 8.5, shake: 0.34, sfx: 'em_aura' },
-  honor:    { c1: 0x8fd8ff, c2: 0xff3b5c, c3: 0xb24dff, dark: 0x101830, int: 1.85, zap: 1, fov: 8.0, shake: 0.3, sfx: 'em_honor' },
-  boss:     { c1: 0xff1e3c, c2: 0x8b2cff, c3: 0xff9a2a, dark: 0x120206, int: 1.85, zap: 1, fov: 7.5, shake: 0.36, sfx: 'em_boss' },
-  fit:      { c1: 0x5ef0ff, c2: 0xffe47a, c3: 0xffffff, dark: 0x0c1a24, int: 1.75, zap: 1, fov: 7.0, shake: 0.24, sfx: 'em_fit' },
-  flex:     { c1: 0xff7b1a, c2: 0xffe45c, c3: 0xff2a1a, dark: 0x240c04, int: 1.65, zap: 1, fov: 6.0, shake: 0.32, sfx: 'em_flex' },
-  victory:  { c1: 0xffd34a, c2: 0xfff5c0, c3: 0xff62c4, dark: 0x241804, int: 1.7, zap: 0, fov: 6.2, shake: 0.18, sfx: 'em_victory' },
-  meditate: { c1: 0x3effb4, c2: 0x7ce0ff, c3: 0xd0ffe8, dark: 0x041e16, int: 1.55, zap: 0, fov: 4.5, shake: 0.08, sfx: 'em_meditate' },
-  taunt:    { c1: 0xff3b2f, c2: 0xffb830, c3: 0xffffff, dark: 0x220604, int: 1.5, zap: 1, fov: 5.0, shake: 0.24, sfx: 'em_taunt' },
-  wait:     { c1: 0xd8f6ff, c2: 0x45c8ff, c3: 0xffffff, dark: 0x0a1420, int: 1.6, zap: 1, fov: 6.5, shake: 0.16, sfx: 'em_wait' },
-  laugh:    { c1: 0xffd02a, c2: 0xff4ec8, c3: 0x9b5cff, dark: 0x1c081a, int: 1.45, zap: 1, fov: 4.4, shake: 0.22, sfx: 'em_laugh' },
-  bow:      { c1: 0xffa8d4, c2: 0x8ad8ff, c3: 0xffffff, dark: 0x161224, int: 1.3, zap: 0, fov: 3.0, shake: 0.04, sfx: 'em_bow' },
-  wave:     { c1: 0x58e4ff, c2: 0xbef8ff, c3: 0xffe46b, dark: 0x0a1c28, int: 1.25, zap: 0, fov: 2.6, shake: 0.04, sfx: 'em_wave' },
-  sit:      { c1: 0xffa04a, c2: 0xb090ff, c3: 0xffe09a, dark: 0x140c18, int: 1.28, zap: 0, fov: 2.2, shake: 0.02, sfx: 'em_sit' }
+  aura:         { c1: 0x9b5cff, c2: 0x3ef0ff, c3: 0xff3df0, dark: 0x0c0416, int: 1.55, fov: 4.0, shake: 0.08, sfx: 'em_aura' },
+  honor:        { c1: 0x8fd8ff, c2: 0xff3b5c, c3: 0xb24dff, dark: 0x101830, int: 1.5,  fov: 3.8, shake: 0.07, sfx: 'em_honor' },
+  boss:         { c1: 0xff1e3c, c2: 0x8b2cff, c3: 0xff9a2a, dark: 0x120206, int: 1.55, fov: 3.6, shake: 0.09, sfx: 'em_boss' },
+  fit:          { c1: 0x5ef0ff, c2: 0xffe47a, c3: 0xffffff, dark: 0x0c1a24, int: 1.35, fov: 3.2, shake: 0.05, sfx: 'em_fit' },
+  flex:         { c1: 0xff7b1a, c2: 0xffe45c, c3: 0xff2a1a, dark: 0x240c04, int: 1.4,  fov: 3.0, shake: 0.08, sfx: 'em_flex' },
+  victory:      { c1: 0xffd34a, c2: 0xfff0b0, c3: 0xff62c4, dark: 0x241804, int: 1.38, fov: 3.0, shake: 0.05, sfx: 'em_victory' },
+  meditate:     { c1: 0x3effb4, c2: 0x7ce0ff, c3: 0xd0ffe8, dark: 0x041e16, int: 1.35, fov: 2.2, shake: 0.02, sfx: 'em_meditate' },
+  taunt:        { c1: 0xff3b2f, c2: 0xffb830, c3: 0xffe8cc, dark: 0x220604, int: 1.3,  fov: 2.4, shake: 0.05, sfx: 'em_taunt' },
+  wait:         { c1: 0xd8f6ff, c2: 0x45c8ff, c3: 0xaeeeff, dark: 0x0a1420, int: 1.32, fov: 2.8, shake: 0.04, sfx: 'em_wait' },
+  laugh:        { c1: 0xffd02a, c2: 0xff4ec8, c3: 0x9b5cff, dark: 0x1c081a, int: 1.25, fov: 2.2, shake: 0.04, sfx: 'em_laugh' },
+  bow:          { c1: 0xffa8d4, c2: 0x8ad8ff, c3: 0xffffff, dark: 0x161224, int: 1.2,  fov: 1.8, shake: 0.02, sfx: 'em_bow' },
+  wave:         { c1: 0x58e4ff, c2: 0xbef8ff, c3: 0xffe46b, dark: 0x0a1c28, int: 1.15, fov: 1.6, shake: 0.02, sfx: 'em_wave' },
+  sit:          { c1: 0xffa04a, c2: 0xb090ff, c3: 0xffe09a, dark: 0x140c18, int: 1.18, fov: 1.5, shake: 0.01, sfx: 'em_sit' },
+  cursedwalk:   { c1: 0xd9102e, c2: 0x6f2bff, c3: 0xffb84d, dark: 0x060109, int: 1.95, fov: 4.8, shake: 0.1,  sfx: 'em_boss' },
+  shadowclone:  { c1: 0x4b3eff, c2: 0x8d72ff, c3: 0x1f1440, dark: 0x06040e, int: 1.4,  fov: 2.6, shake: 0.04, sfx: 'em_aura' },
+  zenith:       { c1: 0x6b7cff, c2: 0xffd875, c3: 0xd2e4ff, dark: 0x070a1f, int: 1.48, fov: 3.0, shake: 0.04, sfx: 'em_honor' },
+  frostthrone:  { c1: 0x6ee4ff, c2: 0xc2f6ff, c3: 0x3b86ff, dark: 0x061626, int: 1.38, fov: 2.6, shake: 0.03, sfx: 'em_wait' },
+  crimsonrain:  { c1: 0xd91b42, c2: 0xff6b8a, c3: 0x5c0618, dark: 0x1a0308, int: 1.42, fov: 2.8, shake: 0.04, sfx: 'em_boss' },
+  lightninggod: { c1: 0x38b6ff, c2: 0x9ef0ff, c3: 0xffde59, dark: 0x051324, int: 1.48, fov: 3.2, shake: 0.06, sfx: 'em_aura' },
+  sakuradrift:  { c1: 0xff85c0, c2: 0xffd6e7, c3: 0xff5ca2, dark: 0x240b18, int: 1.3,  fov: 2.2, shake: 0.02, sfx: 'em_bow' },
+  royalcape:    { c1: 0xffc845, c2: 0x8f2eff, c3: 0xfff2c2, dark: 0x1a0c18, int: 1.38, fov: 2.6, shake: 0.03, sfx: 'em_fit' },
+  phantomfloat: { c1: 0x45f0df, c2: 0xa2b4ff, c3: 0xe6fffc, dark: 0x041a1d, int: 1.38, fov: 2.5, shake: 0.02, sfx: 'em_meditate' },
+  goldengod:    { c1: 0xffbe2e, c2: 0xfff0a3, c3: 0xff7b1f, dark: 0x241404, int: 1.5,  fov: 3.2, shake: 0.05, sfx: 'em_victory' },
+  voidgaze:     { c1: 0x7b2cff, c2: 0x240c45, c3: 0xd09cff, dark: 0x040108, int: 1.46, fov: 3.0, shake: 0.05, sfx: 'em_aura' },
+  thunderclap:  { c1: 0xff8c24, c2: 0xffcf5c, c3: 0xe03a24, dark: 0x1f0a04, int: 1.38, fov: 2.6, shake: 0.06, sfx: 'em_flex' },
+  coffee:       { c1: 0xc98a5b, c2: 0xffe4c4, c3: 0x8c5532, dark: 0x1b1008, int: 1.05, fov: 1.2, shake: 0.01, sfx: 'em_sit' }
 };
 const emoteAuras = new Map(), fadeOutAuras = [];
 let _emoteFovPulse = 0;
-function auraScale() { return Settings.low || Settings.auraLevel === 'lite' ? 0.55 : Settings.auraLevel === 'normal' ? 0.78 : 1.0; }
+function auraScale() { return Settings.low || Settings.auraLevel === 'lite' ? 0.58 : Settings.auraLevel === 'normal' ? 0.8 : 1.0; }
 function _disposeAuraObj(a) {
   scene.remove(a.g);
   for (const mt of a.mats) mt.dispose();
@@ -4631,9 +4780,9 @@ function stopEmoteAura(f, instant = false) {
   const id = typeof f === 'string' ? f : f.id;
   const a = emoteAuras.get(id); if (!a) return;
   emoteAuras.delete(id);
-  if (a.light) { a.light.hold = false; a.light.t = 0; a.light.life = 0.28; a.light.i0 = Math.min(a.light.i0, 42); a.light.follow = null; a.light = null; }
+  if (a.light) { a.light.hold = false; a.light.t = 0; a.light.life = 0.35; a.light.i0 = Math.min(a.light.i0, 18); a.light.follow = null; a.light = null; }
   if (instant) { _disposeAuraObj(a); return; }
-  a.fade = 0.4; a.maxFade = 0.4; fadeOutAuras.push(a);
+  a.fade = 0.45; a.maxFade = 0.45; fadeOutAuras.push(a);
 }
 function clearAllEmoteAuras() {
   for (const a of emoteAuras.values()) _disposeAuraObj(a);
@@ -4645,11 +4794,11 @@ function updateFadeAuras(dt) {
   for (let i = fadeOutAuras.length - 1; i >= 0; i--) {
     const a = fadeOutAuras[i]; a.fade -= dt;
     const k = Math.max(0, a.fade / a.maxFade);
-    a.g.scale.setScalar(1 + (1 - k) * 0.26);
+    a.g.scale.setScalar(1 + (1 - k) * 0.22);
     for (let j = 0; j < a.mats.length; j++) a.mats[j].opacity = a.baseOp[j] * k;
     if (a.fade <= 0) { _disposeAuraObj(a); fadeOutAuras.splice(i, 1); }
   }
-  _emoteFovPulse = Math.max(0, _emoteFovPulse - dt * 9.5);
+  _emoteFovPulse = Math.max(0, _emoteFovPulse - dt * 5.5);
 }
 function _eaMkMat(a, color, op, additive = true, map = null, doubleSide = true) {
   const mt = new THREE.MeshBasicMaterial({ color, map: map || null, transparent: true, opacity: op, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending, side: doubleSide ? THREE.DoubleSide : THREE.FrontSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 });
@@ -4664,88 +4813,117 @@ function _createEmoteAura(f, em) {
   const M = MOVESETS[f.ms] || MOVESETS.vessel;
   const D = EMOTE_AURA_DEF[em] || EMOTE_AURA_DEF.wave;
   const sc = auraScale();
-  const c1 = (em === 'aura' || em === 'fit') && M.glow ? M.glow : D.c1;
-  const c2 = D.c2, c3 = D.c3;
+  const cp = capeSafe(f.cos && f.cos.cp);
+  const c1 = em === 'fit' && cp[0] !== 'none' ? new THREE.Color(cp[1]).getHex() : (em === 'aura' && M.glow ? M.glow : D.c1);
+  const c2 = em === 'fit' && cp[0] !== 'none' ? new THREE.Color(cp[2]).getHex() : D.c2;
+  const c3 = D.c3;
   const g = new THREE.Group(); g.position.copy(f.pos); scene.add(g);
-  const a = { g, em, mats: [], baseOp: [], parts: {}, light: null, c1, c2, c3, D, sc, t: 0, pulseT: 0, zapT: 0.2, fwT: 0.25, animId: f.animId };
+  const a = { g, em, mats: [], baseOp: [], parts: {}, light: null, c1, c2, c3, D, sc, t: 0, pulseT: 0.9, fwT: 0.8, animId: f.animId };
   const P = a.parts;
   const sigilTex = getEmoteSigilTex();
 
-  // ---- 13 completely distinct 3D aura architectures ----
-  if (em === 'aura') {
-    P.sigil = _eaAdd(a, _eaSigilGeo, c1, 0.9 * sc, true, sigilTex); P.sigil.rotation.x = -Math.PI / 2; P.sigil.position.y = 0.14;
-    P.pillar = _eaAdd(a, _eaPillarGeo, c1, 0.22 * sc); P.pillar.position.y = 7.2;
-    P.pillar2 = _eaAdd(a, _eaColGeo, c2, 0.26 * sc); P.pillar2.position.y = 3.8;
-    P.eclipse = _eaAdd(a, _eaCoreGeo, 0x05020a, 0.92, false); P.eclipse.position.set(0, 3.8, -1.6);
-    P.eclipseRim = _eaAdd(a, _eaRingThinGeo, c2, 0.95 * sc); P.eclipseRim.position.set(0, 3.8, -1.6); P.eclipseRim.scale.setScalar(0.84);
-    P.hel1 = _eaAdd(a, _eaRingGeo, c1, 0.85 * sc); P.hel1.position.y = 2.0; P.hel1.rotation.x = Math.PI * 0.36;
-    P.hel2 = _eaAdd(a, _eaRingWideGeo, c3, 0.68 * sc); P.hel2.position.y = 2.2; P.hel2.rotation.x = -Math.PI * 0.32;
+  // ---- Unique calm, steady, zero-strobe 3D aura architectures ----
+  if (em === 'cursedwalk') {
+    P.darkPool = _eaAdd(a, _eaRingWideGeo, 0x05010a, 0.88, false); P.darkPool.rotation.x = -Math.PI / 2; P.darkPool.position.y = 0.09; P.darkPool.scale.setScalar(1.55);
+    P.sigil = _eaAdd(a, _eaSigilGeo, c1, 0.82 * sc, true, sigilTex); P.sigil.rotation.x = -Math.PI / 2; P.sigil.position.y = 0.14; P.sigil.scale.setScalar(1.52);
+    P.sigil2 = _eaAdd(a, _eaSigilGeo, c2, 0.56 * sc, true, sigilTex); P.sigil2.rotation.x = -Math.PI / 2; P.sigil2.position.y = 0.17; P.sigil2.scale.setScalar(1.05);
+    P.pillar = _eaAdd(a, _eaPillarGeo, c1, 0.16 * sc); P.pillar.position.y = 7.2; P.pillar.scale.set(1.35, 1.0, 1.35);
+    P.pillar2 = _eaAdd(a, _eaColGeo, 0x16021e, 0.36 * sc, false); P.pillar2.position.y = 3.8; P.pillar2.scale.set(1.18, 1.15, 1.18);
+    P.eclipse = _eaAdd(a, _eaCoreGeo, 0x040008, 0.94, false); P.eclipse.position.set(0, 4.35, -1.55); P.eclipse.scale.setScalar(1.15);
+    P.eclipseRim = _eaAdd(a, _eaRingThinGeo, c1, 0.78 * sc); P.eclipseRim.position.set(0, 4.35, -1.55); P.eclipseRim.scale.setScalar(0.95);
+    P.eclipseGold = _eaAdd(a, _eaRingWideGeo, c3, 0.45 * sc); P.eclipseGold.position.set(0, 4.35, -1.55); P.eclipseGold.scale.setScalar(0.72);
+    P.wings = [];
+    for (let i = 0; i < 6; i++) {
+      const ang = (i / 5 - 0.5) * 2.35;
+      const blade = _eaAdd(a, _eaSpikeBigGeo, i % 2 ? c1 : 0x19031c, i % 2 ? 0.62 * sc : 0.76, i % 2 === 1);
+      blade.position.set(Math.sin(ang) * 2.25, 2.75 + Math.cos(ang) * 1.15, -1.45);
+      blade.rotation.z = -ang * 0.76;
+      blade.scale.set(1.1, 1.35, 0.75);
+      P.wings.push(blade);
+    }
+    P.halo1 = _eaAdd(a, _eaRingWideGeo, c1, 0.68 * sc); P.halo1.position.y = 2.4; P.halo1.rotation.x = Math.PI * 0.38;
+    P.halo2 = _eaAdd(a, _eaRingWideGeo, c2, 0.58 * sc); P.halo2.position.y = 2.6; P.halo2.rotation.x = -Math.PI * 0.34;
+    P.crown = _eaAdd(a, _eaRingThinGeo, c3, 0.75 * sc); P.crown.rotation.x = Math.PI / 2; P.crown.position.y = 4.95; P.crown.scale.setScalar(0.55);
+    P.orbs = [];
+    for (let i = 0; i < 6; i++) {
+      const o = _eaAdd(a, _eaOctGeo, i % 3 === 0 ? c3 : i % 2 ? c1 : c2, 0.78 * sc);
+      o.scale.setScalar(0.58);
+      P.orbs.push(o);
+    }
+    P.wave = _eaAdd(a, _eaRingGeo, c1, 0.58 * sc); P.wave.rotation.x = -Math.PI / 2; P.wave.position.y = 0.22;
+  } else if (em === 'aura') {
+    P.sigil = _eaAdd(a, _eaSigilGeo, c1, 0.76 * sc, true, sigilTex); P.sigil.rotation.x = -Math.PI / 2; P.sigil.position.y = 0.14;
+    P.pillar = _eaAdd(a, _eaPillarGeo, c1, 0.16 * sc); P.pillar.position.y = 7.2;
+    P.pillar2 = _eaAdd(a, _eaColGeo, c2, 0.18 * sc); P.pillar2.position.y = 3.8;
+    P.eclipse = _eaAdd(a, _eaCoreGeo, 0x05020a, 0.9, false); P.eclipse.position.set(0, 3.8, -1.6);
+    P.eclipseRim = _eaAdd(a, _eaRingThinGeo, c2, 0.76 * sc); P.eclipseRim.position.set(0, 3.8, -1.6); P.eclipseRim.scale.setScalar(0.84);
+    P.hel1 = _eaAdd(a, _eaRingGeo, c1, 0.68 * sc); P.hel1.position.y = 2.0; P.hel1.rotation.x = Math.PI * 0.36;
+    P.hel2 = _eaAdd(a, _eaRingWideGeo, c3, 0.56 * sc); P.hel2.position.y = 2.2; P.hel2.rotation.x = -Math.PI * 0.32;
     P.sats = [];
-    for (let i = 0; i < 4; i++) { const o = _eaAdd(a, _eaOctGeo, i % 2 ? c2 : c3, 0.92 * sc); o.scale.setScalar(0.65); P.sats.push(o); }
+    for (let i = 0; i < 4; i++) { const o = _eaAdd(a, _eaOctGeo, i % 2 ? c2 : c3, 0.75 * sc); o.scale.setScalar(0.6); P.sats.push(o); }
   } else if (em === 'honor') {
-    P.halo = _eaAdd(a, _eaRingWideGeo, c1, 0.88 * sc); P.halo.position.set(0, 3.1, -0.9); P.halo.scale.setScalar(0.85);
-    P.halo2 = _eaAdd(a, _eaRingThinGeo, 0xffffff, 0.72 * sc); P.halo2.position.set(0, 3.1, -0.9);
-    P.orbR = _eaAdd(a, _eaOrbGeo, c2, 0.95 * sc);
-    P.orbB = _eaAdd(a, _eaOrbGeo, 0x3ea8ff, 0.95 * sc);
-    P.orbP = _eaAdd(a, _eaOrbGeo, c3, 0.9 * sc); P.orbP.scale.setScalar(0.1);
+    P.halo = _eaAdd(a, _eaRingWideGeo, c1, 0.72 * sc); P.halo.position.set(0, 3.1, -0.9); P.halo.scale.setScalar(0.85);
+    P.halo2 = _eaAdd(a, _eaRingThinGeo, 0xdff6ff, 0.54 * sc); P.halo2.position.set(0, 3.1, -0.9);
+    P.orbR = _eaAdd(a, _eaOrbGeo, c2, 0.8 * sc);
+    P.orbB = _eaAdd(a, _eaOrbGeo, 0x3ea8ff, 0.8 * sc);
+    P.orbP = _eaAdd(a, _eaOrbGeo, c3, 0.72 * sc); P.orbP.scale.setScalar(0.28);
     P.shafts = [];
     for (let i = 0; i < 4; i++) {
-      const sh = _eaAdd(a, _eaPillarGeo, i % 2 ? c1 : 0xffffff, 0.12 * sc);
+      const sh = _eaAdd(a, _eaPillarGeo, i % 2 ? c1 : 0xdff6ff, 0.09 * sc);
       sh.scale.set(0.45, 1, 0.45); sh.position.set(Math.cos(i * 1.57) * 2.1, 7.2, Math.sin(i * 1.57) * 2.1);
       P.shafts.push(sh);
     }
-    P.sigil = _eaAdd(a, _eaSigilGeo, c1, 0.55 * sc, true, sigilTex); P.sigil.rotation.x = -Math.PI / 2; P.sigil.position.y = 0.14;
+    P.sigil = _eaAdd(a, _eaSigilGeo, c1, 0.48 * sc, true, sigilTex); P.sigil.rotation.x = -Math.PI / 2; P.sigil.position.y = 0.14;
   } else if (em === 'boss') {
-    P.vortex = _eaAdd(a, _eaSigilGeo, c1, 0.88 * sc, true, sigilTex); P.vortex.rotation.x = -Math.PI / 2; P.vortex.position.y = 0.14; P.vortex.scale.setScalar(1.22);
-    P.darkPool = _eaAdd(a, _eaRingWideGeo, D.dark, 0.85, false); P.darkPool.rotation.x = -Math.PI / 2; P.darkPool.position.y = 0.11; P.darkPool.scale.setScalar(1.1);
-    P.crown = _eaAdd(a, _eaRingThinGeo, c3, 0.95 * sc); P.crown.rotation.x = Math.PI / 2; P.crown.position.y = 4.35; P.crown.scale.setScalar(0.58);
+    P.vortex = _eaAdd(a, _eaSigilGeo, c1, 0.74 * sc, true, sigilTex); P.vortex.rotation.x = -Math.PI / 2; P.vortex.position.y = 0.14; P.vortex.scale.setScalar(1.22);
+    P.darkPool = _eaAdd(a, _eaRingWideGeo, D.dark, 0.84, false); P.darkPool.rotation.x = -Math.PI / 2; P.darkPool.position.y = 0.11; P.darkPool.scale.setScalar(1.12);
+    P.crown = _eaAdd(a, _eaRingThinGeo, c3, 0.76 * sc); P.crown.rotation.x = Math.PI / 2; P.crown.position.y = 4.35; P.crown.scale.setScalar(0.58);
     P.spikes = [];
     for (let i = 0; i < 6; i++) {
-      const sp = _eaAdd(a, _eaSpikeBigGeo, i % 2 ? c1 : c2, 0.86 * sc);
+      const sp = _eaAdd(a, _eaSpikeBigGeo, i % 2 ? c1 : c2, 0.68 * sc);
       const ang = (i / 5 - 0.5) * 2.2;
       sp.position.set(Math.sin(ang) * 1.9, 2.5 + Math.cos(ang) * 0.9, -1.35);
       sp.rotation.z = -ang * 0.72;
       P.spikes.push(sp);
     }
-    P.shk = _eaAdd(a, _eaRingGeo, c1, 0.8 * sc); P.shk.rotation.x = -Math.PI / 2; P.shk.position.y = 0.45;
+    P.shk = _eaAdd(a, _eaRingGeo, c1, 0.52 * sc); P.shk.rotation.x = -Math.PI / 2; P.shk.position.y = 0.35;
   } else if (em === 'fit') {
-    P.prism = _eaAdd(a, _eaOctGeo, c1, 0.88 * sc); P.prism.position.set(0, 4.4, -0.3); P.prism.scale.set(0.9, 1.35, 0.9);
-    P.flareH = _eaAdd(a, _eaBoxBeamGeo, c3, 0.65 * sc); P.flareH.position.set(0, 2.4, -0.7); P.flareH.rotation.z = Math.PI / 2;
-    P.flareV = _eaAdd(a, _eaBoxBeamGeo, c1, 0.58 * sc); P.flareV.position.set(0, 2.4, -0.7);
+    P.sigil = _eaAdd(a, _eaSigilGeo, c1, 0.5 * sc, true, sigilTex); P.sigil.rotation.x = -Math.PI / 2; P.sigil.position.y = 0.14; P.sigil.scale.setScalar(1.08);
+    P.halo = _eaAdd(a, _eaRingWideGeo, c2, 0.56 * sc); P.halo.position.set(0, 2.8, -1.05); P.halo.scale.setScalar(0.88);
     P.spots = [];
     for (let i = 0; i < 2; i++) {
-      const sp = _eaAdd(a, _eaSpotGeo, i ? c2 : c1, 0.16 * sc);
+      const sp = _eaAdd(a, _eaSpotGeo, i ? c2 : c1, 0.11 * sc);
       sp.position.set(i ? 2.4 : -2.4, 5.6, 0); sp.rotation.z = i ? -0.38 : 0.38;
       P.spots.push(sp);
     }
-    P.ring = _eaAdd(a, _eaRingWideGeo, c2, 0.78 * sc); P.ring.position.y = 0.15; P.ring.rotation.x = -Math.PI / 2;
+    P.ring = _eaAdd(a, _eaRingWideGeo, c2, 0.62 * sc); P.ring.position.y = 0.15; P.ring.rotation.x = -Math.PI / 2;
+    P.gems = [];
+    for (let i = 0; i < 4; i++) { const gm = _eaAdd(a, _eaOctGeo, i % 2 ? c1 : c2, 0.68 * sc); gm.scale.setScalar(0.36); P.gems.push(gm); }
   } else if (em === 'flex') {
-    P.plumeL = _eaAdd(a, _eaSpikeBigGeo, c1, 0.78 * sc); P.plumeL.position.set(-1.35, 3.0, -0.2);
-    P.plumeR = _eaAdd(a, _eaSpikeBigGeo, c1, 0.78 * sc); P.plumeR.position.set(1.35, 3.0, -0.2);
+    P.plumeL = _eaAdd(a, _eaSpikeBigGeo, c1, 0.62 * sc); P.plumeL.position.set(-1.35, 3.0, -0.2);
+    P.plumeR = _eaAdd(a, _eaSpikeBigGeo, c1, 0.62 * sc); P.plumeR.position.set(1.35, 3.0, -0.2);
     P.spikes = [];
     for (let i = 0; i < 8; i++) {
-      const sp = _eaAdd(a, _eaConeGeo, i % 2 ? c2 : c3, 0.85 * sc);
+      const sp = _eaAdd(a, _eaConeGeo, i % 2 ? c2 : c3, 0.64 * sc);
       const a0 = (i / 8) * Math.PI * 2;
       sp.position.set(Math.cos(a0) * 1.4, 1.9, Math.sin(a0) * 1.4);
       sp.rotation.z = -Math.cos(a0) * 1.1; sp.rotation.x = Math.sin(a0) * 1.1;
       P.spikes.push({ m: sp, a0 });
     }
-    P.seismic = _eaAdd(a, _eaRingWideGeo, c2, 0.82 * sc); P.seismic.rotation.x = -Math.PI / 2; P.seismic.position.y = 0.15;
-    P.col = _eaAdd(a, _eaColGeo, c1, 0.24 * sc); P.col.position.y = 2.8;
+    P.seismic = _eaAdd(a, _eaRingWideGeo, c2, 0.56 * sc); P.seismic.rotation.x = -Math.PI / 2; P.seismic.position.y = 0.15;
+    P.col = _eaAdd(a, _eaColGeo, c1, 0.16 * sc); P.col.position.y = 2.8;
   } else if (em === 'victory') {
-    P.crown = _eaAdd(a, _eaRingThinGeo, c1, 0.96 * sc); P.crown.rotation.x = Math.PI / 2; P.crown.position.y = 4.6; P.crown.scale.setScalar(0.62);
+    P.crown = _eaAdd(a, _eaRingThinGeo, c1, 0.8 * sc); P.crown.rotation.x = Math.PI / 2; P.crown.position.y = 4.6; P.crown.scale.setScalar(0.62);
     P.gems = [];
-    for (let i = 0; i < 6; i++) {
-      const gm = _eaAdd(a, _eaOctGeo, i % 2 ? c2 : c3, 0.92 * sc); gm.scale.setScalar(0.45); P.gems.push(gm);
-    }
-    P.spot = _eaAdd(a, _eaSpotGeo, c2, 0.18 * sc); P.spot.position.y = 5.8;
-    P.ribbons = [_eaAdd(a, _eaRingGeo, c1, 0.72 * sc), _eaAdd(a, _eaRingGeo, c3, 0.65 * sc)];
+    for (let i = 0; i < 6; i++) { const gm = _eaAdd(a, _eaOctGeo, i % 2 ? c2 : c3, 0.76 * sc); gm.scale.setScalar(0.42); P.gems.push(gm); }
+    P.spot = _eaAdd(a, _eaSpotGeo, c2, 0.12 * sc); P.spot.position.y = 5.8;
+    P.ribbons = [_eaAdd(a, _eaRingGeo, c1, 0.58 * sc), _eaAdd(a, _eaRingGeo, c3, 0.52 * sc)];
     P.ribbons[0].position.y = 1.6; P.ribbons[1].position.y = 2.8;
   } else if (em === 'meditate') {
-    P.dome = _eaAdd(a, _eaDomeGeo, c1, 0.2 * sc); P.dome.position.y = 0.1;
+    P.dome = _eaAdd(a, _eaDomeGeo, c1, 0.16 * sc); P.dome.position.y = 0.1;
     P.petals = [];
     for (let i = 0; i < 8; i++) {
-      const pt = _eaAdd(a, _eaSpikeBigGeo, i % 2 ? c1 : c2, 0.56 * sc);
+      const pt = _eaAdd(a, _eaSpikeBigGeo, i % 2 ? c1 : c2, 0.48 * sc);
       const a0 = (i / 8) * Math.PI * 2;
       pt.scale.set(1.15, 0.42, 0.35);
       pt.position.set(Math.cos(a0) * 1.9, 0.55, Math.sin(a0) * 1.9);
@@ -4753,61 +4931,120 @@ function _createEmoteAura(f, em) {
       P.petals.push({ m: pt, a0 });
     }
     P.beads = [];
-    for (let i = 0; i < 9; i++) { const bd = _eaAdd(a, _eaBeadGeo, i % 3 === 0 ? c3 : c1, 0.95 * sc); P.beads.push(bd); }
-    P.sigil = _eaAdd(a, _eaSigilGeo, c2, 0.58 * sc, true, sigilTex); P.sigil.rotation.x = -Math.PI / 2; P.sigil.position.y = 0.13;
+    for (let i = 0; i < 9; i++) { const bd = _eaAdd(a, _eaBeadGeo, i % 3 === 0 ? c3 : c1, 0.78 * sc); P.beads.push(bd); }
+    P.sigil = _eaAdd(a, _eaSigilGeo, c2, 0.52 * sc, true, sigilTex); P.sigil.rotation.x = -Math.PI / 2; P.sigil.position.y = 0.13;
   } else if (em === 'taunt') {
     P.slashes = [];
     for (const side of [-1, 1]) {
-      const s1 = _eaAdd(a, _eaSlashGeo, c1, 0.92 * sc); s1.position.set(side * 1.9, 2.7, 0); s1.rotation.z = 0.78;
-      const s2 = _eaAdd(a, _eaSlashGeo, c2, 0.92 * sc); s2.position.set(side * 1.9, 2.7, 0); s2.rotation.z = -0.78;
+      const s1 = _eaAdd(a, _eaSlashGeo, c1, 0.72 * sc); s1.position.set(side * 1.9, 2.7, 0); s1.rotation.z = 0.78;
+      const s2 = _eaAdd(a, _eaSlashGeo, c2, 0.7 * sc); s2.position.set(side * 1.9, 2.7, 0); s2.rotation.z = -0.78;
       P.slashes.push([s1, s2]);
     }
-    P.saw = _eaAdd(a, _eaGearGeo, c1, 0.8 * sc); P.saw.rotation.x = -Math.PI / 2; P.saw.position.y = 0.28;
-    P.saw2 = _eaAdd(a, _eaRingThinGeo, c2, 0.7 * sc); P.saw2.position.y = 2.0; P.saw2.rotation.x = Math.PI * 0.4;
+    P.saw = _eaAdd(a, _eaGearGeo, c1, 0.62 * sc); P.saw.rotation.x = -Math.PI / 2; P.saw.position.y = 0.24;
+    P.saw2 = _eaAdd(a, _eaRingThinGeo, c2, 0.54 * sc); P.saw2.position.y = 2.0; P.saw2.rotation.x = Math.PI * 0.4;
   } else if (em === 'wait') {
-    P.gear = _eaAdd(a, _eaGearGeo, c2, 0.86 * sc); P.gear.rotation.x = -Math.PI / 2; P.gear.position.y = 0.18;
-    P.inner = _eaAdd(a, _eaRingThinGeo, c1, 0.76 * sc); P.inner.rotation.x = -Math.PI / 2; P.inner.position.y = 0.22;
-    P.handL = _eaAdd(a, _eaClockHandGeo, c3, 0.95 * sc); P.handL.position.y = 0.24;
-    P.handS = _eaAdd(a, _eaClockHandGeo, c2, 0.95 * sc); P.handS.scale.set(1.2, 1, 0.62); P.handS.position.y = 0.26;
-    P.glint1 = _eaAdd(a, _eaBoxBeamGeo, c3, 0.9 * sc); P.glint1.scale.set(0.7, 0.45, 0.7);
-    P.glint2 = _eaAdd(a, _eaBoxBeamGeo, c1, 0.9 * sc); P.glint2.scale.set(0.7, 0.45, 0.7); P.glint2.rotation.z = Math.PI / 2;
+    P.gear = _eaAdd(a, _eaGearGeo, c2, 0.7 * sc); P.gear.rotation.x = -Math.PI / 2; P.gear.position.y = 0.18;
+    P.inner = _eaAdd(a, _eaRingThinGeo, c1, 0.64 * sc); P.inner.rotation.x = -Math.PI / 2; P.inner.position.y = 0.22;
+    P.handL = _eaAdd(a, _eaClockHandGeo, c3, 0.76 * sc); P.handL.position.y = 0.24;
+    P.handS = _eaAdd(a, _eaClockHandGeo, c2, 0.76 * sc); P.handS.scale.set(1.2, 1, 0.62); P.handS.position.y = 0.26;
     P.shards = [];
-    for (let i = 0; i < 6; i++) { const sd = _eaAdd(a, _eaOctGeo, c1, 0.82 * sc); sd.scale.setScalar(0.4); P.shards.push(sd); }
+    for (let i = 0; i < 6; i++) { const sd = _eaAdd(a, _eaOctGeo, c1, 0.68 * sc); sd.scale.setScalar(0.38); P.shards.push(sd); }
   } else if (em === 'laugh') {
     P.rings = [];
     for (let i = 0; i < 3; i++) {
-      const r = _eaAdd(a, _eaRingThinGeo, [c1, c2, c3][i], 0.86 * sc);
+      const r = _eaAdd(a, _eaRingThinGeo, [c1, c2, c3][i], 0.64 * sc);
       r.position.y = 1.6 + i * 0.9; r.scale.setScalar(0.85 + i * 0.16);
       P.rings.push(r);
     }
-    P.star = _eaAdd(a, _eaGearGeo, c1, 0.78 * sc); P.star.position.set(0, 3.6, -0.8); P.star.scale.setScalar(0.55);
+    P.star = _eaAdd(a, _eaGearGeo, c1, 0.6 * sc); P.star.position.set(0, 3.6, -0.8); P.star.scale.setScalar(0.52);
   } else if (em === 'bow') {
-    P.arcL = _eaAdd(a, _eaHaloArcGeo, c1, 0.82 * sc); P.arcL.position.set(-0.3, 2.2, -0.5); P.arcL.rotation.z = Math.PI * 0.42;
-    P.arcR = _eaAdd(a, _eaHaloArcGeo, c2, 0.82 * sc); P.arcR.position.set(0.3, 2.2, -0.5); P.arcR.rotation.z = -Math.PI * 0.58;
-    P.rip1 = _eaAdd(a, _eaRingThinGeo, c2, 0.7 * sc); P.rip1.rotation.x = -Math.PI / 2; P.rip1.position.y = 0.14;
-    P.rip2 = _eaAdd(a, _eaRingGeo, c1, 0.65 * sc); P.rip2.rotation.x = -Math.PI / 2; P.rip2.position.y = 0.16;
+    P.arcL = _eaAdd(a, _eaHaloArcGeo, c1, 0.68 * sc); P.arcL.position.set(-0.3, 2.2, -0.5); P.arcL.rotation.z = Math.PI * 0.42;
+    P.arcR = _eaAdd(a, _eaHaloArcGeo, c2, 0.68 * sc); P.arcR.position.set(0.3, 2.2, -0.5); P.arcR.rotation.z = -Math.PI * 0.58;
+    P.rip1 = _eaAdd(a, _eaRingThinGeo, c2, 0.56 * sc); P.rip1.rotation.x = -Math.PI / 2; P.rip1.position.y = 0.14;
+    P.rip2 = _eaAdd(a, _eaRingGeo, c1, 0.5 * sc); P.rip2.rotation.x = -Math.PI / 2; P.rip2.position.y = 0.16;
   } else if (em === 'wave') {
-    P.w1 = _eaAdd(a, _eaRingThinGeo, c1, 0.8 * sc); P.w1.rotation.x = -Math.PI / 2; P.w1.position.y = 0.18;
-    P.w2 = _eaAdd(a, _eaRingGeo, c2, 0.68 * sc); P.w2.position.y = 2.0; P.w2.rotation.x = Math.PI * 0.3;
+    P.w1 = _eaAdd(a, _eaRingThinGeo, c1, 0.6 * sc); P.w1.rotation.x = -Math.PI / 2; P.w1.position.y = 0.18;
+    P.w2 = _eaAdd(a, _eaRingGeo, c2, 0.54 * sc); P.w2.position.y = 2.0; P.w2.rotation.x = Math.PI * 0.3;
     P.orbs = [];
-    for (let i = 0; i < 4; i++) { const o = _eaAdd(a, _eaBeadGeo, i % 2 ? c1 : c3, 0.9 * sc); o.scale.setScalar(0.85); P.orbs.push(o); }
+    for (let i = 0; i < 4; i++) { const o = _eaAdd(a, _eaBeadGeo, i % 2 ? c1 : c3, 0.72 * sc); o.scale.setScalar(0.8); P.orbs.push(o); }
+  } else if (em === 'shadowclone') {
+    P.darkPool = _eaAdd(a, _eaRingWideGeo, D.dark, 0.85, false); P.darkPool.rotation.x = -Math.PI / 2; P.darkPool.position.y = 0.1; P.darkPool.scale.setScalar(1.15);
+    P.r1 = _eaAdd(a, _eaRingGeo, c1, 0.64 * sc); P.r1.position.set(-1.7, 1.8, -0.4); P.r1.rotation.y = 0.5; P.r1.scale.setScalar(0.75);
+    P.r2 = _eaAdd(a, _eaRingGeo, c2, 0.64 * sc); P.r2.position.set(1.7, 1.8, -0.4); P.r2.rotation.y = -0.5; P.r2.scale.setScalar(0.75);
+    P.sigil = _eaAdd(a, _eaSigilGeo, c1, 0.62 * sc, true, sigilTex); P.sigil.rotation.x = -Math.PI / 2; P.sigil.position.y = 0.14;
+  } else if (em === 'zenith') {
+    P.halo = _eaAdd(a, _eaRingWideGeo, c2, 0.74 * sc); P.halo.position.set(0, 3.6, -1.0); P.halo.scale.setScalar(0.82);
+    P.arcL = _eaAdd(a, _eaHaloArcGeo, c1, 0.64 * sc); P.arcL.position.set(0, 2.4, -0.3);
+    P.arcR = _eaAdd(a, _eaHaloArcGeo, c3, 0.58 * sc); P.arcR.position.set(0, 2.4, -0.3); P.arcR.rotation.z = Math.PI;
+    P.stars = [];
+    for (let i = 0; i < 8; i++) { const o = _eaAdd(a, _eaOctGeo, i % 2 ? c2 : c3, 0.78 * sc); o.scale.setScalar(0.32); P.stars.push(o); }
+    P.sigil = _eaAdd(a, _eaSigilGeo, c1, 0.54 * sc, true, sigilTex); P.sigil.rotation.x = -Math.PI / 2; P.sigil.position.y = 0.14;
+  } else if (em === 'frostthrone') {
+    P.sigil = _eaAdd(a, _eaSigilGeo, c1, 0.68 * sc, true, sigilTex); P.sigil.rotation.x = -Math.PI / 2; P.sigil.position.y = 0.14; P.sigil.scale.setScalar(1.12);
+    P.ring = _eaAdd(a, _eaRingWideGeo, c2, 0.56 * sc); P.ring.rotation.x = -Math.PI / 2; P.ring.position.y = 0.22;
+    P.shards = [];
+    for (let i = 0; i < 6; i++) { const s = _eaAdd(a, _eaConeGeo, i % 2 ? c1 : c2, 0.64 * sc); s.scale.set(0.85, 0.72, 0.85); P.shards.push(s); }
+    P.dome = _eaAdd(a, _eaDomeGeo, c1, 0.12 * sc); P.dome.position.y = 0.1;
+  } else if (em === 'crimsonrain') {
+    P.darkPool = _eaAdd(a, _eaRingWideGeo, D.dark, 0.78, false); P.darkPool.rotation.x = -Math.PI / 2; P.darkPool.position.y = 0.1; P.darkPool.scale.setScalar(1.1);
+    P.sigil = _eaAdd(a, _eaSigilGeo, c1, 0.7 * sc, true, sigilTex); P.sigil.rotation.x = -Math.PI / 2; P.sigil.position.y = 0.14;
+    P.halo = _eaAdd(a, _eaRingThinGeo, c1, 0.65 * sc); P.halo.position.set(0, 3.2, -0.9);
+    P.col = _eaAdd(a, _eaColGeo, c1, 0.14 * sc); P.col.position.y = 3.2;
+  } else if (em === 'lightninggod') {
+    P.crown = _eaAdd(a, _eaRingThinGeo, c3, 0.78 * sc); P.crown.rotation.x = Math.PI / 2; P.crown.position.y = 4.4; P.crown.scale.setScalar(0.6);
+    P.hel1 = _eaAdd(a, _eaRingGeo, c1, 0.68 * sc); P.hel1.position.y = 2.2; P.hel1.rotation.x = Math.PI * 0.35;
+    P.shards = [];
+    for (let i = 0; i < 6; i++) { const o = _eaAdd(a, _eaOctGeo, i % 2 ? c2 : c3, 0.74 * sc); o.scale.setScalar(0.42); P.shards.push(o); }
+    P.sigil = _eaAdd(a, _eaSigilGeo, c1, 0.6 * sc, true, sigilTex); P.sigil.rotation.x = -Math.PI / 2; P.sigil.position.y = 0.14;
+  } else if (em === 'sakuradrift') {
+    P.halo = _eaAdd(a, _eaRingWideGeo, c1, 0.56 * sc); P.halo.rotation.x = -Math.PI / 2; P.halo.position.y = 0.18;
+    P.arcL = _eaAdd(a, _eaHaloArcGeo, c2, 0.58 * sc); P.arcL.position.set(0, 2.5, -0.5); P.arcL.rotation.z = 0.4;
+    P.orbs = [];
+    for (let i = 0; i < 6; i++) { const o = _eaAdd(a, _eaPetalGeo, i % 2 ? c1 : c2, 0.8 * sc); o.scale.setScalar(1.4); P.orbs.push(o); }
+  } else if (em === 'royalcape') {
+    P.crown = _eaAdd(a, _eaRingThinGeo, c1, 0.74 * sc); P.crown.rotation.x = Math.PI / 2; P.crown.position.y = 4.35; P.crown.scale.setScalar(0.55);
+    P.sigil = _eaAdd(a, _eaSigilGeo, c2, 0.58 * sc, true, sigilTex); P.sigil.rotation.x = -Math.PI / 2; P.sigil.position.y = 0.14;
+    P.crests = [_eaAdd(a, _eaOctGeo, c1, 0.74 * sc), _eaAdd(a, _eaOctGeo, c1, 0.74 * sc)];
+    P.crests.forEach(c => c.scale.setScalar(0.52));
+  } else if (em === 'phantomfloat') {
+    P.dome = _eaAdd(a, _eaDomeGeo, c1, 0.14 * sc); P.dome.position.y = 0.08;
+    P.rings = [_eaAdd(a, _eaRingThinGeo, c1, 0.62 * sc), _eaAdd(a, _eaRingGeo, c2, 0.52 * sc)];
+    P.rings[0].rotation.x = -Math.PI / 2; P.rings[0].position.y = 0.25;
+    P.rings[1].rotation.x = Math.PI * 0.42; P.rings[1].position.y = 2.4;
+    P.orbs = [];
+    for (let i = 0; i < 5; i++) { const o = _eaAdd(a, _eaBeadGeo, i % 2 ? c1 : c2, 0.72 * sc); P.orbs.push(o); }
+  } else if (em === 'goldengod') {
+    P.wheel = _eaAdd(a, _eaGearGeo, c1, 0.78 * sc); P.wheel.position.set(0, 3.3, -1.2); P.wheel.scale.setScalar(1.08);
+    P.wheelIn = _eaAdd(a, _eaRingThinGeo, c2, 0.68 * sc); P.wheelIn.position.set(0, 3.3, -1.2); P.wheelIn.scale.setScalar(1.1);
+    P.sigil = _eaAdd(a, _eaSigilGeo, c1, 0.62 * sc, true, sigilTex); P.sigil.rotation.x = -Math.PI / 2; P.sigil.position.y = 0.14;
+    P.rays = [];
+    for (let i = 0; i < 6; i++) { const o = _eaAdd(a, _eaOctGeo, i % 2 ? c2 : c3, 0.72 * sc); o.scale.setScalar(0.4); P.rays.push(o); }
+  } else if (em === 'voidgaze') {
+    P.darkPool = _eaAdd(a, _eaRingWideGeo, 0x040008, 0.9, false); P.darkPool.rotation.x = -Math.PI / 2; P.darkPool.position.y = 0.1; P.darkPool.scale.setScalar(1.25);
+    P.sigil = _eaAdd(a, _eaSigilGeo, c1, 0.66 * sc, true, sigilTex); P.sigil.rotation.x = -Math.PI / 2; P.sigil.position.y = 0.14;
+    P.core = _eaAdd(a, _eaCoreGeo, 0x05000c, 0.9, false); P.core.position.set(0, 3.4, -1.4); P.core.scale.setScalar(0.88);
+    P.rim = _eaAdd(a, _eaRingThinGeo, c3, 0.65 * sc); P.rim.position.set(0, 3.4, -1.4); P.rim.scale.setScalar(0.75);
+    P.orbs = [];
+    for (let i = 0; i < 4; i++) { const o = _eaAdd(a, _eaOrbGeo, c1, 0.68 * sc); o.scale.setScalar(0.68); P.orbs.push(o); }
+  } else if (em === 'thunderclap') {
+    P.ring1 = _eaAdd(a, _eaRingWideGeo, c1, 0.64 * sc); P.ring1.rotation.x = -Math.PI / 2; P.ring1.position.y = 0.18;
+    P.ring2 = _eaAdd(a, _eaRingGeo, c2, 0.56 * sc); P.ring2.rotation.x = -Math.PI / 2; P.ring2.position.y = 0.24;
+    P.pillar = _eaAdd(a, _eaColGeo, c1, 0.16 * sc); P.pillar.position.y = 3.0;
+  } else if (em === 'coffee') {
+    P.ring = _eaAdd(a, _eaRingThinGeo, c1, 0.45 * sc); P.ring.rotation.x = -Math.PI / 2; P.ring.position.y = 0.14;
   } else { // sit
-    P.campRing = _eaAdd(a, _eaRingThinGeo, c1, 0.76 * sc); P.campRing.rotation.x = -Math.PI / 2; P.campRing.position.y = 0.15;
-    P.dome = _eaAdd(a, _eaDomeGeo, c2, 0.16 * sc); P.dome.position.y = 0.08; P.dome.scale.setScalar(0.95);
+    P.campRing = _eaAdd(a, _eaRingThinGeo, c1, 0.6 * sc); P.campRing.rotation.x = -Math.PI / 2; P.campRing.position.y = 0.15;
+    P.dome = _eaAdd(a, _eaDomeGeo, c2, 0.12 * sc); P.dome.position.y = 0.08; P.dome.scale.setScalar(0.95);
     P.lanterns = [];
-    for (let i = 0; i < 4; i++) {
-      const ln = _eaAdd(a, _eaLanternGeo, i % 2 ? c1 : c3, 0.88 * sc);
-      P.lanterns.push(ln);
-    }
+    for (let i = 0; i < 4; i++) { const ln = _eaAdd(a, _eaLanternGeo, i % 2 ? c1 : c3, 0.72 * sc); P.lanterns.push(ln); }
   }
 
-  const light = flashLight(f.pos.clone().add(V(0, 2.6, 0)), c1, 46 * D.int * sc, 20, 99, p => p.set(f.pos.x, f.pos.y + 2.6, f.pos.z));
+  // Calm, steady warm aura lighting (no strobe, no blinding flash!)
+  const light = flashLight(f.pos.clone().add(V(0, 2.5, 0)), c1, 16 * D.int * sc, 18, 99, p => p.set(f.pos.x, f.pos.y + 2.5, f.pos.z));
   if (light) { light.hold = true; a.light = light; }
   emoteAuras.set(f.id, a);
-  fxRing(f.pos.clone().add(V(0, 0.16, 0)), c1, 0.8, (6.0 + D.int) * sc, 0.6);
-  fxRing(f.pos.clone().add(V(0, 0.24, 0)), c2, 0.4, 4.4 * sc, 0.46);
-  burst(f.pos.clone().add(V(0, 1.3, 0)), c1, Math.round(18 * sc), 9, 0.24, 0.85, { up: 7, spread: 0.9 });
-  if (D.zap && !Settings.low) fxLightning(f.pos.clone().add(V(0, 2.2, 0)), c2, 4, 3.8, 0.32);
+  fxRing(f.pos.clone().add(V(0, 0.16, 0)), c1, 0.9, (5.2 + D.int) * sc, 0.85);
+  burst(f.pos.clone().add(V(0, 1.2, 0)), c1, Math.round((em === 'cursedwalk' ? 28 : 14) * sc), 5.5, 0.24, 1.05, { up: 5.5, spread: 0.9 });
   if (f.kind === 'local') {
     _emoteFovPulse = Math.max(_emoteFovPulse, D.fov * sc);
     addShake(D.shake * sc);
@@ -4830,114 +5067,171 @@ function emoteFx(f, dt) {
   a.t += dt; a.g.position.copy(f.pos);
   const t = a.t, P = a.parts, D = a.D, sc = a.sc;
 
-  if (em === 'aura') {
-    P.sigil.rotation.z += dt * 1.6; P.sigil.scale.setScalar(1 + Math.sin(t * 5) * 0.09);
-    P.pillar.rotation.y += dt * 2.4; P.pillar.scale.set(1 + Math.sin(t * 7) * 0.14, 1, 1 + Math.cos(t * 7) * 0.14);
-    P.pillar2.rotation.y -= dt * 3.1;
-    P.eclipseRim.rotation.z += dt * 3.5; P.eclipseRim.scale.setScalar(0.84 + Math.sin(t * 6) * 0.06);
-    P.hel1.rotation.z += dt * 3.2; P.hel1.rotation.y += dt * 1.4;
-    P.hel2.rotation.z -= dt * 2.6; P.hel2.rotation.x = -Math.PI * 0.32 + Math.sin(t * 2) * 0.3;
-    P.sats.forEach((o, i) => { const ang = t * 2.3 + i * Math.PI * 0.5; o.position.set(Math.cos(ang) * 2.5, 2.2 + Math.sin(t * 3 + i) * 0.9, Math.sin(ang) * 2.5); o.rotation.x += dt * 3; o.rotation.y += dt * 4; });
+  if (em === 'cursedwalk') {
+    P.sigil.rotation.z -= dt * 0.72; P.sigil.scale.setScalar(1.52 + Math.sin(t * 1.3) * 0.06);
+    P.sigil2.rotation.z += dt * 1.05;
+    P.pillar.rotation.y += dt * 0.8;
+    P.pillar2.rotation.y -= dt * 0.95;
+    P.eclipseRim.rotation.z += dt * 0.95;
+    P.eclipseGold.rotation.z -= dt * 0.65;
+    P.halo1.rotation.z += dt * 1.1; P.halo1.rotation.y += dt * 0.5;
+    P.halo2.rotation.z -= dt * 0.9; P.halo2.rotation.x = -Math.PI * 0.34 + Math.sin(t * 1.1) * 0.14;
+    P.crown.rotation.z += dt * 0.85; P.crown.position.y = 4.95 + Math.sin(t * 1.3) * 0.09;
+    P.wings.forEach((b, i) => { b.scale.set(1.1, 1.35 + Math.sin(t * 1.4 + i * 0.6) * 0.08, 0.75); });
+    P.orbs.forEach((o, i) => { const ang = t * 1.15 + (i / 6) * Math.PI * 2; o.position.set(Math.cos(ang) * 2.85, 2.35 + Math.sin(t * 1.5 + i) * 0.55, Math.sin(ang) * 2.85); o.rotation.x += dt * 1.4; o.rotation.y += dt * 1.7; });
+    const sp = (t * 0.48) % 1; P.wave.scale.setScalar(0.8 + sp * 2.2); P.wave.material.opacity = a.baseOp[a.mats.indexOf(P.wave.material)] * (1 - sp);
+    a.g.rotation.y = f.yaw;
+  } else if (em === 'aura') {
+    P.sigil.rotation.z += dt * 0.9; P.sigil.scale.setScalar(1 + Math.sin(t * 1.5) * 0.05);
+    P.pillar.rotation.y += dt * 1.1; P.pillar.scale.set(1 + Math.sin(t * 1.8) * 0.06, 1, 1 + Math.cos(t * 1.8) * 0.06);
+    P.pillar2.rotation.y -= dt * 1.4;
+    P.eclipseRim.rotation.z += dt * 1.1; P.eclipseRim.scale.setScalar(0.84 + Math.sin(t * 1.5) * 0.03);
+    P.hel1.rotation.z += dt * 1.4; P.hel1.rotation.y += dt * 0.65;
+    P.hel2.rotation.z -= dt * 1.2; P.hel2.rotation.x = -Math.PI * 0.32 + Math.sin(t * 1.1) * 0.18;
+    P.sats.forEach((o, i) => { const ang = t * 1.3 + i * Math.PI * 0.5; o.position.set(Math.cos(ang) * 2.45, 2.2 + Math.sin(t * 1.6 + i) * 0.65, Math.sin(ang) * 2.45); o.rotation.x += dt * 1.5; o.rotation.y += dt * 2.0; });
   } else if (em === 'honor') {
-    P.halo.rotation.z += dt * 1.2; P.halo2.rotation.z -= dt * 2.4;
-    const conv = 0.55 + Math.abs(Math.sin(t * 1.15)) * 1.55;
-    P.orbR.position.set(Math.cos(t * 2.6) * conv, 2.8 + Math.sin(t * 2) * 0.35, Math.sin(t * 2.6) * conv);
-    P.orbB.position.set(Math.cos(t * 2.6 + Math.PI) * conv, 2.8 - Math.sin(t * 2) * 0.35, Math.sin(t * 2.6 + Math.PI) * conv);
-    const clash = conv < 0.85 ? (0.85 - conv) * 4.5 : 0.08;
-    P.orbP.position.set(0, 2.8, 0); P.orbP.scale.setScalar(clash);
-    P.shafts.forEach((sh, i) => { sh.rotation.y += dt * 0.8; sh.position.y = 7.2 + Math.sin(t * 1.5 + i) * 0.6; });
-    P.sigil.rotation.z -= dt * 0.8;
+    P.halo.rotation.z += dt * 0.7; P.halo2.rotation.z -= dt * 1.1;
+    const conv = 0.85 + Math.sin(t * 0.95) * 0.75 + 0.5;
+    P.orbR.position.set(Math.cos(t * 1.35) * conv, 2.8 + Math.sin(t * 1.2) * 0.28, Math.sin(t * 1.35) * conv);
+    P.orbB.position.set(Math.cos(t * 1.35 + Math.PI) * conv, 2.8 - Math.sin(t * 1.2) * 0.28, Math.sin(t * 1.35 + Math.PI) * conv);
+    P.orbP.position.set(0, 2.8, 0); P.orbP.scale.setScalar(0.32 + Math.max(0, 1.3 - conv) * 0.85);
+    P.shafts.forEach((sh, i) => { sh.rotation.y += dt * 0.45; sh.position.y = 7.2 + Math.sin(t * 1.1 + i) * 0.45; });
+    P.sigil.rotation.z -= dt * 0.55;
   } else if (em === 'boss') {
-    P.vortex.rotation.z -= dt * 2.2; P.vortex.scale.setScalar(1.22 + Math.sin(t * 4) * 0.1);
-    P.crown.rotation.z += dt * 1.8; P.crown.position.y = 4.35 + Math.sin(t * 3) * 0.12;
-    const beat = 1 + Math.pow(Math.max(0, Math.sin(t * 5.2)), 6) * 0.25;
-    P.spikes.forEach((sp, i) => sp.scale.set(1, beat + (i % 2) * 0.12, 1));
-    const sp = (t * 1.1) % 1; P.shk.scale.setScalar(0.6 + sp * 1.9); P.shk.material.opacity = a.baseOp[a.mats.indexOf(P.shk.material)] * (1 - sp);
+    P.vortex.rotation.z -= dt * 1.0; P.vortex.scale.setScalar(1.22 + Math.sin(t * 1.5) * 0.06);
+    P.crown.rotation.z += dt * 0.9; P.crown.position.y = 4.35 + Math.sin(t * 1.4) * 0.09;
+    const breath = 1 + Math.sin(t * 1.5) * 0.09;
+    P.spikes.forEach((sp, i) => sp.scale.set(1, breath + (i % 2) * 0.08, 1));
+    const sp = (t * 0.55) % 1; P.shk.scale.setScalar(0.65 + sp * 1.65); P.shk.material.opacity = a.baseOp[a.mats.indexOf(P.shk.material)] * (1 - sp);
+    a.g.rotation.y = f.yaw;
   } else if (em === 'fit') {
-    P.prism.rotation.y += dt * 2.2; P.prism.rotation.x = Math.sin(t * 1.6) * 0.3;
-    const fp = 0.75 + Math.sin(t * 6.5) * 0.35;
-    P.flareH.scale.set(1, fp, 1); P.flareV.scale.set(1, fp * 0.85, 1);
-    P.spots[0].rotation.z = 0.38 + Math.sin(t * 1.2) * 0.16;
-    P.spots[1].rotation.z = -0.38 - Math.sin(t * 1.2) * 0.16;
-    P.ring.rotation.z += dt * 1.4;
+    P.sigil.rotation.z += dt * 0.55;
+    P.halo.rotation.z += dt * 0.65;
+    P.spots[0].rotation.z = 0.38 + Math.sin(t * 0.9) * 0.1;
+    P.spots[1].rotation.z = -0.38 - Math.sin(t * 0.9) * 0.1;
+    P.ring.rotation.z -= dt * 0.65;
+    P.gems.forEach((gm, i) => { const ang = t * 1.1 + i * Math.PI * 0.5; gm.position.set(Math.cos(ang) * 2.25, 1.9 + Math.sin(t * 1.4 + i) * 0.35, Math.sin(ang) * 2.25); gm.rotation.y += dt * 1.5; });
+    a.g.rotation.y = f.yaw;
   } else if (em === 'flex') {
-    const fl = 0.88 + Math.sin(t * 14) * 0.22;
-    P.plumeL.scale.set(fl, fl * 1.15, fl); P.plumeR.scale.set(fl, fl * 1.15, fl);
-    P.spikes.forEach(({ m, a0 }, i) => { const r = 1.45 + Math.sin(t * 9 + i) * 0.22; m.position.set(Math.cos(a0) * r, 1.9 + Math.sin(t * 8 + i) * 0.18, Math.sin(a0) * r); });
-    const sp = (t * 1.3) % 1; P.seismic.scale.setScalar(0.65 + sp * 1.25); P.seismic.material.opacity = a.baseOp[a.mats.indexOf(P.seismic.material)] * (1 - sp);
-    P.col.rotation.y += dt * 4.5;
+    const fl = 0.94 + Math.sin(t * 2.2) * 0.1;
+    P.plumeL.scale.set(fl, fl * 1.1, fl); P.plumeR.scale.set(fl, fl * 1.1, fl);
+    P.spikes.forEach(({ m, a0 }, i) => { const r = 1.45 + Math.sin(t * 1.8 + i) * 0.12; m.position.set(Math.cos(a0) * r, 1.9 + Math.sin(t * 1.8 + i) * 0.12, Math.sin(a0) * r); });
+    const sp = (t * 0.55) % 1; P.seismic.scale.setScalar(0.7 + sp * 1.15); P.seismic.material.opacity = a.baseOp[a.mats.indexOf(P.seismic.material)] * (1 - sp);
+    P.col.rotation.y += dt * 1.25;
   } else if (em === 'victory') {
-    P.crown.rotation.z += dt * 2.2; P.crown.position.y = 4.6 + Math.sin(t * 3.5) * 0.14;
-    P.gems.forEach((gm, i) => { const ang = t * 2.4 + (i / 6) * Math.PI * 2; gm.position.set(Math.cos(ang) * 1.25, 4.6 + Math.sin(t * 4 + i) * 0.14, Math.sin(ang) * 1.25); gm.rotation.y += dt * 4; });
-    P.ribbons[0].rotation.z += dt * 2.6; P.ribbons[0].rotation.x = Math.sin(t * 1.8) * 0.55;
-    P.ribbons[1].rotation.z -= dt * 2.2; P.ribbons[1].rotation.y = Math.cos(t * 1.8) * 0.55;
+    P.crown.rotation.z += dt * 0.95; P.crown.position.y = 4.6 + Math.sin(t * 1.5) * 0.1;
+    P.gems.forEach((gm, i) => { const ang = t * 1.1 + (i / 6) * Math.PI * 2; gm.position.set(Math.cos(ang) * 1.25, 4.6 + Math.sin(t * 1.6 + i) * 0.1, Math.sin(ang) * 1.25); gm.rotation.y += dt * 1.8; });
+    P.ribbons[0].rotation.z += dt * 1.0; P.ribbons[0].rotation.x = Math.sin(t * 1.1) * 0.38;
+    P.ribbons[1].rotation.z -= dt * 0.9; P.ribbons[1].rotation.y = Math.cos(t * 1.1) * 0.38;
     a.fwT -= dt;
     if (a.fwT <= 0 && !Settings.low) {
-      a.fwT = rand(0.42, 0.72);
-      const fp = f.pos.clone().add(V(rand(-3.2, 3.2), rand(4.5, 7.6), rand(-3.2, 3.2)));
-      const fc = [0xffd34a, 0xff5ac8, 0x5ef0ff, 0x9bff72][Math.floor(Math.random() * 4)];
-      burst(fp, fc, Math.round(14 * sc), 9.5, 0.22, 0.75, { g: 7, spread: 1 });
-      fxSphere(fp, 0xffffff, 0.25, 1.4, 0.22, 0.5);
+      a.fwT = rand(0.95, 1.5);
+      const fp = f.pos.clone().add(V(rand(-3.0, 3.0), rand(4.5, 7.2), rand(-3.0, 3.0)));
+      const fc = [0xffd34a, 0xff7ac8, 0x7ef0ff, 0xa6ff82][Math.floor(Math.random() * 4)];
+      burst(fp, fc, Math.round(10 * sc), 5.5, 0.2, 0.95, { g: 5.5, spread: 1 });
     }
   } else if (em === 'meditate') {
-    P.dome.scale.setScalar(1 + Math.sin(t * 1.8) * 0.06);
-    P.petals.forEach(({ m, a0 }, i) => { m.position.y = 0.55 + Math.sin(t * 2 + i * 0.8) * 0.14; m.rotation.z = -1.1 + Math.sin(t * 1.4 + i) * 0.08; });
-    P.beads.forEach((bd, i) => { const ang = t * 1.35 + (i / 9) * Math.PI * 2; bd.position.set(Math.cos(ang) * 2.15, 2.35 + Math.sin(ang * 2 + t) * 0.55, Math.sin(ang) * 2.15); });
-    P.sigil.rotation.z += dt * 0.45;
+    P.dome.scale.setScalar(1 + Math.sin(t * 1.2) * 0.05);
+    P.petals.forEach(({ m }, i) => { m.position.y = 0.55 + Math.sin(t * 1.4 + i * 0.8) * 0.12; m.rotation.z = -1.1 + Math.sin(t * 1.1 + i) * 0.06; });
+    P.beads.forEach((bd, i) => { const ang = t * 0.9 + (i / 9) * Math.PI * 2; bd.position.set(Math.cos(ang) * 2.15, 2.35 + Math.sin(ang * 2 + t) * 0.42, Math.sin(ang) * 2.15); });
+    P.sigil.rotation.z += dt * 0.38;
   } else if (em === 'taunt') {
-    const fl = 0.9 + Math.abs(Math.sin(t * 11)) * 0.3;
-    P.slashes.forEach(([s1, s2], i) => { s1.scale.setScalar(fl); s2.scale.setScalar(fl); const y = 2.7 + Math.sin(t * 6 + i * 2) * 0.2; s1.position.y = y; s2.position.y = y; });
-    P.saw.rotation.z += dt * 5.2; P.saw2.rotation.z -= dt * 4.4;
+    const fl = 0.95 + Math.sin(t * 2.2) * 0.09;
+    P.slashes.forEach(([s1, s2], i) => { s1.scale.setScalar(fl); s2.scale.setScalar(fl); const y = 2.7 + Math.sin(t * 1.8 + i * 2) * 0.12; s1.position.y = y; s2.position.y = y; });
+    P.saw.rotation.z += dt * 1.5; P.saw2.rotation.z -= dt * 1.2;
   } else if (em === 'wait') {
-    P.gear.rotation.z += dt * 0.65; P.inner.rotation.z -= dt * 1.1;
-    P.handL.rotation.y = -Math.floor(t * 2) * (Math.PI / 6);
-    P.handS.rotation.y = -t * 0.28;
-    const fw = dirFromYaw(f.yaw), gp = V(fw.x * 1.15, 3.25, fw.z * 1.15);
-    P.glint1.position.copy(gp); P.glint2.position.copy(gp);
-    const gs = 0.7 + Math.sin(t * 10) * 0.35;
-    P.glint1.scale.set(0.7, 0.45 * gs, 0.7); P.glint2.scale.set(0.7, 0.45 * gs, 0.7);
-    P.shards.forEach((sd, i) => { const ang = i * 1.047 + Math.sin(t * 0.4) * 0.12; sd.position.set(Math.cos(ang) * 2.4, 1.5 + (i % 3) * 0.9 + Math.sin(t * 1.2 + i) * 0.08, Math.sin(ang) * 2.4); });
+    P.gear.rotation.z += dt * 0.5; P.inner.rotation.z -= dt * 0.85;
+    P.handL.rotation.y = -t * 0.95; P.handS.rotation.y = -t * 0.24;
+    P.shards.forEach((sd, i) => { const ang = i * 1.047 + Math.sin(t * 0.4) * 0.12; sd.position.set(Math.cos(ang) * 2.4, 1.5 + (i % 3) * 0.9 + Math.sin(t * 1.1 + i) * 0.08, Math.sin(ang) * 2.4); });
   } else if (em === 'laugh') {
-    P.rings.forEach((r, i) => { r.rotation.x = Math.sin(t * 5 + i) * 0.9; r.rotation.z += dt * (3 + i * 1.2) * (i % 2 ? -1 : 1); r.position.y = 1.6 + i * 0.8 + Math.sin(t * 9 + i) * 0.25; });
-    P.star.rotation.z += dt * 5.5;
+    P.rings.forEach((r, i) => { r.rotation.x = Math.sin(t * 1.8 + i) * 0.55; r.rotation.z += dt * (1.2 + i * 0.5) * (i % 2 ? -1 : 1); r.position.y = 1.6 + i * 0.8 + Math.sin(t * 2.2 + i) * 0.16; });
+    P.star.rotation.z += dt * 1.5;
   } else if (em === 'bow') {
-    P.arcL.rotation.z = Math.PI * 0.42 + Math.sin(t * 1.8) * 0.08;
-    P.arcR.rotation.z = -Math.PI * 0.58 - Math.sin(t * 1.8) * 0.08;
-    const p1 = (t * 0.65) % 1, p2 = (t * 0.65 + 0.5) % 1;
-    P.rip1.scale.setScalar(0.55 + p1 * 1.85); P.rip2.scale.setScalar(0.55 + p2 * 1.85);
+    P.arcL.rotation.z = Math.PI * 0.42 + Math.sin(t * 1.2) * 0.06;
+    P.arcR.rotation.z = -Math.PI * 0.58 - Math.sin(t * 1.2) * 0.06;
+    const p1 = (t * 0.45) % 1, p2 = (t * 0.45 + 0.5) % 1;
+    P.rip1.scale.setScalar(0.55 + p1 * 1.75); P.rip2.scale.setScalar(0.55 + p2 * 1.75);
     P.rip1.material.opacity = a.baseOp[a.mats.indexOf(P.rip1.material)] * (1 - p1); P.rip2.material.opacity = a.baseOp[a.mats.indexOf(P.rip2.material)] * (1 - p2);
   } else if (em === 'wave') {
-    const p1 = (t * 0.8) % 1; P.w1.scale.setScalar(0.6 + p1 * 1.7); P.w1.material.opacity = a.baseOp[a.mats.indexOf(P.w1.material)] * (1 - p1);
-    P.w2.rotation.z += dt * 2.4;
-    P.orbs.forEach((o, i) => { const ang = t * 2.6 + i * 1.57; o.position.set(Math.cos(ang) * 1.9, 1.4 + ((t * 1.8 + i * 0.7) % 2.8), Math.sin(ang) * 1.9); });
+    const p1 = (t * 0.55) % 1; P.w1.scale.setScalar(0.6 + p1 * 1.6); P.w1.material.opacity = a.baseOp[a.mats.indexOf(P.w1.material)] * (1 - p1);
+    P.w2.rotation.z += dt * 1.1;
+    P.orbs.forEach((o, i) => { const ang = t * 1.4 + i * 1.57; o.position.set(Math.cos(ang) * 1.9, 1.4 + ((t * 1.1 + i * 0.7) % 2.6), Math.sin(ang) * 1.9); });
+  } else if (em === 'shadowclone') {
+    P.sigil.rotation.z -= dt * 0.65;
+    P.r1.rotation.z += dt * 0.9; P.r1.position.y = 1.8 + Math.sin(t * 1.3) * 0.2;
+    P.r2.rotation.z -= dt * 0.9; P.r2.position.y = 1.8 - Math.sin(t * 1.3) * 0.2;
+  } else if (em === 'zenith') {
+    P.halo.rotation.z += dt * 0.65; P.arcL.rotation.y += dt * 0.7; P.arcR.rotation.y -= dt * 0.55; P.sigil.rotation.z += dt * 0.45;
+    P.stars.forEach((o, i) => { const ang = t * 0.85 + (i / 8) * Math.PI * 2; o.position.set(Math.cos(ang) * 2.4, 2.2 + Math.sin(t * 1.4 + i) * 0.85, Math.sin(ang) * 2.4); o.rotation.y += dt * 1.2; });
+  } else if (em === 'frostthrone') {
+    P.sigil.rotation.z += dt * 0.4; P.ring.rotation.z -= dt * 0.55;
+    P.shards.forEach((s, i) => { const ang = t * 0.7 + (i / 6) * Math.PI * 2; s.position.set(Math.cos(ang) * 2.35, 1.8 + Math.sin(t * 1.3 + i) * 0.35, Math.sin(ang) * 2.35); s.rotation.y = -ang; });
+  } else if (em === 'crimsonrain') {
+    P.sigil.rotation.z -= dt * 0.5; P.halo.rotation.z += dt * 0.65; P.col.rotation.y += dt * 0.55;
+  } else if (em === 'lightninggod') {
+    P.crown.rotation.z += dt * 0.9; P.hel1.rotation.z += dt * 1.2; P.sigil.rotation.z += dt * 0.7;
+    P.shards.forEach((o, i) => { const ang = t * 1.4 + (i / 6) * Math.PI * 2; o.position.set(Math.cos(ang) * 2.2, 2.2 + Math.sin(t * 1.6 + i) * 0.45, Math.sin(ang) * 2.2); o.rotation.x += dt * 1.5; });
+  } else if (em === 'sakuradrift') {
+    P.halo.rotation.z += dt * 0.45; P.arcL.rotation.y += dt * 0.45;
+    P.orbs.forEach((o, i) => { const ang = t * 0.85 + (i / 6) * Math.PI * 2; o.position.set(Math.cos(ang) * 2.2, 1.6 + Math.sin(t * 1.2 + i) * 0.6, Math.sin(ang) * 2.2); o.rotation.z += dt * 1.1; });
+  } else if (em === 'royalcape') {
+    P.crown.rotation.z += dt * 0.7; P.sigil.rotation.z -= dt * 0.45;
+    P.crests.forEach((c, i) => { const ang = t * 0.85 + i * Math.PI; c.position.set(Math.cos(ang) * 2.0, 2.4 + Math.sin(t * 1.3 + i) * 0.25, Math.sin(ang) * 2.0); c.rotation.y += dt * 1.2; });
+    a.g.rotation.y = f.yaw;
+  } else if (em === 'phantomfloat') {
+    P.dome.scale.setScalar(1 + Math.sin(t * 1.2) * 0.06);
+    P.rings[0].rotation.z += dt * 0.6; P.rings[1].rotation.z -= dt * 0.85;
+    P.orbs.forEach((o, i) => { const ang = t * 0.9 + (i / 5) * Math.PI * 2; o.position.set(Math.cos(ang) * 2.1, 2.2 + Math.sin(t * 1.3 + i) * 0.5, Math.sin(ang) * 2.1); });
+  } else if (em === 'goldengod') {
+    P.wheel.rotation.z += dt * 0.42; P.wheelIn.rotation.z -= dt * 0.6; P.sigil.rotation.z += dt * 0.5;
+    P.rays.forEach((o, i) => { const ang = t * 0.8 + (i / 6) * Math.PI * 2; o.position.set(Math.cos(ang) * 2.5, 3.0 + Math.sin(ang) * 0.6, Math.sin(ang) * 2.5); });
+    a.g.rotation.y = f.yaw;
+  } else if (em === 'voidgaze') {
+    P.sigil.rotation.z -= dt * 0.55; P.rim.rotation.z += dt * 0.7;
+    P.orbs.forEach((o, i) => { const ang = t * 0.8 + i * Math.PI * 0.5; o.position.set(Math.cos(ang) * 2.25, 2.2 + Math.sin(t * 1.2 + i) * 0.3, Math.sin(ang) * 2.25); });
+    a.g.rotation.y = f.yaw;
+  } else if (em === 'thunderclap') {
+    const p1 = (t * 0.55) % 1, p2 = (t * 0.55 + 0.5) % 1;
+    P.ring1.scale.setScalar(0.65 + p1 * 1.5); P.ring1.material.opacity = a.baseOp[a.mats.indexOf(P.ring1.material)] * (1 - p1);
+    P.ring2.scale.setScalar(0.65 + p2 * 1.5); P.ring2.material.opacity = a.baseOp[a.mats.indexOf(P.ring2.material)] * (1 - p2);
+    P.pillar.rotation.y += dt * 0.9;
+  } else if (em === 'coffee') {
+    P.ring.rotation.z += dt * 0.35;
   } else { // sit
-    P.campRing.rotation.z += dt * 0.5;
-    P.dome.scale.setScalar(0.95 + Math.sin(t * 1.6) * 0.05);
-    P.lanterns.forEach((ln, i) => { const ang = t * 0.7 + i * 1.57; ln.position.set(Math.cos(ang) * 2.1, 1.7 + Math.sin(t * 2 + i) * 0.25, Math.sin(ang) * 2.1); });
+    P.campRing.rotation.z += dt * 0.4;
+    P.dome.scale.setScalar(0.95 + Math.sin(t * 1.2) * 0.04);
+    P.lanterns.forEach((ln, i) => { const ang = t * 0.55 + i * 1.57; ln.position.set(Math.cos(ang) * 2.1, 1.7 + Math.sin(t * 1.4 + i) * 0.2, Math.sin(ang) * 2.1); });
   }
 
-  if (a.light) a.light.i0 = (32 + Math.sin(t * 8) * 18) * D.int * sc;
+  // Smooth, steady breathing glow (ZERO strobe / flashing lights!)
+  if (a.light) a.light.i0 = (14 + Math.sin(t * 1.15) * 2.0) * D.int * sc;
   a.pulseT -= dt;
   if (a.pulseT <= 0) {
-    a.pulseT = Math.max(0.5, 1.05 - D.int * 0.22);
-    fxRing(f.pos.clone().add(V(0, 0.16, 0)), a.c1, 0.7, (4.8 + D.int * 1.3) * sc, 0.68);
-    if (em === 'aura' || em === 'honor' || em === 'boss' || em === 'fit') fxSphere(f.pos.clone().add(V(0, 2.2, 0)), a.c2, 0.8, 3.4 * sc, 0.55, 0.18);
-    if (f.kind === 'local' && D.fov >= 4.0) { _emoteFovPulse = Math.max(_emoteFovPulse, D.fov * 0.65 * sc); addShake(D.shake * 0.5 * sc); }
+    a.pulseT = Math.max(1.15, 1.85 - D.int * 0.28);
+    fxRing(f.pos.clone().add(V(0, 0.16, 0)), a.c1, 0.85, (4.8 + D.int * 1.4) * sc, 1.05);
   }
-  a.zapT -= dt;
-  if (a.zapT <= 0 && D.zap && !Settings.low) {
-    a.zapT = rand(0.24, 0.58);
-    fxLightning(f.pos.clone().add(V(rand(-0.7, 0.7), rand(1.1, 3.0), rand(-0.7, 0.7))), [a.c1, a.c2, a.c3][Math.floor(Math.random() * 3)], 3, 3.4, 0.24);
-  }
-  const rate = (Settings.low ? 8 : 30 * sc) * D.int * 0.85;
+
+  // Rich steady rising aura particles, smoke & petals (no flashing!)
+  const mult = em === 'cursedwalk' ? 1.8 : 1.0;
+  const rate = (Settings.low ? 9 : 28 * sc) * D.int * mult * 0.82;
   if (Math.random() < dt * rate) {
-    const p = V(f.pos.x + rand(-1.7, 1.7), f.pos.y + rand(0.15, em === 'bow' ? 4.4 : 1.0), f.pos.z + rand(-1.7, 1.7));
-    if (em === 'bow') {
-      burst(p, Math.random() < 0.7 ? 0xffb6d9 : 0xffffff, 1, 1.4, 0.22, 1.35, { up: -1.4, drag: 1.5 });
+    const spreadR = em === 'cursedwalk' ? 2.45 : 1.75;
+    const isFalling = em === 'bow' || em === 'sakuradrift' || em === 'crimsonrain' || em === 'frostthrone';
+    const p = V(f.pos.x + rand(-spreadR, spreadR), f.pos.y + rand(0.15, isFalling ? 4.6 : 1.15), f.pos.z + rand(-spreadR, spreadR));
+    if (em === 'bow' || em === 'sakuradrift') {
+      burst(p, Math.random() < 0.72 ? 0xffa6d2 : 0xffeef6, 1, 1.2, 0.22, 1.6, { up: -1.35, drag: 1.4 });
+    } else if (em === 'crimsonrain') {
+      burst(p, Math.random() < 0.65 ? 0xd91b42 : 0xff758f, 1, 1.1, 0.22, 1.45, { up: -2.2, drag: 1.2 });
+    } else if (em === 'frostthrone') {
+      burst(p, Math.random() < 0.7 ? 0x9ef0ff : 0xffffff, 1, 1.0, 0.2, 1.6, { up: -1.45, drag: 1.5 });
+    } else if (em === 'coffee') {
+      burst(V(f.pos.x + rand(-0.35, 0.35), f.pos.y + 2.55, f.pos.z + rand(-0.35, 0.35)), 0xfff0dc, 1, 0.5, 0.16, 1.2, { up: 1.8, drag: 1.6 });
     } else {
-      const isDark = Math.random() < (em === 'boss' ? 0.55 : em === 'aura' ? 0.34 : 0.12);
+      const darkChance = em === 'cursedwalk' ? 0.52 : em === 'boss' || em === 'voidgaze' || em === 'shadowclone' ? 0.48 : em === 'aura' ? 0.32 : 0.14;
+      const isDark = Math.random() < darkChance;
       const col = isDark ? D.dark : [a.c1, a.c2, a.c3][Math.floor(Math.random() * 3)];
-      burst(p, col, 1, em === 'laugh' ? 3.2 : 1.3, isDark ? 0.34 : 0.22, 0.9, { up: em === 'sit' ? 2.2 : 5.2 + D.int * 2.2, dark: isDark, drag: 1.15 });
+      const sz = isDark ? (em === 'cursedwalk' ? 0.42 : 0.34) : (em === 'cursedwalk' ? 0.26 : 0.21);
+      burst(p, col, 1, em === 'cursedwalk' ? 1.8 : 1.2, sz, em === 'cursedwalk' ? 1.15 : 0.95, { up: em === 'sit' ? 2.0 : 4.2 + D.int * 2.0, dark: isDark, drag: 1.2 });
     }
   }
 }
@@ -4967,8 +5261,9 @@ function buildCape(style, c1, c2, wind) {
 }
 function updateCape(f, dt) {
   const m = f.model, fit = f.anim === 'fit'; let [style, c1, c2] = capeSafe(f.cos && f.cos.cp);
-  const wind = style === 'none' && fit; if (wind) { style = 'long'; c1 = '#bfe8ff'; c2 = '#ffffff'; }
-  const structKey = style + '|' + (wind ? 1 : 0);
+  const wind = false;
+  if (style === 'none' && fit) style = 'long';
+  const structKey = style + '|0';
   if (m.capeStruct !== structKey) {
     if (m.cape) {
       m.body.remove(m.cape);
@@ -4977,7 +5272,7 @@ function updateCape(f, dt) {
       m.cape = null;
     }
     m.capeStruct = structKey;
-    if (style !== 'none') { m.cape = buildCape(style, c1, c2, wind); m.body.add(m.cape); }
+    if (style !== 'none') { m.cape = buildCape(style, c1, c2, false); m.body.add(m.cape); }
   }
   if (!m.cape) return;
   if (m.cape.userData.c1 !== c1) { m.cape.userData.c1 = c1; m.cape.userData.m1.color.set(c1); }
@@ -5017,8 +5312,14 @@ const ITEMS = {
 };
 const ITEM_TYPES = Object.keys(ITEMS);
 const ITEM_SPOTS = [
-  [0, 14], [14, 0], [-14, 0], [0, -14], [22, 22], [-22, 22], [22, -22], [-22, -22],
-  [38, 12], [-38, -12], [10, 44], [-10, -44], [52, -24], [-52, 24]
+  // Outer avenues & plazas (spread far from center!)
+  [54, 18], [-56, 22], [48, -42], [-50, -38],
+  [18, 62], [-24, 58], [66, -12], [-64, -18],
+  [36, 46], [-42, 48], [62, 52], [-66, 56],
+  // Shibuya Subway Station platforms & entrance (city map)
+  [-24, -90], [22, -90], [0, -110],
+  // Mid-ring fallback spots for smaller maps (colosseum/arena)
+  [28, -26], [-32, 16], [14, -36]
 ];
 const worldItems = new Map();
 const thrownItems = [];
@@ -5183,8 +5484,11 @@ function clearWorldItems() {
 }
 function populateWorldItems() {
   clearWorldItems();
-  const maxR = currentMap === 'colosseum' ? 46 : 70;
-  const spots = ITEM_SPOTS.filter(([x, z]) => Math.hypot(x, z) < maxR);
+  const maxR = currentMap === 'colosseum' ? 46 : currentMap === 'city' ? 122 : 66;
+  const spots = ITEM_SPOTS.filter(([x, z]) => {
+    if (z < -78 && currentMap !== 'city') return false;
+    return Math.hypot(x, z) < maxR;
+  });
   // guarantee crowbar & every funny item spawns!
   const deck = [...ITEM_TYPES];
   while (deck.length < spots.length) deck.push(ITEM_TYPES[(Math.random() * ITEM_TYPES.length) | 0]);
@@ -5334,8 +5638,8 @@ function useHeldItem(f, isSpecial = false) {
   });
 }
 /* ======================= ORIGINAL WORLD OBJECTS & COMBAT SYSTEMS ======================= */
-const CRATE_SPOTS = [[-22, 0], [22, 0], [0, 30], [0, -30], [34, -34], [-34, 34]];
-const HYDRANT_SPOTS = [[16, 16], [-16, 16], [16, -16], [-16, -16], [30, -8], [-30, 8]];
+const CRATE_SPOTS = [[-52, 10], [50, -14], [12, 56], [-38, -52], [44, 42], [-8, -90]];
+const HYDRANT_SPOTS = [[34, 24], [-36, 26], [38, -28], [-40, -24], [58, 4], [-58, -6]];
 const GRAV_SPOTS = [[0, 0], [28, 22], [-28, -22], [-26, 26], [26, -26]];
 const supplyCrates = [], fireHydrants = [], gravZones = [];
 let gravSpawnT = 14, _bfWin = 0, _bfWinMax = 0.58, _bfChain = 0, _bfChainT = 0;
@@ -5783,7 +6087,7 @@ function startGame(mode, opts = {}) {
     ks.innerHTML = [
       [keyName(KB.dash), 'Dash'], [keyName(KB.block), 'Block/Parry'], [keyName(KB.pickup), 'Pick Up'],
       [keyName(KB.throwItem), 'Throw/Heavy'], [keyName(KB.dropItem), 'Drop'], [keyName(KB.awaken), 'Awaken'],
-      [keyName(KB.domain), 'Domain'], [keyName(KB.emote), 'Emotes']
+      [keyName(KB.special), 'Special'], [keyName(KB.domain), 'Domain'], [keyName(KB.emote), 'Emotes']
     ].map(([k, l]) => `<span><kbd>${escapeHtml(k)}</kbd>${l}</span>`).join('');
   }
   lastHpKey = ''; $('killfeed').innerHTML = '';
@@ -6077,7 +6381,7 @@ function endPublicSearch() { publicSearching = false; netBusy = false; $('btnPub
 function startPublicSearch(shardArg = null) {
   if (publicSearching) { Net.leave(); endPublicSearch(); setNetMsg('Search cancelled.'); return; }
   if (netBusy) return;
-  const sel = $('pubShardSel') ? $('pubShardSel').value : 'auto';
+  Net._rejoined = false; const sel = $('pubShardSel') ? $('pubShardSel').value : 'auto';
   const pinned = sel !== 'auto' && shardArg === null;
   let shard = shardArg !== null ? shardArg : (pinned ? (+sel | 0) : 0);
   if (!pinned && shardArg === null) {
@@ -6199,21 +6503,56 @@ function updateDeathScreen() {
   const key = (f.nextMs || f.ms); if (key !== deathKey) { deathKey = key; msButtons($('deathMs'), true); }
 }
 /* ---------- emotes ---------- */
-const EMOTES = [['wave', '👋 Wave'], ['taunt', '😤 Taunt'], ['sit', '🪑 Sit'], ['flex', '💪 Flex'], ['bow', '🙇 Bow'], ['victory', '🏆 Victory'], ['meditate', '🧘 Meditate'], ['laugh', '😂 Laugh'], ['fit', '😎 We See The Fit'], ['honor', '♾️ Honored'], ['boss', '👑 Final Boss'], ['wait', '✋ Wait a Minute'], ['aura', '🌌 Aura']];
+const OWNER_ONLY_EMOTES = ['cursedwalk'];
+const EMOTES = [
+  ['wave', '👋 Wave'], ['taunt', '😤 Taunt'], ['sit', '🪑 Sit'], ['flex', '💪 Flex'], ['bow', '🙇 Bow'],
+  ['victory', '🏆 Victory'], ['meditate', '🧘 Meditate'], ['laugh', '😂 Laugh'], ['fit', '😎 We See The Fit'],
+  ['honor', '♾️ Honored'], ['boss', '👑 Final Boss'], ['wait', '✋ Wait a Minute'], ['aura', '🌌 Aura'],
+  ['shadowclone', '👥 Shadow Stance'], ['zenith', '🌠 Starlight Ascension'], ['frostthrone', '❄️ Glacial Gaze'],
+  ['crimsonrain', '🩸 Crimson Serenity'], ['lightninggod', '⚡ Storm Sovereign'], ['sakuradrift', '🌸 Sakura Breeze'],
+  ['royalcape', '🧣 Sovereign Pose'], ['phantomfloat', '👻 Phantom Drift'], ['goldengod', '☀️ Solar Halo'],
+  ['voidgaze', '🕳️ Abyssal Stare'], ['thunderclap', '🥁 War Drum'], ['coffee', '☕ Chill Break'],
+  ['cursedwalk', '👁️ Cursed Walk']
+];
 let emoteOpen = false;
-const PRICE = { fit: 600, honor: 500, boss: 800, wait: 300, aura: 700 };
+const PRICE = {
+  fit: 600, honor: 500, boss: 800, wait: 300, aura: 700,
+  shadowclone: 450, zenith: 650, frostthrone: 550, crimsonrain: 600,
+  lightninggod: 750, sakuradrift: 400, royalcape: 500, phantomfloat: 550,
+  goldengod: 700, voidgaze: 650, thunderclap: 500, coffee: 300
+};
+const LOOP_EMOTES = new Set([
+  'sit', 'meditate', 'fit', 'honor', 'boss', 'wait', 'aura', 'cursedwalk',
+  'shadowclone', 'zenith', 'frostthrone', 'crimsonrain', 'lightninggod',
+  'sakuradrift', 'royalcape', 'phantomfloat', 'goldengod', 'voidgaze', 'thunderclap', 'coffee'
+]);
 const bought = () => { try { return JSON.parse(localStorage.getItem('cc_emotes_' + Profiles.cur.name)) || []; } catch (e) { return []; } };
-const myEmotes = () => EMOTES.filter(([k]) => !PRICE[k] || bought().includes(k));
+const isOwnerEmote = k => OWNER_ONLY_EMOTES.includes(k);
+const ownsEmote = k => isOwnerEmote(k) ? window.ccRole === 'OWNER' : (!PRICE[k] || bought().includes(k));
+const myEmotes = () => EMOTES.filter(([k]) => ownsEmote(k));
 function toggleEmotes(open) {
   emoteOpen = open && G.mode !== 'menu'; const m = $('emoteMenu'); m.classList.toggle('hidden', !emoteOpen);
-  if (emoteOpen) m.innerHTML = myEmotes().map(([k, l], i) => `<button class="btn" data-e="${k}" style="left:${Math.sin(i / myEmotes().length * 6.283) * 42}vmin;top:${-Math.cos(i / myEmotes().length * 6.283) * 40}vmin"><i>${'1234567890-=['[i]}</i>${l}</button>`).join('');
+  if (emoteOpen) {
+    const list = myEmotes(), n = list.length;
+    const keysStr = '1234567890-=QWERTYUIOPASDF';
+    m.innerHTML = list.map(([k, l], i) => {
+      const twoRing = n > 14, inner = twoRing && i < 10;
+      const idx = twoRing ? (inner ? i : i - 10) : i;
+      const cnt = twoRing ? (inner ? 10 : n - 10) : n;
+      const rad = twoRing ? (inner ? 26 : 43) : 40;
+      const a = (idx / Math.max(1, cnt)) * 6.283;
+      const ownerCls = isOwnerEmote(k) ? ' style="border:1px solid #ff4a66;box-shadow:0 0 12px rgba(217,16,46,.55);left:' : ' style="left:';
+      return `<button class="btn" data-e="${k}"${ownerCls}${Math.sin(a) * rad}vmin;top:${-Math.cos(a) * (rad * 0.92)}vmin;padding:7px 9px;font-size:11px"><i>${keysStr[i] || ''}</i>${l}</button>`;
+    }).join('');
+  }
   for (const b of m.querySelectorAll('button')) b.onclick = () => pickEmote(b.dataset.e);
 }
 function pickEmote(k) { toggleEmotes(false); if (G.me) doEmote(G.me, k); }
 function doEmote(f, k) {
   if (!f.alive || f.action || f.stunT > 0 || !f.onGround) return;
+  if (isOwnerEmote(k) && f.kind === 'local' && window.ccRole !== 'OWNER') { toast('Owner-only emote.'); return; }
   f.vel.x = 0; f.vel.z = 0;
-  startAction(f, { dur: ['sit', 'meditate', 'fit', 'honor', 'boss', 'wait', 'aura'].includes(k) ? 9999 : k === 'wave' ? 2.4 : 2.8, anim: k, emote: true, move: k === 'boss' });
+  startAction(f, { dur: LOOP_EMOTES.has(k) ? 9999 : k === 'wave' ? 2.4 : 2.8, anim: k, emote: true, move: k === 'boss' || k === 'cursedwalk' });
 }
 /* ---------- leaderboard ---------- */
 let lbOpen = false;
@@ -6396,6 +6735,17 @@ function initFriendsUI() {
 
 /* ======================= UPDATE LOG ======================= */
 const CHANGELOG = [
+  { v: '5.0', title: 'Calm Smooth Auras, Custom Fit Cape, 12 New Emotes & Cursed Walk', date: 'Dec 23, 2026', notes: [
+    '<b>Zero Flashing Lights Across All Emote Auras:</b> removed strobing point lights, rapid lightning flashes, bright sphere pops, and repeated camera shakes/FOV pulses—every emote now radiates smooth, steady, atmospheric aura glow with dense rising energy wisps, rings, petals, and smoke.',
+    '<b>Customizable "We See The Fit" Cape:</b> your cape now uses your chosen style and Primary/Trim colors (both inside <b>Inventory</b> and <b>Shop → Capes</b>) with live preview and quick color presets—no forced blue wind cape!',
+    '<b>12 New Buyable Emotes in Inventory:</b> added Shadow Stance, Starlight Ascension, Glacial Gaze, Crimson Serenity, Storm Sovereign, Sakura Breeze, Sovereign Pose, Phantom Drift, Solar Halo, Abyssal Stare, War Drum, and Chill Break—plus a clean dual-ring emote wheel (B).',
+    '<b>Owner-Only "Cursed Walk" Emote:</b> exclusive walking emote for Owners featuring twin counter-rotating crimson/violet sigils, obsidian abyss pool, 6 massive back blades, eclipse halo, crown, orbiting shards, and heavy billowing smoke—zero flashing lights!'
+  ] },
+  { v: '4.9', title: 'Shibuya Subway Station, Spread-Out Items & JJS Character Specials', date: 'Dec 23, 2026', notes: [
+    '<b>Spread-Out Items Across the Whole Map:</b> items, Supply Crates, and Fire Hydrants are no longer clumped in the center—they are scattered across the outer avenues, plazas, alleys, and inside the new Shibuya Subway Station!',
+    '<b>JJS Shibuya Subway Station:</b> added a full walk-in station at the tracks with twin tiled platforms, yellow tactile safety strips, overhead canopy &amp; fluorescent lights, green Shibuya pillars, illuminated <b>SHIBUYA SUBWAY · B2F</b> signboards, benches, turnstiles, entry ramps, and flashing warning beacons that light up when the train approaches!',
+    '<b>Character Special Abilities (Key H):</b> added a dedicated JJS Special slot on the ability bar for every character—including <b>Todo\'s Boogie Woogie (👏 clap position swap!)</b> that swaps you with an enemy (or nearby item!), Honored\'s Limitless Warp, King\'s Dismantle Snap, Vessel\'s Manji Feint, Shadows\' Shadow Step, and 13 more unique specials.'
+  ] },
   { v: '4.8', title: 'Silent Server Migration, One-Time Welcome & Deeper JJS Feel', date: 'Dec 23, 2026', notes: [
     '<b>Silent Background Lobby Migration:</b> removed the constant "HOST LEFT · RECONNECTING" banner spam and kept players right inside the server (fighters and arena stay intact!) while reconnection &amp; host handover happen seamlessly in the background with a 25s heartbeat buffer.',
     '<b>One-Time Welcome Popup &amp; Updated Credits:</b> the Welcome popup now appears only once and never returns after you click "I agree, play" (even on relog/refresh). Credits now cleanly read <b>created by kidzap.</b>',
@@ -6714,7 +7064,7 @@ function renderShop() {
     const c = capeCfg();
     grid.innerHTML = `<div class="shopItem" style="grid-column:1/-1"><div class="setRow"><label>Style</label><select id="capeS">${Object.entries(CAPES).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></div><div class="setRow"><label>Primary</label><input type="color" id="capeA" value="${c[1]}"></div><div class="setRow"><label>Trim</label><input type="color" id="capeB" value="${c[2]}"></div></div>`;
     $('capeS').value = c[0];
-    for (const id of ['capeS', 'capeA', 'capeB']) $(id).onchange = () => { capeMine = { name: P.name, v: capeSafe([$('capeS').value, $('capeA').value, $('capeB').value]) }; try { localStorage.setItem('cc_cape_' + P.name, JSON.stringify(capeMine.v)); } catch (e) { } applyCosmeticsToMe(); };
+    for (const id of ['capeS', 'capeA', 'capeB']) { const saveC = () => { capeMine = { name: P.name, v: capeSafe([$('capeS').value, $('capeA').value, $('capeB').value]) }; try { localStorage.setItem('cc_cape_' + P.name, JSON.stringify(capeMine.v)); } catch (e) { } applyCosmeticsToMe(); }; $(id).onchange = saveC; $(id).oninput = saveC; }
   }
   const add = (key, name, sub, owned, equipped, price, onBuy, onEq, locked) => {
     const el = document.createElement('div'); el.className = 'shopItem' + (equipped ? ' eq' : '');
@@ -7568,9 +7918,79 @@ function buildCityDecor() {
   for (const [x, z, c] of [[-48, 71.8, 0xff3fa0], [48, 71.8, 0x3fd0ff], [0, 71.8, 0xffd23a], [0, 110.8, 0xff5a3c], [-78, 108.8, 0x7cff9a], [78, 108.8, 0xc08bff]]) {
     const sign = new THREE.Mesh(new THREE.BoxGeometry(6.5, 2.6, 0.3), new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.85, roughness: 0.4 })); sign.position.set(x, 8.5, z); add(sign);
   }
-  const railMat = new THREE.MeshStandardMaterial({ color: 0x53575f, metalness: 0.6, roughness: 0.4 });
-  for (const dz of [-1.5, 1.5]) { const rail = new THREE.Mesh(new THREE.BoxGeometry(150, 0.2, 0.35), railMat); rail.position.set(0, 0.16, -100 + dz); add(rail); }
-  for (let x = -140; x <= 140; x += 6) { const tie = new THREE.Mesh(new THREE.BoxGeometry(1, 0.15, 5), new THREE.MeshStandardMaterial({ color: 0x3a3024, roughness: 1 })); tie.position.set(x, 0.1, -100); add(tie); }
+  const railMat = new THREE.MeshStandardMaterial({ color: 0x5a606a, metalness: 0.72, roughness: 0.32 });
+  const tieMat = new THREE.MeshStandardMaterial({ color: 0x3a3024, roughness: 1 });
+  for (const dz of [-1.5, 1.5]) { const rail = new THREE.Mesh(new THREE.BoxGeometry(280, 0.22, 0.36), railMat); rail.position.set(0, 0.15, -100 + dz); add(rail); }
+  for (let x = -140; x <= 140; x += 6) { const tie = new THREE.Mesh(new THREE.BoxGeometry(1, 0.14, 5.2), tieMat); tie.position.set(x, 0.09, -100); add(tie); }
+
+  // ---- JJS-STYLE SHIBUYA SUBWAY STATION (x: -54..54, z: -83..-116) ----
+  const tileMat = new THREE.MeshStandardMaterial({ color: 0xcbd1d8, roughness: 0.72, metalness: 0.08 });
+  const wallTileMat = new THREE.MeshStandardMaterial({ color: 0xdce4ea, roughness: 0.55, metalness: 0.1 });
+  const trimMat = new THREE.MeshStandardMaterial({ color: 0x222933, roughness: 0.5, metalness: 0.55 });
+  const yelStripMat = new THREE.MeshBasicMaterial({ color: 0xffd22a, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+  const fluorMat = new THREE.MeshBasicMaterial({ color: 0xeaf8ff });
+  const shibuyaGreen = new THREE.MeshStandardMaterial({ color: 0x1e8f52, roughness: 0.45, metalness: 0.25 });
+  const benchMat = new THREE.MeshStandardMaterial({ color: 0x8b5a2b, roughness: 0.75 });
+  const addBox = (w, h, d, mat, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); add(m); return m; };
+
+  // Twin tiled platforms (South facing city + North back platform)
+  addBox(108, 0.9, 10.5, tileMat, 0, 0.45, -89.8);
+  addBox(108, 0.9, 10.5, tileMat, 0, 0.45, -110.2);
+  // Yellow tactile safety lines along BOTH track edges (zero z-fighting)
+  addBox(108, 0.06, 0.85, yelStripMat, 0, 0.93, -95.2);
+  addBox(108, 0.06, 0.85, yelStripMat, 0, 0.93, -104.8);
+
+  // Back tiled station wall + dark horizontal stripe + ceiling awning canopy
+  addBox(108, 12.2, 1.4, wallTileMat, 0, 6.5, -115.6);
+  addBox(108, 0.9, 1.5, shibuyaGreen, 0, 6.4, -115.5);
+  addBox(112, 1.2, 34, trimMat, 0, 12.6, -100);
+  // Glowing overhead fluorescent light strips running the length of the station
+  for (let x = -44; x <= 44; x += 22) {
+    for (const lz of [-90, -110]) addBox(14, 0.25, 0.8, fluorMat, x, 11.88, lz);
+  }
+  // Structural steel station pillars
+  for (let x = -45; x <= 45; x += 18) {
+    addBox(1.5, 11.4, 1.5, trimMat, x, 6.5, -87.4);
+    addBox(1.5, 11.4, 1.5, trimMat, x, 6.5, -112.4);
+    // Green station band on each pillar
+    addBox(1.62, 0.8, 1.62, shibuyaGreen, x, 5.8, -87.4);
+    addBox(1.62, 0.8, 1.62, shibuyaGreen, x, 5.8, -112.4);
+  }
+  // Entrance Archway Signboard facing Shibuya City
+  const signC = document.createElement('canvas'); signC.width = 512; signC.height = 128;
+  const sg = signC.getContext('2d');
+  sg.fillStyle = '#0e1722'; sg.fillRect(0, 0, 512, 128);
+  sg.fillStyle = '#1e9e5a'; sg.fillRect(0, 0, 512, 18); sg.fillRect(0, 110, 512, 18);
+  sg.fillStyle = '#ffd22a'; sg.font = '900 44px system-ui,sans-serif'; sg.textAlign = 'center';
+  sg.fillText('SHIBUYA SUBWAY', 256, 66);
+  sg.fillStyle = '#dbeaff'; sg.font = '700 22px system-ui,sans-serif';
+  sg.fillText('B2F · TRACK 1 & 2 · METRO LINE', 256, 98);
+  const signTex = new THREE.CanvasTexture(signC); signTex.colorSpace = THREE.SRGBColorSpace;
+  const signMat = new THREE.MeshBasicMaterial({ map: signTex });
+  const frontSign = new THREE.Mesh(new THREE.BoxGeometry(24, 5.2, 0.6), [trimMat, trimMat, trimMat, trimMat, signMat, signMat]);
+  frontSign.position.set(0, 10.6, -83.4); add(frontSign);
+  // Hanging track sign inside station
+  const innerSign = new THREE.Mesh(new THREE.BoxGeometry(16, 3.2, 0.4), [trimMat, trimMat, trimMat, trimMat, signMat, signMat]);
+  innerSign.position.set(0, 9.6, -96.2); add(innerSign);
+
+  // Subtle side ticket turnstiles & wooden benches on the platforms
+  for (const bx of [-30, 0, 30]) {
+    addBox(6.8, 0.5, 1.5, benchMat, bx, 1.6, -88.2);
+    addBox(6.8, 0.5, 1.5, benchMat, bx, 1.6, -112.0);
+  }
+  for (let tx = -12; tx <= 12; tx += 4) addBox(0.7, 1.4, 2.2, trimMat, tx, 1.5, -84.8);
+  // Glowing red/amber train warning beacons (stored on cityDecorGroup.userData.beacons)
+  cityDecorGroup.userData.beacons = [];
+  const beaconGeo = new THREE.SphereGeometry(0.55, 10, 8);
+  for (const bx of [-42, -14, 14, 42]) {
+    for (const bz of [-95.2, -104.8]) {
+      const bm = new THREE.MeshBasicMaterial({ color: 0xff3b2a });
+      const b = new THREE.Mesh(beaconGeo, bm); b.position.set(bx, 11.4, bz); add(b);
+      cityDecorGroup.userData.beacons.push(bm);
+    }
+  }
+  // Stepped visual entry ramps on south edge facing Shibuya City
+  for (let s = 0; s < 3; s++) addBox(34, 0.3, 1.4, tileMat, 0, 0.15 + s * 0.28, -82.0 - s * 1.15);
 }
 /* ---------- SUBWAY TRAIN HAZARD (deterministic sweep along the track) ---------- */
 let train = null;
@@ -7592,6 +8012,11 @@ function updateTrain(dt) {
   }
   // warn + horn when it's about to enter
   if (!train.horn && Math.abs(train.x) < 170) { train.horn = true; SFX.play('boom'); const me = G.me; if (me && Math.abs(me.pos.z + 100) < 24) { announce('🚆 TRAIN INCOMING!', '#ffd23a', false, 1.6); addShake(0.5); } }
+  if (cityDecorGroup && cityDecorGroup.userData.beacons) {
+    const warn = train.active && Math.abs(train.x) < 170;
+    const pulse = warn ? (Math.sin(performance.now() * 0.022) > 0 ? 0xff2a1a : 0xffd22a) : 0x2a1414;
+    for (const bm of cityDecorGroup.userData.beacons) bm.color.setHex(pulse);
+  }
   train.x += train.dir * 100 * dt;
   train.g.position.set(train.x, 0, -100); train.g.rotation.y = train.dir > 0 ? 0 : Math.PI; train.g.visible = Math.abs(train.x) < 180;
   if (Math.abs(train.x) > 150 && (G.me && Math.abs(G.me.pos.z + 100) < 20)) addShake(Math.max(0, 0.4 - (Math.abs(train.x) - 150) / 60));
@@ -7957,7 +8382,7 @@ window.ccCmd = text => {
   }
   else if (cmd === 'spawnitem') {
     if (!G.me) return say('Join a match first.');
-    const parts = arg.split(/s+/), k = low(parts[0] || 'crowbar'), cnt = clamp(parseInt(parts[1]) || 1, 1, 10);
+    const parts = arg.split(/\s+/), k = low(parts[0] || 'crowbar'), cnt = clamp(parseInt(parts[1]) || 1, 1, 10);
     if (!ITEMS[k]) return say('Unknown item. Try: ' + ITEM_TYPES.join(', '));
     const fw = dirFromYaw(G.me.yaw);
     for (let i = 0; i < cnt; i++) {
@@ -8029,14 +8454,57 @@ setInterval(() => { termBtn.style.display = window.ccRole && (G.mode === 'menu' 
 const openPanel = () => { openAdmin(); for (const id of ['admToggles', 'aCoins', 'aXp', 'aUnlockAll', 'aSpawnBot', 'aSpawn3', 'aClearBots', 'aSetMs', 'aBoss', 'aUnboss', 'aMeteor', 'aOrb']) $(id).style.display = window.ccRole === 'OWNER' ? '' : 'none'; };
 $('btnAdmin').onclick = openPanel; $('btnOpenAdmin').onclick = () => { setPaused(false); openPanel(); };
 // inventory
-const inv = document.createElement('div'); inv.className = 'modal hidden'; inv.innerHTML = '<div class="panel"><h1>Inventory <button class="btn small" id="invX">Close</button></h1><div id="invC"></div><div class="shopGrid" id="invG"></div></div>';
+const inv = document.createElement('div'); inv.className = 'modal hidden';
+inv.innerHTML = '<div class="panel" style="max-width:780px;max-height:86vh;overflow:auto"><h1>Inventory <button class="btn small" id="invX">Close</button></h1>' +
+  '<div id="invCape" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:10px 12px;margin:8px 0 12px">' +
+  '<div style="font-weight:700;font-size:13px;margin-bottom:8px;color:#ffd36a">🧣 Cape &amp; "We See The Fit" Customizer</div>' +
+  '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">' +
+  '<label style="font-size:12px">Style <select id="invCapeS" style="margin-left:4px;padding:4px 8px;border-radius:6px;background:#141722;color:#fff;border:1px solid rgba(255,255,255,.2)"></select></label>' +
+  '<label style="font-size:12px">Primary <input type="color" id="invCapeA" style="margin-left:4px;vertical-align:middle;cursor:pointer"></label>' +
+  '<label style="font-size:12px">Trim <input type="color" id="invCapeB" style="margin-left:4px;vertical-align:middle;cursor:pointer"></label>' +
+  '<div id="invCapePresets" style="display:flex;gap:5px;flex-wrap:wrap"></div>' +
+  '</div><div style="font-size:11px;color:#9ab;margin-top:6px">If Style is None, "We See The Fit" still drapes a billowing cape using your Primary &amp; Trim colors.</div></div>' +
+  '<div id="invC" style="margin-bottom:8px"></div><div class="shopGrid" id="invG"></div></div>';
 document.body.appendChild(inv); $('invX').onclick = () => inv.classList.add('hidden');
+$('invCapeS').innerHTML = Object.entries(CAPES).map(([k, n]) => '<option value="' + k + '">' + n + '</option>').join('');
+const _capePresets = [['#141622', '#ffd36a', 'Obsidian'], ['#8a1020', '#f5f5f5', 'Crimson'], ['#3c166b', '#5ef0ff', 'Astral'], ['#0d2b45', '#9ef0ff', 'Frost'], ['#0f3d2e', '#ffd36a', 'Emerald']];
+const _saveInvCape = (s, a, b) => { const P = Profiles.cur; capeMine = { name: P.name, v: capeSafe([s, a, b]) }; try { localStorage.setItem('cc_cape_' + P.name, JSON.stringify(capeMine.v)); } catch (e) { } applyCosmeticsToMe(); };
+for (const [c1, c2, lbl] of _capePresets) {
+  const pb = document.createElement('button'); pb.className = 'btn small'; pb.textContent = lbl;
+  pb.style.cssText = 'padding:4px 8px;font-size:10px;border:1px solid ' + c2 + ';background:' + c1 + ';color:#fff';
+  pb.onclick = () => { const st = $('invCapeS').value === 'none' ? 'long' : $('invCapeS').value; $('invCapeS').value = st; $('invCapeA').value = c1; $('invCapeB').value = c2; _saveInvCape(st, c1, c2); };
+  $('invCapePresets').appendChild(pb);
+}
+for (const id of ['invCapeS', 'invCapeA', 'invCapeB']) {
+  const fn = () => _saveInvCape($('invCapeS').value, $('invCapeA').value, $('invCapeB').value);
+  $(id).onchange = fn; $(id).oninput = fn;
+}
 function drawInv() {
-  const P = Profiles.cur, have = bought(); $('invC').textContent = P.coins + ' 🪙 · press B in a match to use emotes'; $('invG').textContent = '';
+  const P = Profiles.cur, have = bought(), cp = capeCfg();
+  $('invCapeS').value = cp[0]; $('invCapeA').value = cp[1]; $('invCapeB').value = cp[2];
+  $('invC').textContent = P.coins + ' 🪙 · ' + myEmotes().length + '/' + EMOTES.length + ' emotes · press B in a match for emote wheel';
+  $('invG').textContent = '';
   for (const [k, label] of EMOTES) {
-    const own = !PRICE[k] || have.includes(k), b = document.createElement('button'); b.className = 'btn' + (own ? ' green' : '');
-    b.textContent = label + (own ? (G.mode === 'menu' ? ' · owned' : ' · use') : ' · buy ' + PRICE[k]);
-    b.onclick = () => { if (own) { if (G.mode !== 'menu') { inv.classList.add('hidden'); setPaused(false); pickEmote(k); } return; } if (P.coins < PRICE[k]) return toast('Not enough coins.'); P.coins -= PRICE[k]; localStorage.setItem('cc_emotes_' + P.name, JSON.stringify([...have, k])); Profiles.save(); refreshProfileUI(); drawInv(); };
+    const ownerOnly = isOwnerEmote(k), isOwner = window.ccRole === 'OWNER';
+    const own = ownerOnly ? isOwner : (!PRICE[k] || have.includes(k));
+    const b = document.createElement('button');
+    b.className = 'btn' + (own ? ' green' : '');
+    if (ownerOnly) {
+      b.style.border = '1px solid #ff4a66';
+      b.style.background = isOwner ? 'linear-gradient(135deg,#3d0714,#1a041f)' : 'rgba(40,12,18,.6)';
+      b.textContent = label + (isOwner ? (G.mode === 'menu' ? ' · 👑 OWNER' : ' · 👑 use') : ' · 👑 OWNER ONLY');
+      if (!isOwner) b.disabled = true;
+    } else {
+      b.textContent = label + (own ? (G.mode === 'menu' ? ' · owned' : ' · use') : ' · buy ' + PRICE[k] + ' 🪙');
+    }
+    b.onclick = () => {
+      if (ownerOnly) { if (isOwner && G.mode !== 'menu') { inv.classList.add('hidden'); setPaused(false); pickEmote(k); } else if (!isOwner) toast('Owner-only emote.'); return; }
+      if (own) { if (G.mode !== 'menu') { inv.classList.add('hidden'); setPaused(false); pickEmote(k); } return; }
+      if (P.coins < PRICE[k]) return toast('Not enough coins.');
+      P.coins -= PRICE[k];
+      localStorage.setItem('cc_emotes_' + P.name, JSON.stringify([...have, k]));
+      Profiles.save(); refreshProfileUI(); drawInv();
+    };
     $('invG').appendChild(b);
   }
 }
@@ -8064,12 +8532,12 @@ for (const [n, kos] of [['Brawler', 25], ['Warlord', 250], ['Mythic', 1000]]) TI
 for (const [id, n, ev, goal, xp] of [['ko15','Get 15 KOs','ko',15,300],['dmg2k','Deal 2000 Damage','damage',2000,320],['parry15','Land 15 Parries','parry',15,350],['props40','Break 40 Props','prop',40,220],['streak7','Get a 7-Killstreak','streak',7,400],['pick12','Collect 12 Power-Ups','pickup',12,200]]) { const q = { id, n, ev, goal, xp, c: xp / 2, max: ev === 'streak' }; QUEST_POOL.push(q); QDEF[id] = q; }
 
 let _welSeen = false;
-try { _welSeen = localStorage.getItem('cc_welcome_seen') === '1'; } catch (_) { }
+try { _welSeen = localStorage.getItem('cc_welcome_seen') === '1' || sessionStorage.getItem('cc_welcome_seen') === '1'; } catch (_) { }
 if (!_welSeen) {
   const wel = document.createElement('div'); wel.id = 'welcome';
   wel.innerHTML = '<div class="panel" style="max-width:420px"><h1>Welcome to Cursed Clash</h1><p>Rules</p><ul style="margin-left:18px"><li>Be respectful in chat and DMs.</li><li>No cheating or pretending to be staff.</li><li>Never share your password or personal info.</li></ul><p style="margin-top:10px">Credits: created by kidzap.</p><button class="btn big green">I agree, play</button></div>';
   document.body.appendChild(wel);
-  wel.querySelector('button').onclick = () => { try { localStorage.setItem('cc_welcome_seen', '1'); } catch (_) { } wel.remove(); };
+  wel.querySelector('button').onclick = () => { try { localStorage.setItem('cc_welcome_seen', '1'); sessionStorage.setItem('cc_welcome_seen', '1'); } catch (_) { } wel.remove(); };
 }
 window.__game = { dealHit, openAdmin, G_adm: () => G_adm, isAdmin, AURAS, KILLFX, SOUNDPACKS, unsummonBoss, startCine, Backups, showLogin, G_env, combatants, MOVESETS, spawnBoss, startMeteor, hostSpawnPickup, setEnv, pickups, onChat, saveKOCard, randomOpenSpot, lmb: () => { buf.m1 = 0.3; }, G, Net, Profiles, camCtl, Settings, DIFF, dealHit, Presence, stat, breakBlock, blocks: () => blocks, startGame, backToMenu, openDomain, canOpenDomain, domains: () => G.domains, setWorldEvent, DOMAIN, endDomain, startClash, updateDomains, updateClash, punchBarrier, clashMash, gt: () => gameTime, forceTrain: (x) => { if (train) { train.active = true; train.dir = 1; train.x = x; train.horn = true; } }, updateTrain, becomeJuggernaut, clearJuggernaut, randomMoveset, abSlot, checkMastery, canFreeCam, Settings, techRoll, attackClash, simFighter, pickNextMs, swapCharacterLive, useAbility, ABIL, AWK_ABIL, pickableMs, spawnBoss, unsummonBoss, BOSSES, startTournament, tourneyHostTick, tourneyOnDeath, tourneyActive: () => tourneyActive(), cancelTournament, tourney: () => G.tourney, setLoadout: (lo) => { activeLoadout = lo; selectedMs = lo ? lo.base : selectedMs; }, loadoutsUsable, saveLoadout, renderCards, emptyIntent: () => ({ move: V(), jump:false, dash:false, m1:false, block:false, ability:-1, awaken:false, domain:false }) };
 </script>
