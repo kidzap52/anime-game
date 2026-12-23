@@ -770,6 +770,12 @@ for (const [k, [name, base, glow, picks]] of Object.entries(REMIX)) {
   const at = (key) => picks.map(p => MOVESETS[p.slice(0, -1)][key][+p.slice(-1)]);
   MOVESETS[k] = { ...MOVESETS[base], name, tag: 'Remix fighter', shirt: glow, accent: glow, glow, css: '#' + glow.toString(16).padStart(6, '0'), abilities: at('abilities'), awkAbilities: at('awkAbilities'), awkSlot: {} };
 }
+for (const [k, n, base, col, p] of [
+ ['boxer','Boxer','vessel',0xff5533,['vessel0','boogie1','gambler2','vessel3']], ['storm','Stormlord','tempest',0x66ccff,['tempest0','tempest1','stone1','tempest3']],
+ ['ninja','Ninja','projection',0x8866ff,['projection0','shadows1','gale1','projection3']], ['glacier','Glacier Knight','frost',0xaaeeff,['frost0','stone2','frost2','frost3']],
+ ['necro','Necromancer','reaper',0x77ff77,['reaper1','venom1','reaper2','soul3']], ['titan','Titan','stone',0xddaa66,['stone0','vessel1','stone2','stone3']],
+ ['vampire','Vampire','blood',0xcc1144,['blood0','reaper1','projection2','blood2']], ['cosmic','Cosmic','gravity',0xbb66ff,['gravity0','honored1','gravity2','honored3']]]) REMIX[k] = [n, base, col, p];
+for (const k of Object.keys(REMIX)) if (!MOVESETS[k]) { const [name, base, glow, picks] = REMIX[k], at = key => picks.map(p => MOVESETS[p.slice(0, -1)][key][+p.slice(-1)]); MOVESETS[k] = { ...MOVESETS[base], name, tag: 'Remix fighter', shirt: glow, accent: glow, glow, css: '#' + glow.toString(16).padStart(6, '0'), abilities: at('abilities'), awkAbilities: at('awkAbilities'), awkSlot: {} }; }
 const MS_KEYS = Object.keys(MOVESETS);
 function pickableMs() { return MS_KEYS.filter(k => !MOVESETS[k].ownerOnly); }
 const WIN_KOS = 5;
@@ -3483,8 +3489,11 @@ function simFighter(f, dt, it) {
   tickAction(f, dt);
   if (f.action && f.action.dash) attackClash(f);
   if (!f.boss && gameTime - f.lastHurt > 9 && f.hp < f.maxHp) f.hp = Math.min(f.maxHp, f.hp + 1.4 * dt);
-  const speed = 10 * (G.gm === 'turbo' ? 1.5 : 1) * (f.kind === 'local' && admOn('speed') ? 2.2 : 1) * (f.awakened ? (f.ms === 'projection' ? 1.6 : 1.12) : 1) * (f.buffT > 0 ? 1.45 : 1) * (f.slowT > 0 ? 0.55 : 1) * (f.speedT > 0 ? 1.4 : 1) * (f.boss ? (f.enraged ? 0.75 : 0.55) : 1) * (f.kind === 'ai' && G.mode !== 'online' ? DIFF[G.mode === 'menu' ? 'normal' : Settings.diff].speed : 1);
+  const speed = (f.kind === 'local' && f.sprint && keys[KB.forward] ? 1.45 : 1) * 10 * (G.gm === 'turbo' ? 1.5 : 1) * (f.kind === 'local' && admOn('speed') ? 2.2 : 1) * (f.awakened ? (f.ms === 'projection' ? 1.6 : 1.12) : 1) * (f.buffT > 0 ? 1.45 : 1) * (f.slowT > 0 ? 0.55 : 1) * (f.speedT > 0 ? 1.4 : 1) * (f.boss ? (f.enraged ? 0.75 : 0.55) : 1) * (f.kind === 'ai' && G.mode !== 'online' ? DIFF[G.mode === 'menu' ? 'normal' : Settings.diff].speed : 1);
   if (f.action && f.action.emote && f.action.move) { it.jump = false; if (it.move.lengthSq() > 0.01) f.yaw = angleLerp(f.yaw, yawFromDir(it.move), 1 - Math.exp(-dt * 6)); }
+  if (f.onGround) f.dj = false;
+  if (it.jump && !f.jumpHeld && !f.onGround && !f.dj && f.stunT <= 0 && !f.action && f.kind === 'local') { f.vel.y = 14; f.dj = true; burst(f.pos.clone(), 0xffffff, 10, 4, 0.15, 0.4); }
+  f.jumpHeld = it.jump;
   const mv = f.action && f.action.emote && f.action.move ? it.move.clone().multiplyScalar(0.3) : it.move;
   const free = f.stunT <= 0 && (!f.action || f.action.move);
   if (free) {
@@ -3770,7 +3779,7 @@ const Net = {
     if (!m || typeof m !== 'object' || typeof m.t !== 'string' || m.t === 'hb') return;
     if (m.t === 'ping') { if (this.isHost) { try { conn.send({ t: 'pong', ts: m.ts }); } catch (e) { } } return; }
     if (m.t === 'pong') { const r = performance.now() - m.ts; if (r >= 0 && r < 10000) this.ping = this.ping ? this.ping * 0.7 + r * 0.3 : r; return; }
-    if (this.isHost) { if ((m.t === 'state' && m.id !== 'boss') || m.t === 'respawn') m.id = conn.peer; if (m.t === 'take') { m.by = conn.peer; m.to = this.id; } if (m.t === 'chat') m.from = conn.peer; if (m.to !== this.id) this.relay(m, conn); }
+    if (this.isHost) { if ((m.t === 'state' && m.id !== 'boss') || m.t === 'respawn') m.id = conn.peer; if (m.t === 'take') { m.by = conn.peer; m.to = this.id; } if (m.t === 'chat') m.from = conn.peer; if (m.t === 'stafft') m.sid = conn.peer; if (m.to !== this.id) this.relay(m, conn); }
     handleNet(m);
   },
   dropConn(conn) {
@@ -3825,6 +3834,7 @@ function handleNet(m) {
   if (G.mode !== 'online') return;
   if (m.to && m.to !== Net.id && !(Net.isHost && G.fighters.get(m.to) && G.fighters.get(m.to).kind === 'ai')) return;
   switch (m.t) {
+    case 'stafft': { const who = G.fighters.get(m.sid); if (Net.isHost && who && ['OWNER', 'ADMIN'].includes(window.ccRoleOf(who.name))) startTournament(); break; }
     case 'state': updateRemote(m); break;
     case 'hit': { const tg = m.to === Net.id ? G.me : G.fighters.get(m.to); if (tg && tg.kind !== 'remote' && m.h && !tg.spectator) receiveHit(tg, m.h); break; }
     case 'duel': onDuelMsg(m); break;
@@ -3925,7 +3935,7 @@ addEventListener('keydown', e => {
   // emote menu captures 1-4
   if (emoteOpen) {
     const n = '1234567890-=['.indexOf(e.key) + 1;
-    if (n >= 1 && n <= EMOTES.length) { pickEmote(EMOTES[n - 1][0]); return; }
+    if (n >= 1 && n <= myEmotes().length) { pickEmote(myEmotes()[n - 1][0]); return; }
     if (e.code === KB.emote || e.code === 'Escape') { toggleEmotes(false); return; }
   }
   // death screen moveset picker
@@ -4640,9 +4650,12 @@ function updateDeathScreen() {
 /* ---------- emotes ---------- */
 const EMOTES = [['wave', '👋 Wave'], ['taunt', '😤 Taunt'], ['sit', '🪑 Sit'], ['flex', '💪 Flex'], ['bow', '🙇 Bow'], ['victory', '🏆 Victory'], ['meditate', '🧘 Meditate'], ['laugh', '😂 Laugh'], ['fit', '😎 We See The Fit'], ['honor', '♾️ Honored'], ['boss', '👑 Final Boss'], ['wait', '✋ Wait a Minute'], ['aura', '🌌 Aura']];
 let emoteOpen = false;
+const PRICE = { fit: 600, honor: 500, boss: 800, wait: 300, aura: 700 };
+const bought = () => { try { return JSON.parse(localStorage.getItem('cc_emotes_' + Profiles.cur.name)) || []; } catch (e) { return []; } };
+const myEmotes = () => EMOTES.filter(([k]) => !PRICE[k] || bought().includes(k));
 function toggleEmotes(open) {
   emoteOpen = open && G.mode !== 'menu'; const m = $('emoteMenu'); m.classList.toggle('hidden', !emoteOpen);
-  if (emoteOpen) m.innerHTML = EMOTES.map(([k, l], i) => `<button class="btn" data-e="${k}" style="left:${Math.sin(i / EMOTES.length * 6.283) * 42}vmin;top:${-Math.cos(i / EMOTES.length * 6.283) * 40}vmin"><i>${'1234567890-=['[i]}</i>${l}</button>`).join('');
+  if (emoteOpen) m.innerHTML = myEmotes().map(([k, l], i) => `<button class="btn" data-e="${k}" style="left:${Math.sin(i / myEmotes().length * 6.283) * 42}vmin;top:${-Math.cos(i / myEmotes().length * 6.283) * 40}vmin"><i>${'1234567890-=['[i]}</i>${l}</button>`).join('');
   for (const b of m.querySelectorAll('button')) b.onclick = () => pickEmote(b.dataset.e);
 }
 function pickEmote(k) { toggleEmotes(false); if (G.me) doEmote(G.me, k); }
@@ -6090,9 +6103,31 @@ for (const [k, [, base, , picks]] of Object.entries(REMIX)) {
 }
 const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } return null; };
 const staff = () => store('cc_staff') || {};
-window.ccRoleOf = name => { const n = String(name).toLowerCase(); if (n === 'kidzap') return 'OWNER'; const r = staff()[n]; return r === 'ADMIN' || r === 'MOD' ? r : ''; };
+const PUB = {"kty":"EC","crv":"P-256","x":"x74lRKBkcN95zHNdZEw-yYamAWk9_edlDG0rGb0zL4Q","y":"F-O_YfymvCcjgbP3Lh1i1CJUHWyhIBvzmYLWsCSMwmE"}, ALG = { name: 'ECDSA', namedCurve: 'P-256' }, SIG = { name: 'ECDSA', hash: 'SHA-256' }, enc = t => new TextEncoder().encode(t);
+const owners = new Map(); let ownerKey = null, keyFor = '';
+const b64 = (u, url) => { const t = btoa(String.fromCharCode(...new Uint8Array(u))); return url ? t.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') : t; };
+const pubKey = () => crypto.subtle.importKey('jwk', PUB, ALG, false, ['verify']);
+const sign = async body => ({ body, sig: b64(await crypto.subtle.sign(SIG, ownerKey, enc(body))) });
+const verify = async o => { try { return await crypto.subtle.verify(SIG, await pubKey(), Uint8Array.from(atob(o.sig), c => c.charCodeAt(0)), enc(o.body)); } catch (e) { return false; } };
+let proof, signedStaff;
+async function unlock() { // owner = holder of the account data inside the owner's save code
+  const P = Profiles.cur, id = P.friendCode + '|' + P.created;
+  if (keyFor !== id) {
+    keyFor = id; ownerKey = null;
+    try {
+      const base = await crypto.subtle.importKey('raw', enc(id), 'PBKDF2', false, ['deriveBits']);
+      const d = b64(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: enc('cc-owner'), iterations: 200000, hash: 'SHA-256' }, base, 256), true);
+      const key = await crypto.subtle.importKey('jwk', { ...PUB, d }, ALG, false, ['sign']);
+      ownerKey = key; if (!await verify(await sign('test'))) ownerKey = null;
+    } catch (e) { ownerKey = null; }
+  }
+  if (ownerKey) { proof = await sign(JSON.stringify({ n: Profiles.cur.name, t: Date.now() })); signedStaff = await sign(JSON.stringify({ staff: staff(), t: Date.now() })); }
+  else proof = signedStaff = undefined;
+}
+window.ccRoleOf = name => { const n = String(name).toLowerCase(); if ((ownerKey && n === Profiles.cur.name.toLowerCase()) || owners.get(n) > Date.now()) return 'OWNER'; const r = staff()[n]; return r === 'ADMIN' || r === 'MOD' ? r : ''; };
 let roleFor = '';
 function loadRole() {
+  unlock();
   const n = Profiles.cur.name, role = ccRoleOf(n);
   window.ccRole = role; if (roleFor !== n + role) { roleFor = n + role; refreshProfileUI(); }
 }
@@ -6105,14 +6140,22 @@ function line(text) { const d = document.createElement('div'); d.textContent = t
 window.ccDM = (n, x) => { line('DM from ' + n + ': ' + x); toast('DM from ' + n); };
 
 let hub = null, up = null; const conns = new Set(), online = new Map(), muted = new Set();
-const card = () => ({ born: Profiles.cur.created, n: Profiles.cur.name, code: Profiles.cur.friendCode, k: Profiles.cur.kills, w: Profiles.cur.wins, cl: Profiles.cur.clan || '', staff: window.ccRole === 'OWNER' ? staff() : undefined });
+const RANK = { OWNER: 3, ADMIN: 2, MOD: 1 }, rank = n => RANK[ccRoleOf(n)] || 0, low = n => String(n).toLowerCase();
+const myMod = () => (store('cc_mod') || {})[low(Profiles.cur.name)] || { ban: [], mute: [] };
+const hit = (n, type) => Object.entries(store('cc_mod') || {}).some(([by, l]) => rank(by) > rank(n) && (l[type] || []).includes(low(n)));
+if (!store('cc_reset1')) { store('cc_staff', {}); store('cc_reset1', 1); }
+const card = () => ({ mod: window.ccRole ? myMod() : undefined, born: -Profiles.cur.playTime, n: Profiles.cur.name, code: Profiles.cur.friendCode, k: Profiles.cur.kills, w: Profiles.cur.wins, cl: Profiles.cur.clan || '', proof, staff: signedStaff });
 function send(m) { if (up) { if (up.open) up.send(m); return; } for (const c of conns) if (c.open) c.send(m); receive(m); }
 async function receive(m) {
-  if (!m || !m.me) return; const p = m.me, n = String(p.n).slice(0, 16), fromOwner = n.toLowerCase() === 'kidzap'; if (fromOwner && p.staff) store('cc_staff', p.staff); const role = ccRoleOf(n);
+  if (!m || !m.me) return; const p = m.me, n = String(p.n).slice(0, 16), fromOwner = false;
+  if (p.proof && await verify(p.proof)) { const o = JSON.parse(p.proof.body); if (o.n === n && Math.abs(Date.now() - o.t) < 6e5) owners.set(n.toLowerCase(), o.t + 6e5); }
+  if (p.staff && p.staff.body && await verify(p.staff)) { const o = JSON.parse(p.staff.body); if (o.t > (store('cc_stafft') || 0)) { store('cc_stafft', o.t); store('cc_staff', o.staff); } } const role = ccRoleOf(n);
   online.set(n, { ...p, n, role, t: Date.now() });
+  if (role && p.mod) { const all = store('cc_mod') || {}; all[low(n)] = p.mod; store('cc_mod', all); }
+  if (m.t === 'kick' && low(m.who) === low(Profiles.cur.name) && (RANK[role] || 0) > rank(Profiles.cur.name) && G.mode !== 'menu') backToMenu('You were kicked by ' + n + '.');
   if (p.code && p.code !== Profiles.cur.friendCode) {
     const me = Profiles.cur.name, clash = n.toLowerCase() === me.toLowerCase();
-    if (clash && p.born < Profiles.cur.created && G.mode === 'menu') { // the newer account gives up the name
+    if (clash && p.born < -Profiles.cur.playTime && G.mode === 'menu') { // the newer account gives up the name
       const seen = store('cc_names') || {}; seen[n.toLowerCase()] = p.code; store('cc_names', seen);
       let nn; do { nn = me.slice(0, 11) + '_' + Math.floor(1000 + Math.random() * 9000); } while (Profiles.taken(nn));
       if (!Profiles.rename(me, nn)) { refreshProfileUI(); toast('The name ' + me + ' belongs to someone else. You are now ' + nn + '.'); }
@@ -6120,7 +6163,7 @@ async function receive(m) {
   }
   if (!role) { const lb = store('cc_lb') || {}; lb[n] = { k: p.k | 0, w: p.w | 0 }; store('cc_lb', lb); } else { const lb = store('cc_lb') || {}; delete lb[n]; store('cc_lb', lb); }
   if (m.t === 'mute' && role) muted.add(m.who);
-  if (m.t === 'c' && !muted.has(n) && (!m.clan || m.clan === Profiles.cur.clan)) line((m.clan ? '(clan) ' : '') + (role ? '[' + role + '] ' : '') + (p.cl ? '<' + String(p.cl).slice(0, 5) + '> ' : '') + n + ': ' + cleanText(String(m.x).slice(0, 200)));
+  if (m.t === 'c' && !hit(n, 'mute') && !hit(n, 'ban') && (!m.clan || m.clan === Profiles.cur.clan)) line((m.clan ? '(clan) ' : '') + (role ? '[' + role + '] ' : '') + (p.cl ? '<' + String(p.cl).slice(0, 5) + '> ' : '') + n + ': ' + cleanText(String(m.x).slice(0, 200)));
   draw();
 }
 function connect() {
@@ -6145,31 +6188,79 @@ function draw() {
   const top = Object.entries(store('cc_lb') || {}).sort((a, b) => b[1].k - a[1].k).slice(0, 10);
   $('lb').textContent = 'Leaderboard (players seen here): ' + top.map(([n, v], i) => (i + 1) + '. ' + n + ' ' + v.k + ' KOs').join(' | ');
 }
+const term = document.createElement('div'); term.id = 'term'; term.className = 'hidden';
+term.innerHTML = '<div id="termLog"></div><input id="termIn" placeholder="command (try /help), ` closes">';
+const termBtn = document.createElement('button'); termBtn.className = 'btn'; termBtn.id = 'termBtn'; termBtn.textContent = '>_ Terminal';
+const tcss = document.createElement('style'); tcss.textContent = '#term{position:fixed;left:10px;right:10px;bottom:10px;height:45vh;z-index:80;background:#050805ee;border:1px solid #3d3;border-radius:10px;padding:10px;display:flex;flex-direction:column;font:13px Consolas,monospace;color:#8f8}#termLog{flex:1;overflow:auto;white-space:pre-wrap}#termBtn{position:fixed;right:90px;bottom:40px;z-index:24}';
+document.head.appendChild(tcss); document.body.append(term, termBtn);
+const out = t => { line(t); const d = document.createElement('div'); d.textContent = t; $('termLog').appendChild(d); $('termLog').scrollTop = 1e9; };
+const toggleTerm = () => { if (!window.ccRole) return; term.classList.toggle('hidden'); if (!term.classList.contains('hidden')) { if (document.pointerLockElement) document.exitPointerLock(); setTimeout(() => $('termIn').focus(), 0); } };
+termBtn.onclick = toggleTerm;
+$('termIn').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === '`' || e.key === 'Escape') { e.preventDefault(); toggleTerm(); } else if (e.key === 'Enter') { const x = e.target.value.trim(); e.target.value = ''; if (x) { out('> ' + x); ccCmd(x[0] === '/' ? x : '/' + x); } } });
+addEventListener('keydown', e => { if (e.code === 'Backquote' && !typing()) { e.preventDefault(); toggleTerm(); } });
+let lastTap = 0;
+addEventListener('keydown', e => { if (e.code !== KB.forward || e.repeat || !G.me) return; const t = performance.now(); G.me.sprint = t - lastTap < 280; lastTap = t; });
+const CMDS = [ // name, minimum rank, help
+  ['help', 0, ''], ['msg', 0, 'name text'], ['clan', 0, 'TAG'], ['c', 0, 'clan message'], ['who', 0, 'online players'],
+  ['mute', 1, 'name'], ['unmute', 1, 'name'], ['kick', 1, 'name'],
+  ['ban', 2, 'name'], ['unban', 2, 'name'], ['bans', 2, 'list yours'], ['announce', 2, 'text'], ['tourney', 2, 'start a tournament'], ['heal', 2, 'yourself'],
+  ['admin', 3, 'name'], ['mod', 3, 'name'], ['unadmin', 3, 'name'], ['staff', 3, 'list'], ['god', 3, ''], ['fly', 3, ''], ['speed', 3, ''], ['onepunch', 3, ''], ['boss', 3, ''], ['bot', 3, ''], ['coins', 3, 'amount'], ['tp', 3, 'name (same match)'], ['clearchat', 3, 'your screen']];
 window.ccCmd = text => {
   if (text[0] !== '/') return false;
-  const [cmd, ...r] = text.slice(1).split(' '), arg = r.join(' ').trim(), say = t => { line(t); toast(t); };
-  const need = ok => { if (!ok) say('You do not have permission for that.'); return ok; };
-  (async () => {
-    if (cmd === 'help') say('/msg name text · /clan TAG · /c text (clan chat) · staff: /mute /announce /heal /god /bot /boss /kick · owner: /admin name, /mod name, /unadmin name');
-    else if (['admin', 'mod', 'unadmin'].includes(cmd)) {
-      if (need(window.ccRole === 'OWNER' && arg)) { const all = staff(), k = arg.toLowerCase(); if (cmd === 'unadmin') delete all[k]; else all[k] = cmd.toUpperCase(); store('cc_staff', all); send({ t: 'hi', me: card() }); say(cmd === 'unadmin' ? arg + ' is no longer staff.' : arg + ' is now ' + cmd + '.'); }
-    }
-    else if (cmd === 'clan') { Profiles.cur.clan = arg.replace(/[^A-Za-z0-9]/g, '').slice(0, 5).toUpperCase(); Profiles.save(); say(Profiles.cur.clan ? 'Joined clan ' + Profiles.cur.clan : 'Left your clan.'); }
-    else if (cmd === 'c') { if (Profiles.cur.clan) send({ t: 'c', me: card(), x: arg, clan: Profiles.cur.clan }); else say('Join a clan first: /clan TAG'); }
-    else if (cmd === 'msg') { const n = r.shift(), p = online.get(n), x = r.join(' '); if (!p) say('That player is not online.'); else if (await Presence.query(p.code, { t: 'dm', name: Profiles.cur.name, x })) line('DM to ' + n + ': ' + x); else say('DM not delivered.'); }
-    else if (cmd === 'mute') { if (need(window.ccRole)) send({ t: 'mute', who: arg, me: card() }); }
-    else if (cmd === 'announce') { if (need(window.ccRole)) send({ t: 'c', me: card(), x: '📣 ' + arg }); }
-    else if (need(isAdmin())) {
-      if (cmd === 'god') { G_adm.god = !G_adm.god; say('God mode ' + (G_adm.god ? 'on' : 'off')); }
-      else if (cmd === 'heal' && G.me) G.me.hp = G.me.maxHp;
-      else if (cmd === 'boss' && isAuth() && G.mode !== 'menu') spawnBoss();
-      else if (cmd === 'bot' && isAuth() && G.me) spawnTrainingDummy('idle');
-      else if (cmd === 'kick' && Net.isHost) { const x = [...G.fighters.values()].find(o => o.name === arg), c = x && Net.conns.get(x.id); if (c) { c.close(); Net.dropConn(c); } else say('No such player in your room.'); }
-      else say('That command needs a match you host, or does not exist.');
-    }
-  })();
+  const [cmd, ...r] = text.slice(1).split(' '), arg = r.join(' ').trim(), me = Profiles.cur.name, my = rank(me), say = t => { out(t); toast(t); };
+  const c = CMDS.find(x => x[0] === cmd);
+  if (!c) { say('Unknown command. Try /help.'); return true; }
+  if (my < c[1]) { say('You do not have permission for that.'); return true; }
+  const edit = (type, add) => {
+    if (!arg) return say('Give a name.'); if (rank(arg) >= my) return say('You cannot do that to ' + arg + '.');
+    const all = store('cc_mod') || {}, l = all[low(me)] || { ban: [], mute: [] }; l[type] = l[type].filter(n => n !== low(arg)); if (add) l[type].push(low(arg)); all[low(me)] = l; store('cc_mod', all);
+    send({ t: 'hi', me: card() }); if (type === 'ban' && add) send({ t: 'kick', who: arg, me: card() }); say(cmd + ': ' + arg);
+  };
+  if (cmd === 'help') for (const [n, lv, h] of CMDS) { if (lv <= my) out('/' + n + ' ' + h); }
+  else if (cmd === 'who') out([...online.keys()].join(', ') || 'Nobody seen yet.');
+  else if (cmd === 'clan') { Profiles.cur.clan = arg.replace(/[^A-Za-z0-9]/g, '').slice(0, 5).toUpperCase(); Profiles.save(); say('Clan: ' + (Profiles.cur.clan || 'none')); }
+  else if (cmd === 'c') { if (Profiles.cur.clan) send({ t: 'c', me: card(), x: arg, clan: Profiles.cur.clan }); else say('Join a clan first.'); }
+  else if (cmd === 'msg') { const n = r.shift(), p = online.get(n), x = r.join(' '); if (!p) say('That player is not online.'); else Presence.query(p.code, { t: 'dm', name: me, x }).then(ok => say(ok ? 'DM sent.' : 'DM not delivered.')); }
+  else if (cmd === 'mute' || cmd === 'unmute') edit('mute', cmd === 'mute');
+  else if (cmd === 'ban' || cmd === 'unban') edit('ban', cmd === 'ban');
+  else if (cmd === 'bans') out(myMod().ban.join(', ') || 'No bans.');
+  else if (cmd === 'kick') { if (rank(arg) >= my) say('You cannot kick ' + arg + '.'); else { send({ t: 'kick', who: arg, me: card() }); say('Kick sent to ' + arg); } }
+  else if (cmd === 'announce') send({ t: 'c', me: card(), x: '📣 ' + arg });
+  else if (cmd === 'tourney') { if (G.mode === 'menu') say('Join a match first.'); else if (isAuth()) startTournament(); else { Net.send({ t: 'stafft' }); say('Asked the host to start a tournament.'); } }
+  else if (cmd === 'heal') { if (G.me) G.me.hp = G.me.maxHp; }
+  else if (cmd === 'admin' || cmd === 'mod' || cmd === 'unadmin') { if (!arg || rank(arg) === 3) return say('Give another name.'), true; const all = staff(); if (cmd === 'unadmin') delete all[low(arg)]; else all[low(arg)] = cmd.toUpperCase(); store('cc_staff', all); unlock().then(() => send({ t: 'hi', me: card() })); say(cmd + ': ' + arg); }
+  else if (cmd === 'staff') out(Object.entries(staff()).map(([n, v]) => n + ' ' + v).join(', ') || 'No staff.');
+  else if (['god', 'fly', 'speed', 'onepunch'].includes(cmd)) { G_adm[cmd] = !G_adm[cmd]; say(cmd + (G_adm[cmd] ? ' on' : ' off')); }
+  else if (cmd === 'boss') { if (isAuth() && G.mode !== 'menu') spawnBoss(); else say('Host a match first.'); }
+  else if (cmd === 'bot') { if (isAuth() && G.me) spawnTrainingDummy('idle'); else say('Host a match first.'); }
+  else if (cmd === 'coins') { Profiles.cur.coins += Math.max(0, parseInt(arg) || 0); Profiles.save(); refreshProfileUI(); say('Coins: ' + Profiles.cur.coins); }
+  else if (cmd === 'tp') { const o = [...G.fighters.values()].find(f => low(f.name) === low(arg)); if (o && G.me) G.me.pos.copy(o.pos); else say('Not in this match.'); }
+  else if (cmd === 'clearchat') { $('socLog').textContent = ''; $('termLog').textContent = ''; }
   return true;
 };
+// banned players cannot go online
+for (const id of ['btnPublic', 'btnHost', 'btnJoin']) $(id).addEventListener('click', e => { if (hit(Profiles.cur.name, 'ban')) { e.stopImmediatePropagation(); setNetMsg('You are banned from online play.', true); } }, true);
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#btnPublic,#btnHost,#btnJoin') && hit(Profiles.cur.name, 'ban')) { e.stopPropagation(); setNetMsg('You are banned from online play.', true); } }, true);
+setInterval(() => { termBtn.style.display = window.ccRole && (G.mode === 'menu' || G.paused) ? '' : 'none'; if (!window.ccRole) term.classList.add('hidden'); if (G.mode === 'online' && hit(Profiles.cur.name, 'ban')) backToMenu('You are banned.'); }, 1000);
+// admins get a limited panel; cheats are owner-only
+const openPanel = () => { openAdmin(); for (const id of ['admToggles', 'aCoins', 'aXp', 'aUnlockAll', 'aSpawnBot', 'aSpawn3', 'aClearBots', 'aSetMs', 'aBoss', 'aUnboss', 'aMeteor', 'aOrb']) $(id).style.display = window.ccRole === 'OWNER' ? '' : 'none'; };
+$('btnAdmin').onclick = openPanel; $('btnOpenAdmin').onclick = () => { setPaused(false); openPanel(); };
+// inventory
+const inv = document.createElement('div'); inv.className = 'modal hidden'; inv.innerHTML = '<div class="panel"><h1>Inventory <button class="btn small" id="invX">Close</button></h1><div id="invC"></div><div class="shopGrid" id="invG"></div></div>';
+document.body.appendChild(inv); $('invX').onclick = () => inv.classList.add('hidden');
+function drawInv() {
+  const P = Profiles.cur, have = bought(); $('invC').textContent = P.coins + ' 🪙 · press B in a match to use emotes'; $('invG').textContent = '';
+  for (const [k, label] of EMOTES) {
+    const own = !PRICE[k] || have.includes(k), b = document.createElement('button'); b.className = 'btn' + (own ? ' green' : '');
+    b.textContent = label + (own ? (G.mode === 'menu' ? ' · owned' : ' · use') : ' · buy ' + PRICE[k]);
+    b.onclick = () => { if (own) { if (G.mode !== 'menu') { inv.classList.add('hidden'); setPaused(false); pickEmote(k); } return; } if (P.coins < PRICE[k]) return toast('Not enough coins.'); P.coins -= PRICE[k]; localStorage.setItem('cc_emotes_' + P.name, JSON.stringify([...have, k])); Profiles.save(); refreshProfileUI(); drawInv(); };
+    $('invG').appendChild(b);
+  }
+}
+for (const after of ['btnShop', 'btnPauseSettings']) { const b = document.createElement('button'); b.className = 'btn'; b.textContent = '🎒 Inventory'; b.onclick = () => { drawInv(); inv.classList.remove('hidden'); }; $(after).after(b); }
+// stop flickering where flat floor layers overlap
+let layer = 0; camera.near = 0.4; camera.updateProjectionMatrix();
+for (const o of scene.children) if (o.material && o.geometry && Math.abs(o.rotation.x + Math.PI / 2) < 0.01 && o.position.y > 0 && o.position.y < 0.05) { o.position.y += (layer++ % 4) * 0.0009; o.material = o.material.clone(); o.material.polygonOffset = true; o.material.polygonOffsetFactor = -1; o.material.polygonOffsetUnits = -(1 + layer % 4); }
 $('socIn').addEventListener('keydown', e => { e.stopPropagation(); if (e.key !== 'Enter') return; const x = e.target.value.trim(); e.target.value = ''; if (x && !ccCmd(x)) send({ t: 'c', me: card(), x }); });
 btn.onclick = () => { panel.classList.toggle('hidden'); draw(); }; $('socX').onclick = () => panel.classList.add('hidden');
 setInterval(loadRole, 500);
