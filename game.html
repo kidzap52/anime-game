@@ -344,7 +344,7 @@ textarea{width:100%;height:70px;resize:none;font-family:Consolas,monospace;font-
       <canvas id="preview"></canvas><div id="previewCap"></div>
       <div class="cards" id="cards"></div>
       <div class="controls">
-        <span id="controlsText"></span><br>Chat: T/Enter · Lock-on: X or middle click · Block just before a hit to PARRY · Dashes steer with your mouse; side dash circles your target · Hold jump on M1 #4 = uppercut, M1 #4 in the air = downslam · Dash while stunned = Evasive (full bar) · Dash cancels M1s. Moveset can only be changed while KO'd. Launch pads (glowing circles) throw you onto rooftops. Anything destroyed rebuilds itself 3 minutes after it breaks.
+        <span id="controlsText"></span><br>Chat: Enter anywhere (Global Chat!) · In-match Tab switches Room/Global · Lock-on: X or middle click · Block just before a hit to PARRY · Dashes steer with your mouse; side dash circles your target · Hold jump on M1 #4 = uppercut, M1 #4 in the air = downslam · Dash while stunned = Evasive (full bar) · Dash cancels M1s. Moveset can only be changed while KO'd. Launch pads (glowing circles) throw you onto rooftops. Anything destroyed rebuilds itself 3 minutes after it breaks.
       </div>
     </div>
     <div class="panel">
@@ -1066,7 +1066,13 @@ function floatReward(text) {
   const el = document.createElement('div'); el.className = 'floatRew'; el.textContent = text; el.style.bottom = (190 + (floatQ++ % 3) * 22) + 'px';
   document.body.appendChild(el); setTimeout(() => el.remove(), 1800);
 }
-function applyCosmeticsToMe() { const P = Profiles.cur; if (!G.me) return; G.me.cos = { cp: capeCfg(), au: P.eq.aura, ke: P.eq.kill, ti: P.eq.title, av: P.avatar.e }; G.me.lv = P.level; }
+function applyCosmeticsToMe() {
+  const P = Profiles.cur; if (!G.me) return;
+  const sk = typeof getActiveSkinPacket === 'function' ? getActiveSkinPacket() : null;
+  G.me.cos = { cp: capeCfg(), au: P.eq.aura, ke: P.eq.kill, ti: P.eq.title, av: P.avatar.e, sk };
+  G.me.lv = P.level;
+  if (typeof applyPixelSkin === 'function') applyPixelSkin(G.me);
+}
 function playKillEffect(kind, p) {
   switch (kind) {
     case 'confetti': for (const c of [0xff4a6a, 0xffd040, 0x4dff9a, 0x5ab8ff, 0xc58bff]) burst(p, c, 10, 12, 0.18, 1.4, { g: 14, up: 10, drag: 1, dark: true }); break;
@@ -2256,16 +2262,20 @@ function buildModel(ms) {
   const skin = mat(M.skin), shirt = mat(M.shirt), pants = mat(M.pants), black = mat(0x0c0c0c);
   const accent = (ms === 'honored' || ms === 'gambler' || ms === 'projection' || ms === 'shadows' || ms === 'tempest' || ms === 'gravity') ? mat(M.accent, M.accent) : mat(M.accent);
   const box = (w, h, d, m) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.castShadow = true; b.receiveShadow = true; return b; };
-  const mkLeg = x => { const p = new THREE.Group(); p.position.set(x, 1.4, 0); const l = box(0.62, 1.4, 0.62, pants); l.position.y = -0.7; p.add(l); const sh = box(0.66, 0.22, 0.75, black); sh.position.set(0, -1.3, 0.05); p.add(sh); rig.add(p); return p; };
+  const _accMeshes = [];
+  const mkLeg = x => { const p = new THREE.Group(); p.position.set(x, 1.4, 0); const l = box(0.62, 1.4, 0.62, pants); l.position.y = -0.7; p.add(l); const sh = box(0.66, 0.22, 0.75, black); sh.position.set(0, -1.3, 0.05); p.add(sh); p.userData.mainMesh = l; p.userData.shoeMesh = sh; rig.add(p); return p; };
   const legL = mkLeg(-0.33), legR = mkLeg(0.33);
   const body = new THREE.Group(); body.position.y = 1.4; rig.add(body);
   const torso = box(1.3, 1.4, 0.66, shirt); torso.position.y = 0.7; body.add(torso);
   const head = new THREE.Group(); head.position.y = 1.4; body.add(head);
   const hm = box(0.86, 0.86, 0.86, skin); hm.position.y = 0.45; head.add(hm);
-  for (const x of [-0.19, 0.19]) { const e = box(0.12, 0.17, 0.03, black); e.position.set(x, 0.5, 0.44); e.castShadow = false; head.add(e); }
-  const mouth = box(0.26, 0.05, 0.03, black); mouth.position.set(0, 0.24, 0.44); head.add(mouth);
-  const mkArm = x => { const p = new THREE.Group(); p.position.set(x, 1.3, 0); const s = box(0.56, 0.95, 0.56, shirt); s.position.y = -0.42; p.add(s); const h = box(0.5, 0.42, 0.5, skin); h.position.y = -1.1; p.add(h); body.add(p); return p; };
+  const _faceMeshes = [];
+  for (const x of [-0.19, 0.19]) { const e = box(0.12, 0.17, 0.03, black); e.position.set(x, 0.5, 0.44); e.castShadow = false; head.add(e); _faceMeshes.push(e); }
+  const mouth = box(0.26, 0.05, 0.03, black); mouth.position.set(0, 0.24, 0.44); head.add(mouth); _faceMeshes.push(mouth);
+  const mkArm = x => { const p = new THREE.Group(); p.position.set(x, 1.3, 0); const s = box(0.56, 0.95, 0.56, shirt); s.position.y = -0.42; p.add(s); const h = box(0.5, 0.42, 0.5, skin); h.position.y = -1.1; p.add(h); const mc = box(0.56, 1.36, 0.56, shirt); mc.position.y = -0.62; mc.visible = false; p.add(mc); p.userData.sleeveMesh = s; p.userData.handMesh = h; p.userData.skinMesh = mc; body.add(p); return p; };
   const armL = mkArm(-0.95), armR = mkArm(0.95);
+  const _baseHeadSet = new Set([hm, ..._faceMeshes]);
+  const _baseBodySet = new Set([torso, head, armL, armR]);
   if (ms === 'vessel') {
     const band = box(0.92, 0.16, 0.92, black); band.position.y = 0.68; head.add(band);
     const tail = box(0.1, 0.5, 0.06, black); tail.position.set(0.2, 0.45, -0.48); tail.rotation.z = 0.3; head.add(tail);
@@ -2353,7 +2363,11 @@ function buildModel(ms) {
     for (let i = 0; i < 8; i++) { const sp = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, 1.9), wm); sp.rotation.y = i * Math.PI / 8; wheel.add(sp); const k = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 0.18), wm); const a = i * Math.PI / 4; k.position.set(Math.sin(a) * 0.95, 0, Math.cos(a) * 0.95); wheel.add(k); }
     g.add(wheel);
   }
-  return { g, rig, body, head, armL, armR, legL, legR, shirt, shield, shell, wheel, orbit: g.userData.orbit || null, mats: [skin, shirt, pants] };
+  for (const ch of head.children) if (!_baseHeadSet.has(ch)) _accMeshes.push(ch);
+  for (const ch of body.children) if (!_baseBodySet.has(ch)) _accMeshes.push(ch);
+  const _rigBaseSet = new Set([legL, legR, body, shield]);
+  for (const ch of rig.children) if (!_rigBaseSet.has(ch)) _accMeshes.push(ch);
+  return { g, rig, body, head, armL, armR, legL, legR, shirt, shield, shell, wheel, orbit: g.userData.orbit || null, mats: [skin, shirt, pants], skinParts: { head: hm, torso, armL, armR, legL, legR, face: _faceMeshes, acc: _accMeshes, orig: { head: skin, torso: shirt, arm: shirt, leg: pants } } };
 }
 function makePlate() {
   const c = document.createElement('canvas'); c.width = 256; c.height = 124;
@@ -2411,10 +2425,18 @@ class Fighter {
     this.ms = ms; this.model = buildModel(ms); this.model.g.add(this.plate.s); scene.add(this.model.g);
     this.model.g.position.copy(this.pos); this.plate.key = '';
     this.cd = [0, 0, 0, 0]; this.awakened = false; this.awakeT = 0; this.meter = 0; this.action = null;
+    if (typeof applyPixelSkin === 'function') applyPixelSkin(this);
   }
   dispose() {
     scene.remove(this.model.g);
-    this.model.g.traverse(o => { if (o.geometry && o.geometry !== sphereGeo) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } });
+    this.model.g.traverse(o => {
+      if (o.userData && o.userData.sharedGeo) return;
+      if (o.geometry && !_SHARED_GEOS.has(o.geometry)) o.geometry.dispose();
+      if (o.material && !(o.userData && o.userData.sharedMat)) {
+        const ms = Array.isArray(o.material) ? o.material : [o.material];
+        for (const mt of ms) { if (mt && mt.map && mt.map.dispose) mt.map.dispose(); if (mt && mt.dispose) mt.dispose(); }
+      }
+    });
   }
 }
 const _SHARED_GEOS = new Set([boxGeo, sphereGeo, ringGeo, cylGeo]);
@@ -3993,27 +4015,184 @@ const PREFIX = 'cursedclash-v1-';
 const PEER_ICE_CONFIG = {
   iceServers: [
     { urls: 'stun:stun.l.google.com:19302' },
-    { urls: 'stun:stun1.l.google.com:19302' },
-    { urls: 'stun:stun2.l.google.com:19302' },
-    { urls: 'stun:stun3.l.google.com:19302' },
-    { urls: 'stun:stun4.l.google.com:19302' },
     { urls: 'stun:stun.cloudflare.com:3478' },
     { urls: 'stun:global.stun.twilio.com:3478' }
   ],
-  iceCandidatePoolSize: 4
+  iceCandidatePoolSize: 2
 };
-const PEER_OPTS = (debug = 1) => ({ debug, pingInterval: 5000, config: PEER_ICE_CONFIG });
+const PEER_OPTS = (debug = 0) => ({ debug, pingInterval: 5000, config: PEER_ICE_CONFIG });
 const CODE_CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
-const PUBLIC_ID = 'jjs-public-arena-host-9942', PUBLIC_SHARDS = 5;
+const PUBLIC_ID = 'cursedclash-pub-v5', PUBLIC_SHARDS = 5;
+function waitForPeer(cb, maxMs = 3500) {
+  if (typeof Peer !== 'undefined') { cb(true); return; }
+  const t0 = Date.now();
+  const iv = setInterval(() => {
+    if (typeof Peer !== 'undefined') { clearInterval(iv); cb(true); }
+    else if (Date.now() - t0 > maxMs) { clearInterval(iv); cb(false); }
+  }, 80);
+}
+/* ---------- High-Reliability Same-Origin WebSocket Relay (falls back seamlessly to PeerJS on file://) ---------- */
+const WSRelay = {
+  ws: null, ready: false, failed: false, id: '', _pendingRoom: null, _reconnectT: 0, _pingT: 0, _conns: new Map(),
+  _url() {
+    if (location.protocol !== 'http:' && location.protocol !== 'https:') return '';
+    return (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws';
+  },
+  init() {
+    const url = this._url();
+    if (!url || this.ws) return;
+    let ws;
+    try { ws = new WebSocket(url); } catch (_) { this.failed = true; return; }
+    this.ws = ws;
+    ws.onopen = () => {
+      this.ready = true; this.failed = false;
+      clearInterval(this._pingT);
+      this._pingT = setInterval(() => {
+        if (this.ws && this.ws.readyState === 1) {
+          try { this.ws.send(JSON.stringify({ t: 'ws_ping', ts: performance.now() })); } catch (_) { }
+        }
+      }, 1500);
+      if (window.ccOnWSReady) window.ccOnWSReady();
+    };
+    ws.onmessage = ev => {
+      let msg; try { msg = JSON.parse(ev.data); } catch (_) { return; }
+      if (!msg || typeof msg.t !== 'string') return;
+      if (msg.t === 'ws_init') {
+        this.id = msg.id;
+        if (window.ccOnWSGlobal) window.ccOnWSGlobal({ t: 'gh_ok', hist: msg.hist, roster: msg.roster });
+        return;
+      }
+      if (msg.t === 'ws_pong') {
+        const r = performance.now() - (+msg.ts || 0);
+        if (r >= 0 && r < 10000) Net.ping = Net.ping ? Net.ping * 0.7 + r * 0.3 : r;
+        return;
+      }
+      if (msg.t === 'g_msg') {
+        if (window.ccOnWSGlobal && msg.m) window.ccOnWSGlobal(msg.m);
+        return;
+      }
+      if (msg.t === 'r_joined') {
+        const p = this._pendingRoom; this._pendingRoom = null;
+        Net.useWS = true; Net.id = msg.id; Net.isPublic = !!msg.isPublic; Net.wantPublic = !!msg.isPublic;
+        Net.shard = msg.shard | 0; Net.code = msg.code || 'PUBLIC'; Net.isHost = !!msg.isHost; Net.online = true;
+        Net.welcomed = true; Net.conns.clear(); Net.host = null; this._conns.clear();
+        if (p && p.onReady) p.onReady(Net.isHost ? 'host' : msg.code || 'client');
+        if (G.me) sendState();
+        if (!Net.isHost) { this.sendRoom({ t: 'hello' }); setTimeout(() => { if (Net.useWS && Net.online && !Net.isHost) { this.sendRoom({ t: 'hello' }); if (G.me) sendState(); } }, 250); }
+        return;
+      }
+      if (msg.t === 'r_full') {
+        const p = this._pendingRoom; this._pendingRoom = null;
+        if (p && p.onErr) p.onErr({ type: 'full' });
+        return;
+      }
+      if (msg.t === 'r_err') {
+        const p = this._pendingRoom; this._pendingRoom = null;
+        if (p && p.onErr) p.onErr({ type: msg.type || 'error' });
+        return;
+      }
+      if (msg.t === 'r_peer_join' && Net.useWS && Net.isHost) {
+        const pid = msg.peerId;
+        const vc = {
+          peer: pid, open: true, _seen: performance.now(), _welcomed: true,
+          send: m => this.sendRoom(m, pid),
+          close: () => {}
+        };
+        Net.conns.set(pid, vc); this._conns.set(pid, vc);
+        Net._sendWelcome(vc);
+        if (G.mode === 'online' && Net.isPublic) $('modeInfo').textContent = GM_NAMES[G.gm] + ' · Public #' + (Net.shard + 1) + ' (HOST · ' + (Net.conns.size + 1) + '/8)';
+        if (G.me) sendState();
+        return;
+      }
+      if (msg.t === 'r_promoted' && Net.useWS) {
+        Net.isHost = true; Net.welcomed = true;
+        if (G.mode === 'online' && Net.isPublic) $('modeInfo').textContent = GM_NAMES[G.gm] + ' · Public #' + (Net.shard + 1) + ' (HOST)';
+        return;
+      }
+      if (msg.t === 'r_host' && Net.useWS) {
+        Net.isHost = false;
+        return;
+      }
+      if (msg.t === 'r_closed' && Net.useWS) {
+        backToMenu(msg.reason || 'Room closed by host.');
+        return;
+      }
+      if (msg.t === 'r_data' && Net.useWS && msg.m) {
+        const m = msg.m;
+        if (m.t === 'hello') {
+          if (Net.isHost) {
+            const pid = msg.from;
+            const vc = this._conns.get(pid) || { peer: pid, open: true, _seen: performance.now(), _welcomed: true, send: x => this.sendRoom(x, pid), close: () => {} };
+            Net.conns.set(pid, vc); this._conns.set(pid, vc);
+            Net._sendWelcome(vc);
+            if (G.mode === 'online' && Net.isPublic) $('modeInfo').textContent = GM_NAMES[G.gm] + ' · Public #' + (Net.shard + 1) + ' (HOST · ' + (Net.conns.size + 1) + '/8)';
+            sendState();
+          }
+          return;
+        }
+        if (m.t === 'leave' && Net.isHost) {
+          Net.conns.delete(msg.from); this._conns.delete(msg.from);
+          if (G.mode === 'online' && Net.isPublic) $('modeInfo').textContent = GM_NAMES[G.gm] + ' · Public #' + (Net.shard + 1) + ' (HOST · ' + (Net.conns.size + 1) + '/8)';
+        }
+        if (m.t === 'welcome') { Net.welcomed = true; setTimeout(() => { if (Net.online && !Net.isHost && G.me) sendState(); }, 40); }
+        handleNet(m);
+        return;
+      }
+    };
+    ws.onclose = () => {
+      this.ready = false; this.ws = null; clearInterval(this._pingT);
+      if (this._pendingRoom) { const p = this._pendingRoom; this._pendingRoom = null; if (p.onErr) p.onErr({ type: 'disconnected' }); }
+      if (Net.useWS && Net.online) { Net.online = false; Net.useWS = false; }
+      clearTimeout(this._reconnectT);
+      this._reconnectT = setTimeout(() => this.init(), 2500);
+    };
+    ws.onerror = () => { this.failed = true; };
+  },
+  send(obj) {
+    if (this.ws && this.ws.readyState === 1) {
+      try { this.ws.send(JSON.stringify(obj)); return true; } catch (_) { }
+    }
+    return false;
+  },
+  sendRoom(m, peer = null) {
+    return this.send(peer ? { t: 'r_send', peer, m } : { t: 'r_send', m });
+  }
+};
+// WSRelay.init() is invoked after global chat hooks register at bottom of script
+// Refresh live lobby counts in the Public Lobby dropdown
+async function refreshLobbyCounts() {
+  if (!WSRelay._url()) return;
+  try {
+    const r = await fetch('/api/lobbies');
+    if (!r.ok) return;
+    const data = await r.json();
+    const sel = $('pubShardSel');
+    if (sel && Array.isArray(data.lobbies)) {
+      const total = data.lobbies.reduce((s, l) => s + (l.count || 0), 0);
+      sel.options[0].text = 'Auto' + (total ? ' (' + total + ')' : '');
+      for (const l of data.lobbies) {
+        const opt = sel.options[l.shard + 1];
+        if (opt) opt.text = 'Lobby #' + (l.shard + 1) + (l.count ? ' (' + l.count + '/' + l.max + ')' : '');
+      }
+    }
+  } catch (_) { }
+}
+setInterval(() => { if (G.mode === 'menu') refreshLobbyCounts(); }, 4000);
+setTimeout(refreshLobbyCounts, 1200);
+
 const Net = {
   peer: null, conns: new Map(), host: null, isHost: false, online: false, code: '', id: 'me',
-  isPublic: false, wantPublic: false, retryTimer: 0, _recTimer: 0, _gen: 0, migrating: false, ping: 0, welcomed: false, specIds: new Set(), _pubLock: false,
+  useWS: false, isPublic: false, wantPublic: false, retryTimer: 0, _recTimer: 0, _gen: 0, migrating: false, ping: 0, welcomed: false, specIds: new Set(), _pubLock: false,
   send(m) {
     if (!this.online) return;
+    if (this.useWS) { WSRelay.sendRoom(m); return; }
     if (this.isHost) { for (const c of this.conns.values()) if (c.open) { try { c.send(m); } catch (e) { } } }
     else if (this.host && this.host.open) { try { this.host.send(m); } catch (e) { } }
   },
-  relay(m, from) { for (const c of this.conns.values()) if (c !== from && c.open) { try { c.send(m); } catch (e) { } } },
+  relay(m, from) {
+    if (this.useWS) { WSRelay.sendRoom(m); return; }
+    for (const c of this.conns.values()) if (c !== from && c.open) { try { c.send(m); } catch (e) { } }
+  },
   _destroyPeer(p) { if (!p) return; try { !p.destroyed && p.destroy(); } catch (_) { } },
   _clearDeadShard() { try { localStorage.removeItem('cursedclash_deadShard'); } catch (_) { } },
   _sendWelcome(conn) {
@@ -4024,10 +4203,15 @@ const Net = {
     if (isSpec) this.specIds.add(conn.peer);
   },
   hostRoom(onReady, onErr, attempt = 0) {
+    if (WSRelay.ready) {
+      WSRelay._pendingRoom = { onReady, onErr };
+      WSRelay.send({ t: 'r_host' });
+      return;
+    }
     if (typeof Peer === 'undefined') { onErr({ type: 'nopeer' }); return; }
     const gen = ++this._gen;
     let code = ''; for (let i = 0; i < 4; i++) code += CODE_CH[(Math.random() * CODE_CH.length) | 0];
-    const peer = new Peer(PREFIX + code, PEER_OPTS(1)); let opened = false;
+    const peer = new Peer(PREFIX + code, PEER_OPTS(0)); let opened = false;
     peer.on('open', id => {
       if (gen !== this._gen) { this._destroyPeer(peer); return; }
       opened = true; this.peer = peer; this.isHost = true; this.online = true; this.code = code; this.id = id; onReady(code);
@@ -4046,7 +4230,7 @@ const Net = {
       if (gen !== this._gen || this.peer !== peer) { try { conn.close(); } catch (_) { } return; }
       const accept = () => {
         if (this.conns.size >= 7) { try { conn.send({ t: 'full' }); } catch (e) { } setTimeout(() => { try { conn.close(); } catch (_) { } }, 250); return; }
-        this.conns.set(conn.peer, conn); conn._seen = performance.now();
+        this.conns.set(conn.peer, conn); conn._seen = performance.now(); conn._welcomed = true;
         this._sendWelcome(conn);
         if (G.mode === 'online' && this.isPublic) $('modeInfo').textContent = `${GM_NAMES[G.gm]} · Public #${this.shard + 1} (HOST · ${this.conns.size + 1}/8)`;
       };
@@ -4091,6 +4275,12 @@ const Net = {
   lobbyId(sh) { return sh ? `${PUBLIC_ID}-${sh + 1}` : PUBLIC_ID; },
   setStatus(t) { if (this.status) this.status(t); },
   publicLobby(onReady, onErr, attempt = 0, shard = this.shard, pinned = this.pinnedShard) {
+    if (WSRelay.ready) {
+      this._pubLock = false; this.wantPublic = true; this.isPublic = true; this.pinnedShard = !!pinned;
+      WSRelay._pendingRoom = { onReady, onErr };
+      WSRelay.send({ t: 'r_pub', shard, pinned: !!pinned });
+      return;
+    }
     if (typeof Peer === 'undefined') { onErr({ type: 'nopeer' }); return; }
     if (this._pubLock && attempt === 0 && !this.migrating) return;
     this._pubLock = true;
@@ -4100,13 +4290,13 @@ const Net = {
     this.wantPublic = true; this.isPublic = true; this.shard = shard; this.pinnedShard = !!pinned;
     this.setStatus(`Looking for Public Lobby #${shard + 1}…`);
     let peer;
-    try { peer = new Peer(this.lobbyId(shard), PEER_OPTS(1)); } catch (e) { this._pubLock = false; this.retryPublic(onReady, onErr, attempt, e, shard); return; }
+    try { peer = new Peer(this.lobbyId(shard), PEER_OPTS(0)); } catch (e) { this._pubLock = false; this.retryPublic(onReady, onErr, attempt, e, shard); return; }
     let settled = false;
     const to = setTimeout(() => {
       if (settled || gen !== this._gen) return; settled = true;
       this._destroyPeer(peer);
       this.retryPublic(onReady, onErr, attempt, { type: 'broker-timeout' }, shard);
-    }, 8000);
+    }, 6500);
     peer.on('open', id => {
       if (gen !== this._gen || !this.wantPublic) { this._destroyPeer(peer); return; }
       if (settled) return;
@@ -4134,23 +4324,23 @@ const Net = {
     if (gen !== this._gen || !this.wantPublic) return;
     this.setStatus(`Lobby #${shard + 1} found — connecting to host…`);
     let peer;
-    try { peer = new Peer(PEER_OPTS(1)); } catch (e) { this.retryPublic(onReady, onErr, attempt, e, shard); return; }
-    let done = false, wt = 0;
+    try { peer = new Peer(PEER_OPTS(0)); } catch (e) { this.retryPublic(onReady, onErr, attempt, e, shard); return; }
+    let done = false, wt = 0, hiIv = 0;
     const fail = e => {
-      if (done || gen !== this._gen) return; done = true; clearTimeout(to); clearTimeout(wt);
+      if (done || gen !== this._gen) return; done = true; clearTimeout(to); clearTimeout(wt); clearInterval(hiIv);
       this._destroyPeer(peer);
       if (!this.wantPublic) { this._pubLock = false; return; }
-      const n = (this.shardFails[shard] = (this.shardFails[shard] || 0) + 1);
-      if (!this.pinnedShard && (e.type === 'full' || n >= 2) && shard < PUBLIC_SHARDS - 1) {
+      this.shardFails[shard] = (this.shardFails[shard] || 0) + 1;
+      if (!this.pinnedShard && shard < PUBLIC_SHARDS - 1) {
         if (e.type !== 'full') { try { localStorage.setItem('cursedclash_deadShard', JSON.stringify({ s: shard, until: Date.now() + 90000 })); } catch (_) { } }
-        if (!this.migrating) this.setStatus(e.type === 'full' ? `Lobby #${shard + 1} is full — trying #${shard + 2}…` : `Lobby #${shard + 1} unreachable — trying #${shard + 2}…`);
+        if (!this.migrating) this.setStatus(e.type === 'full' ? `Lobby #${shard + 1} is full — trying #${shard + 2}…` : `Lobby #${shard + 1} didn't answer — trying #${shard + 2}…`);
         clearTimeout(this.retryTimer);
-        this.retryTimer = setTimeout(() => this.publicLobby(onReady, onErr, attempt + 1, shard + 1, false), 350);
+        this.retryTimer = setTimeout(() => this.publicLobby(onReady, onErr, attempt + 1, shard + 1, false), 180);
         return;
       }
       this.retryPublic(onReady, onErr, attempt, e, shard);
     };
-    const to = setTimeout(() => fail({ type: 'timeout' }), 8500);
+    const to = setTimeout(() => fail({ type: 'timeout' }), 4800);
     peer.on('open', id => {
       if (gen !== this._gen || !this.wantPublic) { fail({ type: 'cancelled' }); return; }
       const conn = peer.connect(this.lobbyId(shard), { reliable: true, serialization: 'json' });
@@ -4158,7 +4348,7 @@ const Net = {
       const handleFirst = m => {
         if (accepted || gen !== this._gen) return;
         if (m && m.t === 'full') { accepted = true; full = true; fail({ type: 'full' }); return; }
-        accepted = true; done = true; clearTimeout(to); clearTimeout(wt);
+        accepted = true; done = true; clearTimeout(to); clearTimeout(wt); clearInterval(hiIv);
         this._pubLock = false; this._clearDeadShard();
         this.peer = peer; this.id = id; this.host = conn; conn._seen = performance.now();
         this.online = true; this.isHost = false; this.code = 'PUBLIC'; this.welcomed = false; this.shardFails = {}; this.migrating = false;
@@ -4168,8 +4358,10 @@ const Net = {
       conn.on('data', m => { if (!accepted) handleFirst(m); else if (done && this.host === conn) this.onData(m, conn); });
       conn.on('open', () => {
         if (gen !== this._gen || done || accepted) return;
-        try { conn.send({ t: 'hb' }); } catch (_) { }
-        wt = setTimeout(() => fail({ type: 'no-welcome' }), 7000);
+        const sendHello = () => { if (!accepted && !done) { try { conn.send({ t: 'hello' }); } catch (_) { } } };
+        sendHello();
+        hiIv = setInterval(sendHello, 900);
+        wt = setTimeout(() => fail({ type: 'no-welcome' }), 3600);
       });
       conn.on('close', () => { if (done && this.host === conn) this.onHostLost(); else if (!full) fail({ type: 'conn-closed' }); });
       conn.on('error', () => { if (!done) fail({ type: 'conn' }); else if (this.host === conn) this.onHostLost(); });
@@ -4229,9 +4421,14 @@ const Net = {
     this.retryTimer = setTimeout(runAttempt, 900 + Math.random() * 700);
   },
   join(code, onReady, onErr) {
+    if (WSRelay.ready) {
+      WSRelay._pendingRoom = { onReady, onErr };
+      WSRelay.send({ t: 'r_join', code });
+      return;
+    }
     if (typeof Peer === 'undefined') { onErr({ type: 'nopeer' }); return; }
     const gen = ++this._gen;
-    const peer = new Peer(PEER_OPTS(1)); let done = false;
+    const peer = new Peer(PEER_OPTS(0)); let done = false;
     const fail = e => { if (done || gen !== this._gen) return; done = true; clearTimeout(to); this._destroyPeer(peer); onErr(e); };
     const to = setTimeout(() => fail({ type: 'timeout' }), 12000);
     peer.on('open', id => {
@@ -4251,7 +4448,8 @@ const Net = {
   },
   onData(m, conn) {
     conn._seen = performance.now();
-    if (!m || typeof m !== 'object' || typeof m.t !== 'string' || m.t === 'hb') return;
+    if (!m || typeof m !== 'object' || typeof m.t !== 'string' || m.t === 'hb') { if (this.isHost && m && m.t === 'hb' && !conn._welcomed) { conn._welcomed = true; this._sendWelcome(conn); } return; }
+    if (m.t === 'hello') { if (this.isHost) { this.conns.set(conn.peer, conn); conn._welcomed = true; this._sendWelcome(conn); } return; }
     if (m.t === 'ping') { if (this.isHost) { try { conn.send({ t: 'pong', ts: m.ts }); } catch (e) { } } return; }
     if (m.t === 'pong') { const r = performance.now() - m.ts; if (r >= 0 && r < 10000) this.ping = this.ping ? this.ping * 0.7 + r * 0.3 : r; return; }
     if (this.isHost) { if (m.t.startsWith('adm_')) return; if ((m.t === 'state' && m.id !== 'boss') || m.t === 'respawn') m.id = conn.peer; if (m.t === 'take') { m.by = conn.peer; m.to = this.id; } if (m.t === 'chat') m.from = conn.peer; if (m.t === 'stafft') m.sid = conn.peer; if (m.to !== this.id) this.relay(m, conn); }
@@ -4267,7 +4465,8 @@ const Net = {
     this.wantPublic = false; this.isPublic = false; this.migrating = false; this.pinnedShard = false;
     clearTimeout(this.retryTimer); clearTimeout(this._recTimer);
     this.shard = 0; this.shardFails = {}; this.status = null;
-    if (this.online) { try { this.send({ t: 'leave', id: this.id }); } catch (e) { } }
+    if (this.useWS) { WSRelay.send({ t: 'r_leave' }); WSRelay._conns.clear(); this.useWS = false; }
+    else if (this.online) { try { this.send({ t: 'leave', id: this.id }); } catch (e) { } }
     this.online = false;
     for (const c of this.conns.values()) { try { c.close(); } catch (e) { } }
     this.conns.clear();
@@ -4283,7 +4482,7 @@ function refreshSeen() { const n = performance.now(); for (const c of Net.conns.
 document.addEventListener('visibilitychange', refreshSeen);
 setInterval(() => {
   const now = performance.now(), gap = now - lastWatch; lastWatch = now;
-  if (!Net.online) return;
+  if (!Net.online || Net.useWS) return;
   if (gap > 3000) { refreshSeen(); return; }   // our own tab was frozen/throttled: don't blame the others
   Net.send({ t: 'hb' });
   if (!Net.isHost) Net.send({ t: 'ping', ts: performance.now() });
@@ -4322,6 +4521,7 @@ function handleNet(m) {
     case 'take': if (Net.isHost && m.by) grantPickup(m.id, m.by); break;
     case 'meteor': if (Array.isArray(m.p)) startMeteor(m.id, toV(m.p), +m.d || 5); break;
     case 'chat': onChat(m); break;
+    case 'gchat': if (window.ccGlobalReceive && m.gm) window.ccGlobalReceive(m.gm); break;
     case 'dmg': if (m.id !== Net.id || !G.me) onDmg(m); break;
     case 'death': onDeath(m); break;
     case 'respawn': { const f = G.fighters.get(m.id); if (f && f.kind === 'remote') { f.alive = true; f.hp = 100; if (m.p) { f.pos.copy(toV(m.p)); f.netPos.copy(f.pos); } spawnFx('teleport', { p: arr(f.pos) }); } break; }
@@ -4368,10 +4568,17 @@ function handleNet(m) {
     case 'leave': if (m.id !== Net.id && G.fighters.has(m.id)) { feed(`<span style="color:#aab">${escapeHtml(nameOf(m.id))} left the room</span>`); removeFighter(m.id); } break;
   }
 }
+let _skinTick = 0, _lastSkinHash = '';
 function sendState() {
   if (Net.isHost) for (const b of G.fighters.values()) if (b.boss && b.kind === 'ai') Net.send({ t: 'state', id: b.id, n: b.name, ms: b.ms, bt: b.bossType, p: arr(b.pos), v: arr(b.vel), y: r2(b.yaw), a: b.anim, ai: b.animId, hp: b.hp, al: b.alive, b: false, aw: !!b.enraged, m: 0, c: false, lk: 0, ld: 0, mh: b.maxHp, lv: 99, co: { au: 'none', ke: 'none', ti: '' } });
   const f = G.me; if (!f || f.spectator || (!Net.isHost && !Net.welcomed)) return;
-  Net.send({ t: 'state', id: Net.id, u: f.uid, pg: Net.isHost ? -1 : Math.round(Net.ping), n: f.name, ms: f.ms, p: arr(f.pos), v: arr(f.vel), y: r2(f.yaw), a: f.anim, ai: f.animId, hp: f.hp, al: f.alive, b: f.blocking, aw: f.awakened, m: Math.round(f.meter), c: f.counterT > 0, lk: f.lk, ld: f.ld, mh: f.maxHp, sl: f.slowT > 0, lv: f.lv, co: f.cos, cl: f.clan });
+  const sk = f.cos && f.cos.sk ? f.cos.sk : null;
+  const skHash = sk ? sk.d.slice(0, 48) + ':' + sk.d.length + ':' + (sk.k ? 1 : 0) : '';
+  const sendSk = (_skinTick++ % 18 === 0) || skHash !== _lastSkinHash;
+  if (sendSk) _lastSkinHash = skHash;
+  const coOut = { cp: f.cos.cp, au: f.cos.au, ke: f.cos.ke, ti: f.cos.ti, av: f.cos.av };
+  if (sendSk) coOut.sk = sk;
+  Net.send({ t: 'state', id: Net.id, u: f.uid, pg: Net.isHost ? -1 : Math.round(Net.ping), n: f.name, ms: f.ms, p: arr(f.pos), v: arr(f.vel), y: r2(f.yaw), a: f.anim, ai: f.animId, hp: f.hp, al: f.alive, b: f.blocking, aw: f.awakened, m: Math.round(f.meter), c: f.counterT > 0, lk: f.lk, ld: f.ld, mh: f.maxHp, sl: f.slowT > 0, lv: f.lv, co: coOut, cl: f.clan });
 }
 setInterval(() => { if (document.hidden && G.mode === 'online' && G.me && !G.me.spectator && (Net.isHost || Net.welcomed)) { try { sendState(); if (Net.host && !Net.isHost) Net.host._seen = performance.now(); } catch (e) {} } }, 900);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { last = performance.now(); if (G.mode === 'online' && G.me) { try { sendState(); } catch (e) {} } } });
@@ -4388,7 +4595,12 @@ function updateRemote(m) {
   f.netPos.copy(toV(m.p)); if (m.v) f.netVel.copy(toV(m.v)); f.netYaw = +m.y || 0; f.netT = performance.now();
   if (f.animId !== m.ai) { f.anim = m.a; f.animT = 0; f.animId = m.ai; }
   f.hp = +m.hp; f.maxHp = +m.mh || 100; f.slowT = m.sl ? 0.2 : 0; f.lv = m.lv | 0 || 1; f.boss = m.id === 'boss'; if (f.boss) f.enraged = !!m.aw;
-  if (m.co && typeof m.co === 'object') f.cos = { cp: capeSafe(m.co.cp), au: AURAS[m.co.au] ? m.co.au : 'none', ke: KILLFX[m.co.ke] ? m.co.ke : 'none', ti: TITLES.some(t => t.n === m.co.ti) ? m.co.ti : '', av: AVATARS.includes(m.co.av) ? m.co.av : '' };
+  if (m.co && typeof m.co === 'object') {
+    const prevSk = f.cos ? f.cos.sk : null;
+    const nextSk = ('sk' in m.co) ? (m.co.sk && typeof m.co.sk === 'object' && typeof m.co.sk.d === 'string' && m.co.sk.d.length < 4000 ? m.co.sk : null) : prevSk;
+    f.cos = { cp: capeSafe(m.co.cp), au: AURAS[m.co.au] ? m.co.au : 'none', ke: KILLFX[m.co.ke] ? m.co.ke : 'none', ti: TITLES.some(t => t.n === m.co.ti) ? m.co.ti : '', av: AVATARS.includes(m.co.av) ? m.co.av : '', sk: nextSk };
+    if (nextSk !== prevSk && typeof applyPixelSkin === 'function') applyPixelSkin(f);
+  }
   f.alive = !!m.al; f.blocking = !!m.b; f.awakened = !!m.aw; f.meter = +m.m || 0; f.netCounter = !!m.c;
   if (typeof m.u === 'string' && m.u.length <= 16) f.uid = m.u;
   f.clan = String(m.cl || '').slice(0, 5); f.tag = window.ccRoleOf ? ccRoleOf(f.name) : '';
@@ -4414,8 +4626,27 @@ const typing = () => { const a = document.activeElement; return a && (a.tagName 
 let rebindAction = null;
 addEventListener('keydown', e => {
   if (rebindAction) { e.preventDefault(); e.stopImmediatePropagation(); finishRebind(e.code); return; }
-  if (G.mode === 'menu' || typing() || G.paused) return;
-  if ((e.code === KB.chat || e.code === 'Enter') && !e.repeat) { e.preventDefault(); openChat(); return; }
+  if (typing()) return;
+  if (e.code === 'Escape') {
+    const socEl = $('soc');
+    if (socEl && !socEl.classList.contains('hidden')) { socEl.classList.add('hidden'); return; }
+  }
+  const blockingModal = ($('welcome') && $('welcome').parentNode) || ($('loginModal') && !$('loginModal').classList.contains('hidden'));
+  if ((e.code === 'Enter' || e.code === 'NumpadEnter') && !e.repeat && !blockingModal) {
+    const ae = document.activeElement;
+    if (ae && ae.tagName === 'BUTTON') { /* let focused button click naturally */ }
+    else {
+      e.preventDefault();
+      if (G.mode === 'menu' || G.paused || G.mode === 'solo') {
+        if (window.openGlobalChat) window.openGlobalChat();
+      } else {
+        openChat();
+      }
+      return;
+    }
+  }
+  if (G.mode === 'menu' || G.paused) return;
+  if (e.code === KB.chat && !e.repeat) { e.preventDefault(); openChat(); return; }
   if (G.me && (!G.me.alive || G.me.spectator) && (e.code === 'ArrowLeft' || e.code === 'ArrowRight')) { cycleSpectate(e.code === 'ArrowRight' ? 1 : -1); return; }
   if (e.code === KB.freecam && canFreeCam()) { G.freeCam = !G.freeCam; if (G.freeCam) G.freeCamPos = camera.position.clone(); toast(G.freeCam ? '\uD83C\uDFA5 Free cam ON — WASD fly, Space/F up-down' : 'Free cam OFF'); return; }
   if (e.code === KB.lockon && !e.repeat) { toggleLockOn(); return; }
@@ -6390,8 +6621,18 @@ function startPublicSearch(shardArg = null) {
   SFX.init(); netBusy = true; publicSearching = true;
   $('btnPublic').textContent = '✕ CANCEL SEARCH'; setNetMsg(`Contacting Lobby #${shard + 1}…`);
   Net.status = t => { if (publicSearching) setNetMsg(t); };
-  Net.publicLobby(role => { endPublicSearch(); Net.status = null; setNetMsg(''); startGame('public'); },
-    e => { endPublicSearch(); Net.leave(); setNetMsg(e.type === 'nopeer' ? 'PeerJS failed to load — check your connection.' : e.type === 'broker-timeout' ? "Can't reach the PeerJS lobby server (blocked network or ad-blocker?). Try another Lobby # or Host Room." : 'Could not join that public lobby. Try another Lobby # or Host Room.', true); }, 0, shard, pinned);
+  const _goPub = () => {
+    if (!publicSearching) return;
+    Net.publicLobby(role => { endPublicSearch(); Net.status = null; setNetMsg(''); startGame('public'); },
+      e => { endPublicSearch(); Net.leave(); setNetMsg(e.type === 'nopeer' ? 'PeerJS failed to load — check your connection.' : e.type === 'broker-timeout' ? "Can't reach the lobby server. Try another Lobby # or Host Room." : 'Could not reach that lobby. Try Auto or Host Room.', true); }, 0, shard, pinned);
+  };
+  if (WSRelay.ready) { _goPub(); return; }
+  waitForPeer(ok => {
+    if (!publicSearching) return;
+    if (!ok && !WSRelay.ready) { endPublicSearch(); setNetMsg('PeerJS failed to load — check your connection.', true); return; }
+    _goPub();
+  });
+
 }
 $('btnPublic').onclick = () => startPublicSearch(null);
 $('btnHost').onclick = () => {
@@ -6735,6 +6976,11 @@ function initFriendsUI() {
 
 /* ======================= UPDATE LOG ======================= */
 const CHANGELOG = [
+  { v: '5.1', title: 'Public Lobbies Fixed, Global Chat Anywhere & Minecraft Pixel Skin Studio', date: 'Dec 23, 2026', notes: [
+    '<b>Public Lobbies &amp; Rooms Fixed:</b> switched to a clean v5 shard namespace with fast 3-STUN ICE config, instant shard failover on unreachable/ghost hosts (no more 17-second stuck Lobby #1 retries!), and reliable hello/welcome handshakes.',
+    '<b>Global Chat Fixed &amp; Enter-to-Talk Anywhere:</b> upgraded Global Chat to a multi-slot self-healing PeerJS hub with history replay, roster sync, same-browser BroadcastChannel bridge, message deduplication, and live connection status—press <b>Enter</b> anywhere (Title Screen, Solo, Pause, or in-match!) to talk globally!',
+    '<b>Minecraft-Style Pixel-by-Pixel Skin Studio (🎨 Skins):</b> paint Head (8×8), Torso (8×8), Arms (4×8), and Legs (4×8) across all 6 faces with live 3D rotating preview, Pen/Fill/Pick/Mirror/Undo tools, 5 templates, and 3 save slots—synced online while keeping <b>100% of character powers &amp; hitboxes identical!</b>'
+  ] },
   { v: '5.0', title: 'Calm Smooth Auras, Custom Fit Cape, 12 New Emotes & Cursed Walk', date: 'Dec 23, 2026', notes: [
     '<b>Zero Flashing Lights Across All Emote Auras:</b> removed strobing point lights, rapid lightning flashes, bright sphere pops, and repeated camera shakes/FOV pulses—every emote now radiates smooth, steady, atmospheric aura glow with dense rising energy wisps, rings, petals, and smoke.',
     '<b>Customizable "We See The Fit" Cape:</b> your cape now uses your chosen style and Primary/Trim colors (both inside <b>Inventory</b> and <b>Shop → Capes</b>) with live preview and quick color presets—no forced blue wind cape!',
@@ -6977,15 +7223,34 @@ function initAdminUI() {
 const BAD_WORDS = ['fuck', 'shit', 'bitch', 'cunt', 'dick', 'asshole', 'bastard', 'slut', 'whore', 'fag', 'nigger', 'nigga', 'retard', 'pussy', 'cock', 'motherfucker'];
 const badRe = new RegExp('(' + BAD_WORDS.join('|') + ')', 'gi');
 function cleanText(t) { return Settings.profanity ? t.replace(badRe, m => '*'.repeat(m.length)) : t; }
-let chatOpen = false;
-function openChat() { chatOpen = true; const i = $('chatInput'); i.classList.remove('hidden'); $('chatBox').classList.add('chatOpen'); i.value = ''; setTimeout(() => i.focus(), 0); for (const k in keys) keys[k] = false; }
+let chatOpen = false, chatGlobal = false;
+function syncChatPlaceholder() {
+  const i = $('chatInput');
+  i.placeholder = chatGlobal
+    ? 'GLOBAL chat… (Tab = Room, Enter = send, Esc = cancel)'
+    : 'ROOM chat… (Tab = Global, Enter = send, Esc = cancel)';
+  i.style.borderColor = chatGlobal ? '#5ad2ff' : '';
+}
+function openChat(forceGlobal) {
+  chatOpen = true;
+  chatGlobal = typeof forceGlobal === 'boolean' ? forceGlobal : (G.mode !== 'online');
+  const i = $('chatInput'); i.classList.remove('hidden'); $('chatBox').classList.add('chatOpen');
+  syncChatPlaceholder(); i.value = ''; setTimeout(() => i.focus(), 0); for (const k in keys) keys[k] = false;
+}
 function closeChat() { chatOpen = false; const i = $('chatInput'); i.blur(); i.classList.add('hidden'); $('chatBox').classList.remove('chatOpen'); }
 $('chatInput').addEventListener('keydown', e => {
   e.stopPropagation();
   if (e.key === 'Escape') { closeChat(); return; }
+  if (e.key === 'Tab') { e.preventDefault(); chatGlobal = !chatGlobal; syncChatPlaceholder(); return; }
   if (e.key === 'Enter') {
-    const x = $('chatInput').value.replace(/[\u0000-\u001f]/g, '').trim().slice(0, 120); closeChat(); if (!x || !G.me) return;
+    const x = $('chatInput').value.replace(/[\u0000-\u001f]/g, '').trim().slice(0, 120); closeChat(); if (!x) return;
     if (window.ccCmd && ccCmd(x)) return;
+    if (chatGlobal || x.startsWith('/g ')) {
+      const msg = x.startsWith('/g ') ? x.slice(3).trim() : x;
+      if (msg && window.sendGlobalMsg) window.sendGlobalMsg(msg);
+      return;
+    }
+    if (!G.me) return;
     const m = { t: 'chat', n: G.me.name, c: MOVESETS[G.me.ms].css, x, from: Net.id }; Net.send(m); onChat(m, true);
   }
 });
@@ -8139,22 +8404,66 @@ function loadRole() {
   window.ccRole = role; if (roleFor !== n + role) { roleFor = n + role; refreshProfileUI(); }
 }
 const panel = document.createElement('div'); panel.id = 'soc'; panel.className = 'hidden';
-panel.innerHTML = '<div class="socHead"><b>Global chat</b><button class="btn small" id="socX">Close</button></div><div class="socBody"><div id="socLog"></div><div id="socWho"></div></div><input id="socIn" maxlength="200" placeholder="Message, or /help"><div id="lb"></div>';
+panel.innerHTML = '<div class="socHead"><b>Global chat <span id="socStatus" style="font-size:11px;font-weight:600;color:#ffd25a;margin-left:8px">● Connecting…</span></b><button class="btn small" id="socX">Close</button></div><div class="socBody"><div id="socLog"></div><div id="socWho"></div></div><input id="socIn" maxlength="200" placeholder="Type message and press Enter… (or /help)"><div id="lb"></div>';
 const css = document.createElement('style'); css.textContent = '#soc{position:fixed;inset:5vh 5vw;z-index:55;background:#12141c;border:1px solid #444;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}.socHead{display:flex;justify-content:space-between}.socBody{flex:1;display:flex;gap:10px;min-height:0}#socLog{flex:2;overflow:auto;font-size:13px}#socWho{flex:1;overflow:auto;font-size:12px}#lb{font-size:12px;max-height:20vh;overflow:auto}#title{padding-top:12px}#logo{font-size:40px}#sub{margin-bottom:10px}.panel{padding:12px}.cards{max-height:52vh;overflow:auto}#socBtn{position:fixed;right:12px;bottom:40px;z-index:24}#welcome{position:fixed;inset:0;z-index:90;background:#0d0e14;display:flex;align-items:center;justify-content:center;padding:20px}';
 const btn = document.createElement('button'); btn.id = 'socBtn'; btn.className = 'btn blue'; btn.textContent = 'Social';
 document.head.appendChild(css); document.body.append(panel, btn);
 function line(text) { const d = document.createElement('div'); d.textContent = text; $('socLog').appendChild(d); while ($('socLog').children.length > 100) $('socLog').firstChild.remove(); $('socLog').scrollTop = 1e9; }
 window.ccDM = (n, x) => { line('DM from ' + n + ': ' + x); toast('DM from ' + n); };
 
-let hub = null, up = null; const conns = new Set(), online = new Map(), muted = new Set();
+let hub = null, up = null, _hubSlot = 0, _hubGen = 0, _hubAlive = false;
+const GLOBAL_SLOTS = ['cc-global-v5-0', 'cc-global-v5-1', 'cc-global-v5-2'];
+const conns = new Set(), online = new Map(), muted = new Set();
+const _seenGM = new Set(), _gHist = [], _gQueue = [];
+let _gBC = null;
+try { _gBC = new BroadcastChannel('cc-global-v5'); } catch (_) { }
+const setSocStatus = (txt, col = '#ffd25a') => { const el = $('socStatus'); if (el) { el.textContent = txt; el.style.color = col; } };
 const RANK = { OWNER: 3, ADMIN: 2, MOD: 1 }, rank = n => RANK[ccRoleOf(n)] || 0, low = n => String(n).toLowerCase();
 const myMod = () => (store('cc_mod') || {})[low(Profiles.cur.name)] || { ban: [], mute: [] };
 const hit = (n, type) => Object.entries(store('cc_mod') || {}).some(([by, l]) => rank(by) > rank(n) && (l[type] || []).includes(low(n)));
 if (!store('cc_reset1')) { store('cc_staff', {}); store('cc_reset1', 1); }
 const card = () => ({ mod: window.ccRole ? myMod() : undefined, born: -Profiles.cur.playTime, n: Profiles.cur.name, code: Profiles.cur.friendCode, k: Profiles.cur.kills, w: Profiles.cur.wins, cl: Profiles.cur.clan || '', proof, staff: signedStaff });
-function send(m) { if (up) { if (up.open) up.send(m); return; } for (const c of conns) if (c.open) c.send(m); receive(m); }
+function _markGM(mid) {
+  if (!mid) return true;
+  if (_seenGM.has(mid)) return false;
+  _seenGM.add(mid);
+  if (_seenGM.size > 250) { const first = _seenGM.values().next().value; _seenGM.delete(first); }
+  return true;
+}
+function _flushGQueue() {
+  while (_gQueue.length && ((up && up.open) || conns.size > 0)) {
+    const m = _gQueue.shift();
+    if (up && up.open) { try { up.send(m); } catch (_) { } }
+    else for (const c of conns) if (c.open) { try { c.send(m); } catch (_) { } }
+  }
+}
+function send(m) {
+  if (!m) return;
+  if (!m.mid) m.mid = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  // Always echo locally right away so your message never silently disappears
+  receive(m);
+  // Primary: live WebSocket server relay (instant across all networks & firewalls!)
+  if (WSRelay.ready) { WSRelay.send({ t: 'g_msg', m }); return; }
+  // Fallback: bridge across same-browser tabs instantaneously
+  if (_gBC) { try { _gBC.postMessage(m); } catch (_) { } }
+  // Bridge across active match room too
+  if (Net.online && m.t === 'c') { try { Net.send({ t: 'gchat', gm: m }); } catch (_) { } }
+  // Send via global PeerJS hub (or queue briefly while connecting)
+  if (up && up.open) { try { up.send(m); } catch (_) { } }
+  else if (!up && hub && hub.open) { for (const c of conns) if (c.open) { try { c.send(m); } catch (_) { } } }
+  else if (m.t === 'c') { _gQueue.push(m); if (_gQueue.length > 10) _gQueue.shift(); }
+}
 async function receive(m) {
-  if (!m || !m.me) return; const p = m.me, n = String(p.n).slice(0, 16), fromOwner = false;
+  if (!m) return;
+  if (m.t === 'gh_ok') {
+    _hubAlive = true; setSocStatus('● Connected (Global Hub #' + (_hubSlot + 1) + ')', '#5be36f');
+    if (Array.isArray(m.roster)) for (const p of m.roster) if (p && p.n) online.set(String(p.n).slice(0, 16), { ...p, t: Date.now() });
+    if (Array.isArray(m.hist)) for (const hm of m.hist) receive(hm);
+    draw(); return;
+  }
+  if (!m.me) return;
+  if (m.mid && !_markGM(m.mid)) return;
+  const p = m.me, n = String(p.n).slice(0, 16);
   if (p.proof && await verify(p.proof)) { const o = JSON.parse(p.proof.body); if (o.n === n && Math.abs(Date.now() - o.t) < 6e5) owners.set(n.toLowerCase(), o.t + 6e5); }
   if (p.staff && p.staff.body && await verify(p.staff)) { const o = JSON.parse(p.staff.body); if (o.t > (store('cc_stafft') || 0)) { store('cc_stafft', o.t); store('cc_staff', o.staff); } } const role = ccRoleOf(n);
   online.set(n, { ...p, n, role, t: Date.now() });
@@ -8162,7 +8471,7 @@ async function receive(m) {
   if (m.t === 'kick' && low(m.who) === low(Profiles.cur.name) && (RANK[role] || 0) > rank(Profiles.cur.name) && G.mode !== 'menu') backToMenu('You were kicked by ' + n + '.');
   if (p.code && p.code !== Profiles.cur.friendCode) {
     const me = Profiles.cur.name, clash = n.toLowerCase() === me.toLowerCase();
-    if (clash && p.born < -Profiles.cur.playTime && G.mode === 'menu') { // the newer account gives up the name
+    if (clash && p.born < -Profiles.cur.playTime && G.mode === 'menu') {
       const seen = store('cc_names') || {}; seen[n.toLowerCase()] = p.code; store('cc_names', seen);
       let nn; do { nn = me.slice(0, 11) + '_' + Math.floor(1000 + Math.random() * 9000); } while (Profiles.taken(nn));
       if (!Profiles.rename(me, nn)) { refreshProfileUI(); toast('The name ' + me + ' belongs to someone else. You are now ' + nn + '.'); }
@@ -8170,21 +8479,100 @@ async function receive(m) {
   }
   if (!role) { const lb = store('cc_lb') || {}; lb[n] = { k: p.k | 0, w: p.w | 0 }; store('cc_lb', lb); } else { const lb = store('cc_lb') || {}; delete lb[n]; store('cc_lb', lb); }
   if (m.t === 'mute' && role) muted.add(m.who);
-  if (m.t === 'c' && !hit(n, 'mute') && !hit(n, 'ban') && (!m.clan || m.clan === Profiles.cur.clan)) line((m.clan ? '(clan) ' : '') + (role ? '[' + role + '] ' : '') + (p.cl ? '<' + String(p.cl).slice(0, 5) + '> ' : '') + n + ': ' + cleanText(String(m.x).slice(0, 200)));
+  if (m.t === 'c' && !hit(n, 'mute') && !hit(n, 'ban') && (!m.clan || m.clan === Profiles.cur.clan)) {
+    _gHist.push(m); if (_gHist.length > 40) _gHist.shift();
+    const txt = (m.clan ? '(clan) ' : '') + (role ? '[' + role + '] ' : '') + (p.cl ? '<' + String(p.cl).slice(0, 5) + '> ' : '') + n + ': ' + cleanText(String(m.x).slice(0, 200));
+    line(txt);
+    // Also mirror global chat subtly into the match feed if in-match
+    if (G.mode !== 'menu' && typeof onChat === 'function') {
+      onChat({ n: '[GLOBAL] ' + n, c: role ? '#ffd36a' : '#5ad2ff', x: String(m.x).slice(0, 120) }, low(n) === low(Profiles.cur.name));
+    }
+  }
   draw();
 }
-let hubBackoff = 4000;
-function connect() {
-  if (typeof Peer === 'undefined') return;
-  const ID = 'cursedclash-global-v1', host = new Peer(ID, PEER_OPTS(0));
-  const again = () => { if (hub) { try { hub.destroy(); } catch (_) { } hub = null; up = null; conns.clear(); hubBackoff = Math.min(45000, Math.round(hubBackoff * 1.5)); setTimeout(connect, hubBackoff + Math.random() * 2500); } };
-  hub = host;
-  host.on('open', () => { hubBackoff = 4000; host.on('connection', c => { conns.add(c); c.on('data', m => { for (const o of conns) if (o !== c && o.open) o.send(m); receive(m); }); c.on('close', () => conns.delete(c)); }); });
-  host.on('error', e => {
-    if (e.type !== 'unavailable-id') return again();
-    host.destroy(); const me = hub = new Peer(PEER_OPTS(0));
-    me.on('open', () => { up = me.connect(ID, { serialization: 'json', reliable: true }); up.on('data', receive); up.on('close', again); });
-    me.on('error', again);
+window.ccGlobalReceive = receive;
+window.ccOnWSReady = () => {
+  if (hub) { try { hub.destroy(); } catch (_) { } hub = null; up = null; conns.clear(); }
+  setSocStatus('● Connected (Live Global)', '#5be36f');
+  try { WSRelay.send({ t: 'g_hi', me: card() }); } catch (_) { }
+  _flushGQueue();
+  while (_gQueue.length && WSRelay.ready) { WSRelay.send({ t: 'g_msg', m: _gQueue.shift() }); }
+};
+window.ccOnWSGlobal = m => {
+  if (m && m.t === 'gh_ok') setSocStatus('● Connected (Live Global)', '#5be36f');
+  receive(m);
+};
+window.sendGlobalMsg = x => { const txt = String(x || '').trim(); if (!txt) return; if (!ccCmd(txt)) send({ t: 'c', me: card(), x: txt }); };
+window.openGlobalChat = () => { panel.classList.remove('hidden'); draw(); setTimeout(() => { const el = $('socIn'); if (el) el.focus(); }, 0); };
+if (_gBC) _gBC.onmessage = ev => { if (ev && ev.data) receive(ev.data); };
+let hubBackoff = 2500;
+function connect(slot = 0) {
+  if (WSRelay.ready) { setSocStatus('● Connected (Live Global)', '#5be36f'); try { WSRelay.send({ t: 'g_hi', me: card() }); } catch (_) { } return; }
+  if (WSRelay._url() && !WSRelay.failed) { setTimeout(() => { if (!WSRelay.ready) connect(slot); }, 1800); return; }
+  waitForPeer(ok => {
+    if (!ok) { setSocStatus('● Local tabs only (PeerJS offline)', '#ffd25a'); return; }
+    const gen = ++_hubGen; _hubSlot = slot % GLOBAL_SLOTS.length; _hubAlive = false;
+    if (hub) { try { hub.destroy(); } catch (_) { } hub = null; }
+    up = null; conns.clear();
+    const ID = GLOBAL_SLOTS[_hubSlot];
+    setSocStatus('● Connecting Global #' + (_hubSlot + 1) + '…', '#ffd25a');
+    const host = new Peer(ID, PEER_OPTS(0));
+    const again = (nextSlot = (_hubSlot + 1) % GLOBAL_SLOTS.length, quick = false) => {
+      if (gen !== _hubGen) return;
+      try { host.destroy(); } catch (_) { }
+      if (hub && hub !== host) { try { hub.destroy(); } catch (_) { } }
+      hub = null; up = null; conns.clear(); _hubAlive = false;
+      const delay = quick ? 250 : Math.min(25000, Math.round(hubBackoff));
+      if (!quick) hubBackoff = Math.min(25000, Math.round(hubBackoff * 1.4));
+      setSocStatus('● Reconnecting…', '#ffd25a');
+      setTimeout(() => { if (gen === _hubGen) connect(nextSlot); }, delay + Math.random() * 600);
+    };
+    hub = host;
+    host.on('open', () => {
+      if (gen !== _hubGen) { try { host.destroy(); } catch (_) { } return; }
+      hubBackoff = 2500; _hubAlive = true;
+      setSocStatus('● Connected · Hub #' + (_hubSlot + 1) + ' (Host)', '#5be36f');
+      host.on('connection', c => {
+        conns.add(c);
+        c.on('open', () => {
+          try { c.send({ t: 'gh_ok', hist: _gHist.slice(-30), roster: [...online.values()].filter(p => Date.now() - p.t < 45000) }); } catch (_) { }
+        });
+        c.on('data', m => {
+          if (m && m.t === 'gh_ping') { try { c.send({ t: 'gh_ok', hist: _gHist.slice(-30), roster: [...online.values()].filter(p => Date.now() - p.t < 45000) }); } catch (_) { } return; }
+          for (const o of conns) if (o !== c && o.open) { try { o.send(m); } catch (_) { } }
+          receive(m);
+        });
+        c.on('close', () => conns.delete(c));
+        c.on('error', () => conns.delete(c));
+      });
+      host.on('disconnected', () => { if (gen === _hubGen && !host.destroyed) setTimeout(() => { if (gen === _hubGen && !host.destroyed && host.disconnected) { try { host.reconnect(); } catch (_) { } } }, 1800); });
+      _flushGQueue();
+      send({ t: 'hi', me: card() });
+    });
+    host.on('error', e => {
+      if (gen !== _hubGen) return;
+      if (e.type !== 'unavailable-id') return again(_hubSlot);
+      try { host.destroy(); } catch (_) { }
+      const me = hub = new Peer(PEER_OPTS(0));
+      let ack = false;
+      const deadTo = setTimeout(() => { if (gen === _hubGen && !ack) again((_hubSlot + 1) % GLOBAL_SLOTS.length, true); }, 3800);
+      me.on('open', () => {
+        if (gen !== _hubGen) { try { me.destroy(); } catch (_) { } return; }
+        const conn = up = me.connect(ID, { serialization: 'json', reliable: true });
+        conn.on('open', () => {
+          if (gen !== _hubGen) return;
+          ack = true; clearTimeout(deadTo); hubBackoff = 2500; _hubAlive = true;
+          setSocStatus('● Connected · Hub #' + (_hubSlot + 1), '#5be36f');
+          try { conn.send({ t: 'gh_ping' }); } catch (_) { }
+          try { conn.send({ t: 'hi', me: card() }); } catch (_) { }
+          _flushGQueue();
+        });
+        conn.on('data', m => { if (m && m.t === 'gh_ok') { ack = true; clearTimeout(deadTo); } receive(m); });
+        conn.on('close', () => { if (gen === _hubGen && up === conn) { clearTimeout(deadTo); again(_hubSlot, true); } });
+        conn.on('error', () => { if (gen === _hubGen && !ack) { clearTimeout(deadTo); again((_hubSlot + 1) % GLOBAL_SLOTS.length, true); } });
+      });
+      me.on('error', () => { clearTimeout(deadTo); again((_hubSlot + 1) % GLOBAL_SLOTS.length, true); });
+    });
   });
 }
 function getGlobalOnline() {
@@ -8516,8 +8904,14 @@ for (const o of scene.children) if (o.material && o.geometry && Math.abs(o.rotat
 $('socIn').addEventListener('keydown', e => { e.stopPropagation(); if (e.key !== 'Enter') return; const x = e.target.value.trim(); e.target.value = ''; if (x && !ccCmd(x)) send({ t: 'c', me: card(), x }); });
 btn.onclick = () => { panel.classList.toggle('hidden'); draw(); }; $('socX').onclick = () => panel.classList.add('hidden');
 setInterval(loadRole, 500);
-setInterval(() => { loadRole(); if (G.me) { G.me.tag = window.ccRole; G.me.clan = Profiles.cur.clan; } if (up ? up.open : hub && hub.open) send({ t: 'hi', me: card() }); btn.style.display = G.mode === 'menu' || G.paused ? '' : 'none'; }, 5000);
-loadRole(); connect();
+setInterval(() => { loadRole(); if (G.me) { G.me.tag = window.ccRole; G.me.clan = Profiles.cur.clan; } if (WSRelay.ready) WSRelay.send({ t: 'g_hi', me: card() }); else if (up ? up.open : hub && hub.open) send({ t: 'hi', me: card() }); btn.style.display = G.mode === 'menu' || G.paused ? '' : 'none'; }, 5000);
+loadRole();
+if (WSRelay._url()) {
+  WSRelay.init();
+  setTimeout(() => { if (!WSRelay.ready && WSRelay.failed) connect(); }, 2500);
+} else {
+  connect();
+}
 
 const duel = document.createElement('button'); duel.className = 'btn big'; duel.textContent = '1v1 A PLAYER (host duel room)';
 duel.onclick = () => { Settings.gmode = 'duel'; saveSettings(); $('btnHost').click(); }; $('btnHost').after(duel);
@@ -8539,7 +8933,390 @@ if (!_welSeen) {
   document.body.appendChild(wel);
   wel.querySelector('button').onclick = () => { try { localStorage.setItem('cc_welcome_seen', '1'); sessionStorage.setItem('cc_welcome_seen', '1'); } catch (_) { } wel.remove(); };
 }
-window.__game = { dealHit, openAdmin, G_adm: () => G_adm, isAdmin, AURAS, KILLFX, SOUNDPACKS, unsummonBoss, startCine, Backups, showLogin, G_env, combatants, MOVESETS, spawnBoss, startMeteor, hostSpawnPickup, setEnv, pickups, onChat, saveKOCard, randomOpenSpot, lmb: () => { buf.m1 = 0.3; }, G, Net, Profiles, camCtl, Settings, DIFF, dealHit, Presence, stat, breakBlock, blocks: () => blocks, startGame, backToMenu, openDomain, canOpenDomain, domains: () => G.domains, setWorldEvent, DOMAIN, endDomain, startClash, updateDomains, updateClash, punchBarrier, clashMash, gt: () => gameTime, forceTrain: (x) => { if (train) { train.active = true; train.dir = 1; train.x = x; train.horn = true; } }, updateTrain, becomeJuggernaut, clearJuggernaut, randomMoveset, abSlot, checkMastery, canFreeCam, Settings, techRoll, attackClash, simFighter, pickNextMs, swapCharacterLive, useAbility, ABIL, AWK_ABIL, pickableMs, spawnBoss, unsummonBoss, BOSSES, startTournament, tourneyHostTick, tourneyOnDeath, tourneyActive: () => tourneyActive(), cancelTournament, tourney: () => G.tourney, setLoadout: (lo) => { activeLoadout = lo; selectedMs = lo ? lo.base : selectedMs; }, loadoutsUsable, saveLoadout, renderCards, emptyIntent: () => ({ move: V(), jump:false, dash:false, m1:false, block:false, ability:-1, awaken:false, domain:false }) };
+/* ======================= MINECRAFT-STYLE PIXEL SKIN STUDIO ======================= */
+const SKIN_FACES = ['front', 'back', 'left', 'right', 'top', 'bottom'];
+const SKIN_PARTS = {
+  head:  { w: 8, h: 8, label: 'Head' },
+  torso: { w: 8, h: 8, label: 'Torso' },
+  arm:   { w: 4, h: 8, label: 'Arms' },
+  leg:   { w: 4, h: 8, label: 'Legs' }
+};
+const SKIN_SWATCHES = ['#f1c9a5','#d8a884','#8d5524','#4a2c18','#1a1a22','#f4f6fb','#ff3b5c','#ff7b1a','#ffd34a','#3eff8a','#38b6ff','#2563eb','#7b2cff','#ff62c4','#4b5563','#0b0d14'];
+function _mkBlankFace(w, h, col) { return Array.from({ length: w * h }, () => col); }
+function _mkSkinObj(base = {}) {
+  const b = {
+    head: base.head || '#f1c9a5',
+    hair: base.hair || '#3a2618',
+    eye: base.eye || '#1e293b',
+    shirt: base.shirt || '#2563eb',
+    sleeve: base.sleeve || base.shirt || '#2563eb',
+    pants: base.pants || '#1f2937',
+    shoe: base.shoe || '#0f172a',
+    accent: base.accent || '#38b6ff'
+  };
+  const s = {};
+  for (const [pk, dim] of Object.entries(SKIN_PARTS)) {
+    s[pk] = {};
+    for (const f of SKIN_FACES) s[pk][f] = _mkBlankFace(dim.w, dim.h, pk === 'head' ? b.head : pk === 'torso' ? b.shirt : pk === 'arm' ? b.sleeve : b.pants);
+  }
+  const px = (pk, f, x, y, c) => { const d = SKIN_PARTS[pk]; if (x >= 0 && y >= 0 && x < d.w && y < d.h) s[pk][f][y * d.w + x] = c; };
+  // Hair cap
+  for (let x = 0; x < 8; x++) {
+    s.head.top.fill(b.hair);
+    s.head.back.fill(b.hair);
+    for (let y = 0; y < 2; y++) { px('head', 'front', x, y, b.hair); px('head', 'left', x, y, b.hair); px('head', 'right', x, y, b.hair); }
+    for (let y = 2; y < 4; y++) { px('head', 'left', x, y, x < 5 ? b.hair : b.head); px('head', 'right', x, y, x > 2 ? b.hair : b.head); }
+  }
+  px('head', 'front', 0, 2, b.hair); px('head', 'front', 7, 2, b.hair);
+  // Crisp Minecraft eyes + mouth
+  px('head', 'front', 1, 4, '#ffffff'); px('head', 'front', 2, 4, b.eye);
+  px('head', 'front', 5, 4, b.eye); px('head', 'front', 6, 4, '#ffffff');
+  px('head', 'front', 3, 6, '#9c6244'); px('head', 'front', 4, 6, '#9c6244');
+  // Torso collar / stripe accent
+  for (let x = 2; x < 6; x++) px('torso', 'front', x, 0, b.head);
+  for (let x = 0; x < 8; x++) px('torso', 'front', x, 7, b.accent);
+  // Arm skin hands
+  for (const f of SKIN_FACES) for (let y = 5; y < 8; y++) for (let x = 0; x < 4; x++) px('arm', f, x, y, b.head);
+  for (let x = 0; x < 4; x++) for (let y = 0; y < 4; y++) px('arm', 'bottom', x, y, b.head);
+  // Leg shoes
+  for (const f of SKIN_FACES) for (let y = 6; y < 8; y++) for (let x = 0; x < 4; x++) px('leg', f, x, y, b.shoe);
+  for (let x = 0; x < 4; x++) for (let y = 0; y < 4; y++) px('leg', 'bottom', x, y, b.shoe);
+  return s;
+}
+function _buildSkinPreset(id) {
+  if (id === 'sorcerer') {
+    const s = _mkSkinObj({ head: '#f3d2b8', hair: '#151822', eye: '#38b6ff', shirt: '#1a2033', sleeve: '#1a2033', pants: '#111521', shoe: '#0a0b10', accent: '#ffd34a' });
+    for (let x = 0; x < 8; x++) { s.head.front[2 * 8 + x] = '#0c0d14'; s.head.left[2 * 8 + x] = '#0c0d14'; s.head.right[2 * 8 + x] = '#0c0d14'; s.head.back[2 * 8 + x] = '#0c0d14'; }
+    for (let y = 1; y < 7; y++) { s.torso.front[y * 8 + 3] = '#ffd34a'; s.torso.front[y * 8 + 4] = '#ffd34a'; }
+    return s;
+  }
+  if (id === 'ninja') {
+    const s = _mkSkinObj({ head: '#eab892', hair: '#0c0c12', eye: '#ff3b5c', shirt: '#15151f', sleeve: '#15151f', pants: '#0f1018', shoe: '#0a0a0f', accent: '#d9102e' });
+    for (let x = 0; x < 8; x++) {
+      s.head.front[2 * 8 + x] = '#d9102e'; s.head.left[2 * 8 + x] = '#d9102e'; s.head.right[2 * 8 + x] = '#d9102e'; s.head.back[2 * 8 + x] = '#d9102e';
+      for (let y = 5; y < 8; y++) s.head.front[y * 8 + x] = '#15151f';
+    }
+    for (let x = 0; x < 8; x++) { s.torso.front[x * 8 + x] = '#d9102e'; s.torso.back[x * 8 + (7 - x)] = '#d9102e'; }
+    return s;
+  }
+  if (id === 'knight') {
+    const s = _mkSkinObj({ head: '#4b5563', hair: '#1f2937', eye: '#ffd34a', shirt: '#64748b', sleeve: '#475569', pants: '#334155', shoe: '#1e293b', accent: '#ffd34a' });
+    for (let x = 2; x < 6; x++) s.head.front[4 * 8 + x] = '#0b0d14';
+    s.head.front[4 * 8 + 2] = '#ffd34a'; s.head.front[4 * 8 + 5] = '#ffd34a';
+    for (let y = 0; y < 8; y++) { s.torso.front[y * 8 + 3] = '#ffd34a'; s.torso.front[y * 8 + 4] = '#ffd34a'; }
+    return s;
+  }
+  if (id === 'neon') {
+    const s = _mkSkinObj({ head: '#f1c9a5', hair: '#7b2cff', eye: '#3eff8a', shirt: '#0e1120', sleeve: '#151a30', pants: '#090b14', shoe: '#38b6ff', accent: '#ff3df0' });
+    for (let x = 0; x < 8; x++) { s.torso.front[3 * 8 + x] = '#38b6ff'; s.torso.front[4 * 8 + x] = '#ff3df0'; s.torso.back[3 * 8 + x] = '#38b6ff'; s.torso.back[4 * 8 + x] = '#ff3df0'; }
+    return s;
+  }
+  return _mkSkinObj({ head: '#f1c9a5', hair: '#4a2f1a', eye: '#2563eb', shirt: '#00a3c4', sleeve: '#00a3c4', pants: '#3b4cca', shoe: '#555555', accent: '#2b3990' });
+}
+function encodeSkin(s) {
+  const pal = [], idx = new Map();
+  const out = [];
+  for (const pk of ['head', 'torso', 'arm', 'leg']) {
+    for (const f of SKIN_FACES) {
+      const arr = s[pk][f];
+      for (let i = 0; i < arr.length; i++) {
+        const c = String(arr[i] || '#f1c9a5').toLowerCase();
+        if (!idx.has(c)) { idx.set(c, pal.length); pal.push(c.slice(1)); }
+        out.push(idx.get(c).toString(36));
+      }
+    }
+  }
+  // RLE-ish pair not needed for max 96 chars? Keep simple pal + flat hex index string (1024 chars total max, well under 4KB)
+  return pal.join(',') + '|' + out.join('');
+}
+function decodeSkin(str) {
+  try {
+    const [pStr, dStr] = String(str).split('|');
+    if (!pStr || !dStr) return null;
+    const pal = pStr.split(',').map(h => '#' + h);
+    let pos = 0;
+    const s = {};
+    for (const pk of ['head', 'torso', 'arm', 'leg']) {
+      const { w, h } = SKIN_PARTS[pk]; s[pk] = {};
+      for (const f of SKIN_FACES) {
+        const len = w * h, a = new Array(len);
+        for (let i = 0; i < len; i++) {
+          const ch = dStr[pos++];
+          a[i] = pal[parseInt(ch || '0', 36)] || pal[0] || '#f1c9a5';
+        }
+        s[pk][f] = a;
+      }
+    }
+    return s;
+  } catch (_) { return null; }
+}
+function _loadSkinStore() {
+  const key = 'cc_skins_' + Profiles.cur.name;
+  try {
+    const raw = JSON.parse(localStorage.getItem(key) || 'null');
+    if (raw && Array.isArray(raw.slots) && raw.slots.length === 3) return raw;
+  } catch (_) { }
+  return {
+    on: false, keepAcc: false, active: 0,
+    slots: [encodeSkin(_buildSkinPreset('steve')), encodeSkin(_buildSkinPreset('sorcerer')), encodeSkin(_buildSkinPreset('ninja'))]
+  };
+}
+let _skinCacheName = '', _skinStore = null;
+function skinStore() {
+  if (!_skinStore || _skinCacheName !== Profiles.cur.name) { _skinCacheName = Profiles.cur.name; _skinStore = _loadSkinStore(); }
+  return _skinStore;
+}
+function saveSkinStore() {
+  try { localStorage.setItem('cc_skins_' + Profiles.cur.name, JSON.stringify(skinStore())); } catch (_) { }
+  applyCosmeticsToMe();
+}
+function getActiveSkinPacket() {
+  const st = skinStore();
+  if (!st.on) return null;
+  const d = st.slots[st.active];
+  return d ? { d, k: !!st.keepAcc } : null;
+}
+function _mkFaceTex(pxArr, w, h) {
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const g = cv.getContext('2d');
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    g.fillStyle = pxArr[y * w + x] || '#f1c9a5';
+    g.fillRect(x, y, 1, 1);
+  }
+  const tx = new THREE.CanvasTexture(cv);
+  tx.magFilter = THREE.NearestFilter; tx.minFilter = THREE.NearestFilter;
+  tx.generateMipmaps = false; tx.colorSpace = THREE.SRGBColorSpace;
+  return tx;
+}
+function _mkBoxSkinMats(partData, w, h) {
+  // Three.js BoxGeometry material order: [+x right, -x left, +y top, -y bottom, +z front, -z back]
+  const order = ['right', 'left', 'top', 'bottom', 'front', 'back'];
+  return order.map(fn => new THREE.MeshStandardMaterial({ map: _mkFaceTex(partData[fn], w, h), roughness: 0.72, metalness: 0.04 }));
+}
+function _disposeSkinMats(mats) {
+  if (!Array.isArray(mats)) return;
+  for (const mt of mats) { if (mt.map) mt.map.dispose(); mt.dispose(); }
+}
+function applyPixelSkin(f) {
+  if (!f || !f.model || !f.model.skinParts) return;
+  const sp = f.model.skinParts;
+  const pkt = f.cos && f.cos.sk;
+  const key = pkt ? pkt.d + '|' + (pkt.k ? 1 : 0) : '';
+  if (f.model._skinKey === key) return;
+  // Dispose previous skin materials cleanly
+  if (f.model._skinMats) { f.model._skinMats.forEach(_disposeSkinMats); f.model._skinMats = null; }
+  f.model._skinKey = key;
+  if (!pkt) {
+    sp.head.material = sp.orig.head;
+    sp.torso.material = sp.orig.torso;
+    sp.armL.userData.sleeveMesh.visible = true; sp.armL.userData.handMesh.visible = true; sp.armL.userData.skinMesh.visible = false;
+    sp.armR.userData.sleeveMesh.visible = true; sp.armR.userData.handMesh.visible = true; sp.armR.userData.skinMesh.visible = false;
+    sp.legL.userData.mainMesh.material = sp.orig.leg; sp.legL.userData.shoeMesh.visible = true;
+    sp.legR.userData.mainMesh.material = sp.orig.leg; sp.legR.userData.shoeMesh.visible = true;
+    for (const o of sp.face) o.visible = true;
+    for (const o of sp.acc) o.visible = true;
+    return;
+  }
+  const s = decodeSkin(pkt.d); if (!s) return;
+  const hm = _mkBoxSkinMats(s.head, 8, 8);
+  const tm = _mkBoxSkinMats(s.torso, 8, 8);
+  const am = _mkBoxSkinMats(s.arm, 4, 8);
+  const lm = _mkBoxSkinMats(s.leg, 4, 8);
+  sp.head.material = hm;
+  sp.torso.material = tm;
+  sp.armL.userData.sleeveMesh.visible = false; sp.armL.userData.handMesh.visible = false; sp.armL.userData.skinMesh.visible = true; sp.armL.userData.skinMesh.material = am;
+  sp.armR.userData.sleeveMesh.visible = false; sp.armR.userData.handMesh.visible = false; sp.armR.userData.skinMesh.visible = true; sp.armR.userData.skinMesh.material = am;
+  sp.legL.userData.mainMesh.material = lm; sp.legL.userData.shoeMesh.visible = false;
+  sp.legR.userData.mainMesh.material = lm; sp.legR.userData.shoeMesh.visible = false;
+  for (const o of sp.face) o.visible = false;
+  for (const o of sp.acc) o.visible = !!pkt.k;
+  f.model._skinMats = [hm, tm, am, lm];
+}
+
+// Build interactive Pixel Skin Studio UI modal
+const skinModal = document.createElement('div');
+skinModal.id = 'skinModal';
+skinModal.className = 'modal hidden';
+skinModal.innerHTML =
+  '<div class="panel" style="max-width:920px;width:95vw;max-height:92vh;overflow:auto">' +
+  '<h1>🎨 Pixel Skin Studio <button class="btn small" id="skClose">Close</button></h1>' +
+  '<div style="font-size:12px;color:#9ab;margin-bottom:8px">Paint your Minecraft-style character pixel by pixel! <b>All character powers &amp; hitboxes stay 100% the same.</b></div>' +
+  '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px">' +
+  '<label style="font-size:12px;display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" id="skEnable"> <b>Use Custom Skin</b></label>' +
+  '<label style="font-size:12px;display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" id="skKeepAcc"> Keep Moveset Hair/Accessories</label>' +
+  '<span style="font-size:12px;margin-left:auto">Slot:</span><span id="skSlots" style="display:flex;gap:4px"></span>' +
+  '</div>' +
+  '<div style="display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start">' +
+  '<div style="flex:1;min-width:300px">' +
+  '<div id="skParts" style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px"></div>' +
+  '<div id="skFaces" style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px"></div>' +
+  '<div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap">' +
+  '<canvas id="skCanvas" width="256" height="256" style="background:#181b26;border:2px solid #444;border-radius:8px;cursor:crosshair;touch-action:none"></canvas>' +
+  '<div style="display:flex;flex-direction:column;gap:6px;min-width:140px">' +
+  '<div style="display:flex;align-items:center;gap:6px;font-size:12px">Color <input type="color" id="skColor" value="#38b6ff" style="width:42px;height:28px;cursor:pointer"></div>' +
+  '<div id="skPal" style="display:grid;grid-template-columns:repeat(4,28px);gap:4px"></div>' +
+  '<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px">' +
+  '<button class="btn small" id="skToolPen">✏️ Pen</button>' +
+  '<button class="btn small" id="skToolFill">🪣 Fill</button>' +
+  '<button class="btn small" id="skToolPick">🧪 Pick</button>' +
+  '<button class="btn small" id="skUndo">↩ Undo</button>' +
+  '</div>' +
+  '<label style="font-size:11px;display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" id="skMirX" checked> Mirror L/R while painting</label>' +
+  '<button class="btn small" id="skCopyAll">Copy face → all sides</button>' +
+  '<button class="btn small" id="skCopyBack">Copy front → back</button>' +
+  '</div></div>' +
+  '<div style="margin-top:10px;font-size:11px;color:#9ab">Templates: <span id="skPresets" style="display:inline-flex;gap:4px;flex-wrap:wrap;margin-left:4px"></span></div>' +
+  '</div>' +
+  '<div style="width:240px;text-align:center">' +
+  '<canvas id="skPrev3d" width="240" height="300" style="width:240px;height:300px;background:radial-gradient(circle at 50% 40%,#242a40,#0c0e16);border:1px solid #333;border-radius:10px;cursor:grab"></canvas>' +
+  '<div style="font-size:11px;color:#89a;margin-top:4px">Drag to spin your 3D avatar</div>' +
+  '</div></div></div>';
+document.body.appendChild(skinModal);
+
+let _skEdit = _buildSkinPreset('steve'), _skPart = 'head', _skFace = 'front', _skTool = 'pen', _skUndoStack = [];
+let _skRen = null, _skScene = null, _skCam = null, _skModel = null, _skYaw = 0.45, _skDrag = false, _skLastX = 0, _skRaf = 0;
+
+function _ensureSkPreview() {
+  if (_skRen) return;
+  const cv = $('skPrev3d');
+  _skRen = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+  _skRen.setSize(240, 300, false); _skRen.outputColorSpace = THREE.SRGBColorSpace;
+  _skScene = new THREE.Scene();
+  _skScene.add(new THREE.HemisphereLight(0xffffff, 0x334466, 1.4));
+  const dl = new THREE.DirectionalLight(0xffffff, 1.3); dl.position.set(3, 6, 5); _skScene.add(dl);
+  _skCam = new THREE.PerspectiveCamera(38, 240 / 300, 0.1, 40);
+  _skCam.position.set(0, 2.5, 7.6); _skCam.lookAt(0, 2.0, 0);
+  _skModel = buildModel('vessel');
+  _skScene.add(_skModel.g);
+  cv.onpointerdown = e => { _skDrag = true; _skLastX = e.clientX; };
+  addEventListener('pointerup', () => { _skDrag = false; });
+  cv.onpointermove = e => { if (_skDrag) { _skYaw += (e.clientX - _skLastX) * 0.02; _skLastX = e.clientX; } };
+}
+function _updateSkPreview3D() {
+  if (!_skModel) return;
+  const dummy = { model: _skModel, cos: { sk: { d: encodeSkin(_skEdit), k: !!skinStore().keepAcc } } };
+  applyPixelSkin(dummy);
+}
+function _skLoop() {
+  if (skinModal.classList.contains('hidden')) { _skRaf = 0; return; }
+  if (!_skDrag) _skYaw += 0.012;
+  if (_skModel) _skModel.g.rotation.y = _skYaw;
+  if (_skRen && _skScene && _skCam) _skRen.render(_skScene, _skCam);
+  _skRaf = requestAnimationFrame(_skLoop);
+}
+function _drawSkGrid() {
+  const cv = $('skCanvas'), g = cv.getContext('2d'), dim = SKIN_PARTS[_skPart], arr = _skEdit[_skPart][_skFace];
+  const cw = cv.width / dim.w, ch = cv.height / dim.h;
+  g.clearRect(0, 0, cv.width, cv.height);
+  for (let y = 0; y < dim.h; y++) for (let x = 0; x < dim.w; x++) {
+    g.fillStyle = arr[y * dim.w + x] || '#f1c9a5';
+    g.fillRect(x * cw, y * ch, cw, ch);
+    g.strokeStyle = 'rgba(255,255,255,0.12)'; g.strokeRect(x * cw, y * ch, cw, ch);
+  }
+}
+function _commitSkinEdit() {
+  const st = skinStore();
+  st.slots[st.active] = encodeSkin(_skEdit);
+  saveSkinStore();
+  _updateSkPreview3D();
+}
+function _paintAt(clientX, clientY) {
+  const cv = $('skCanvas'), rect = cv.getBoundingClientRect(), dim = SKIN_PARTS[_skPart];
+  const x = Math.floor((clientX - rect.left) / rect.width * dim.w);
+  const y = Math.floor((clientY - rect.top) / rect.height * dim.h);
+  if (x < 0 || y < 0 || x >= dim.w || y >= dim.h) return;
+  const arr = _skEdit[_skPart][_skFace], col = $('skColor').value;
+  if (_skTool === 'pick') { $('skColor').value = arr[y * dim.w + x]; _skTool = 'pen'; _refreshSkTools(); return; }
+  if (_skTool === 'fill') {
+    const tgt = arr[y * dim.w + x]; if (tgt === col) return;
+    _skUndoStack.push(encodeSkin(_skEdit)); if (_skUndoStack.length > 25) _skUndoStack.shift();
+    const stk = [[x, y]], seen = new Set();
+    while (stk.length) {
+      const [cx, cy] = stk.pop(), k = cx + ',' + cy;
+      if (cx < 0 || cy < 0 || cx >= dim.w || cy >= dim.h || seen.has(k) || arr[cy * dim.w + cx] !== tgt) continue;
+      seen.add(k); arr[cy * dim.w + cx] = col;
+      stk.push([cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]);
+    }
+  } else {
+    arr[y * dim.w + x] = col;
+    if ($('skMirX').checked) arr[y * dim.w + (dim.w - 1 - x)] = col;
+  }
+  _drawSkGrid(); _commitSkinEdit();
+}
+function _refreshSkTools() {
+  $('skToolPen').classList.toggle('green', _skTool === 'pen');
+  $('skToolFill').classList.toggle('green', _skTool === 'fill');
+  $('skToolPick').classList.toggle('green', _skTool === 'pick');
+}
+function _renderSkinUI() {
+  const st = skinStore();
+  $('skEnable').checked = !!st.on;
+  $('skKeepAcc').checked = !!st.keepAcc;
+  $('skSlots').textContent = '';
+  for (let i = 0; i < 3; i++) {
+    const b = document.createElement('button'); b.className = 'btn small' + (st.active === i ? ' green' : ''); b.textContent = '#' + (i + 1);
+    b.onclick = () => { st.active = i; saveSkinStore(); _skEdit = decodeSkin(st.slots[i]) || _buildSkinPreset('steve'); _renderSkinUI(); };
+    $('skSlots').appendChild(b);
+  }
+  $('skParts').textContent = '';
+  for (const [pk, d] of Object.entries(SKIN_PARTS)) {
+    const b = document.createElement('button'); b.className = 'btn small' + (_skPart === pk ? ' blue' : ''); b.textContent = d.label + ' (' + d.w + '×' + d.h + ')';
+    b.onclick = () => { _skPart = pk; _renderSkinUI(); };
+    $('skParts').appendChild(b);
+  }
+  $('skFaces').textContent = '';
+  for (const fn of SKIN_FACES) {
+    const b = document.createElement('button'); b.className = 'btn small' + (_skFace === fn ? ' green' : ''); b.textContent = fn.toUpperCase();
+    b.onclick = () => { _skFace = fn; _renderSkinUI(); };
+    $('skFaces').appendChild(b);
+  }
+  _refreshSkTools(); _drawSkGrid(); _updateSkPreview3D();
+}
+function openSkins() {
+  const st = skinStore();
+  _skEdit = decodeSkin(st.slots[st.active]) || _buildSkinPreset('steve');
+  skinModal.classList.remove('hidden');
+  _ensureSkPreview();
+  _renderSkinUI();
+  if (!_skRaf) _skLoop();
+}
+window.openSkins = openSkins;
+window.applyPixelSkin = applyPixelSkin;
+window.getActiveSkinPacket = getActiveSkinPacket;
+window.encodeSkin = encodeSkin;
+window.decodeSkin = decodeSkin;
+
+$('skClose').onclick = () => skinModal.classList.add('hidden');
+$('skEnable').onchange = () => { skinStore().on = $('skEnable').checked; saveSkinStore(); _updateSkPreview3D(); };
+$('skKeepAcc').onchange = () => { skinStore().keepAcc = $('skKeepAcc').checked; saveSkinStore(); _updateSkPreview3D(); };
+$('skToolPen').onclick = () => { _skTool = 'pen'; _refreshSkTools(); };
+$('skToolFill').onclick = () => { _skTool = 'fill'; _refreshSkTools(); };
+$('skToolPick').onclick = () => { _skTool = 'pick'; _refreshSkTools(); };
+$('skUndo').onclick = () => { const prev = _skUndoStack.pop(); if (prev) { _skEdit = decodeSkin(prev) || _skEdit; _drawSkGrid(); _commitSkinEdit(); } };
+$('skCopyAll').onclick = () => { _skUndoStack.push(encodeSkin(_skEdit)); const src = _skEdit[_skPart][_skFace].slice(); for (const fn of SKIN_FACES) _skEdit[_skPart][fn] = src.slice(); _drawSkGrid(); _commitSkinEdit(); };
+$('skCopyBack').onclick = () => { _skUndoStack.push(encodeSkin(_skEdit)); _skEdit[_skPart].back = _skEdit[_skPart].front.slice(); _drawSkGrid(); _commitSkinEdit(); };
+for (const c of SKIN_SWATCHES) {
+  const sw = document.createElement('button'); sw.style.cssText = 'width:28px;height:24px;border-radius:5px;border:1px solid #fff3;background:' + c + ';cursor:pointer';
+  sw.onclick = () => { $('skColor').value = c; _skTool = 'pen'; _refreshSkTools(); };
+  $('skPal').appendChild(sw);
+}
+for (const [id, lbl] of [['steve', 'Steve'], ['sorcerer', 'Sorcerer'], ['ninja', 'Ninja'], ['knight', 'Knight'], ['neon', 'Neon']]) {
+  const pb = document.createElement('button'); pb.className = 'btn small'; pb.textContent = lbl;
+  pb.onclick = () => { _skUndoStack.push(encodeSkin(_skEdit)); _skEdit = _buildSkinPreset(id); skinStore().on = true; $('skEnable').checked = true; _drawSkGrid(); _commitSkinEdit(); };
+  $('skPresets').appendChild(pb);
+}
+let _skPainting = false;
+$('skCanvas').onpointerdown = e => { _skUndoStack.push(encodeSkin(_skEdit)); if (_skUndoStack.length > 25) _skUndoStack.shift(); _skPainting = true; _paintAt(e.clientX, e.clientY); };
+$('skCanvas').onpointermove = e => { if (_skPainting && _skTool === 'pen') _paintAt(e.clientX, e.clientY); };
+addEventListener('pointerup', () => { _skPainting = false; });
+
+for (const after of ['btnShop', 'btnPauseSettings']) {
+  const b = document.createElement('button'); b.className = 'btn'; b.textContent = '🎨 Skins';
+  b.onclick = () => openSkins();
+  $(after).after(b);
+}
+
+window.__game = { WSRelay, openSkins, applyPixelSkin, getActiveSkinPacket, encodeSkin, decodeSkin, sendGlobalMsg: window.sendGlobalMsg, openGlobalChat: window.openGlobalChat, dealHit, openAdmin, G_adm: () => G_adm, isAdmin, AURAS, KILLFX, SOUNDPACKS, unsummonBoss, startCine, Backups, showLogin, G_env, combatants, MOVESETS, spawnBoss, startMeteor, hostSpawnPickup, setEnv, pickups, onChat, saveKOCard, randomOpenSpot, lmb: () => { buf.m1 = 0.3; }, G, Net, Profiles, camCtl, Settings, DIFF, dealHit, Presence, stat, breakBlock, blocks: () => blocks, startGame, backToMenu, openDomain, canOpenDomain, domains: () => G.domains, setWorldEvent, DOMAIN, endDomain, startClash, updateDomains, updateClash, punchBarrier, clashMash, gt: () => gameTime, forceTrain: (x) => { if (train) { train.active = true; train.dir = 1; train.x = x; train.horn = true; } }, updateTrain, becomeJuggernaut, clearJuggernaut, randomMoveset, abSlot, checkMastery, canFreeCam, Settings, techRoll, attackClash, simFighter, pickNextMs, swapCharacterLive, useAbility, ABIL, AWK_ABIL, pickableMs, spawnBoss, unsummonBoss, BOSSES, startTournament, tourneyHostTick, tourneyOnDeath, tourneyActive: () => tourneyActive(), cancelTournament, tourney: () => G.tourney, setLoadout: (lo) => { activeLoadout = lo; selectedMs = lo ? lo.base : selectedMs; }, loadoutsUsable, saveLoadout, renderCards, emptyIntent: () => ({ move: V(), jump:false, dash:false, m1:false, block:false, ability:-1, awaken:false, domain:false }) };
 </script>
 </body>
 </html>
