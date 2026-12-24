@@ -2455,102 +2455,360 @@ function removeFighter(id) { const f = G.fighters.get(id); if (!f) return; stopE
 
 /* ---------- Animation / Poses ---------- */
 function env(t, a, b, rel = 0.15) { if (t < a) return t / a; if (t < b) return 1; return Math.max(0, 1 - (t - b) / rel); }
+function easeOutCubic(x) { const t = clamp(x, 0, 1); return 1 - Math.pow(1 - t, 3); }
+function easeInOutSine(x) { const t = clamp(x, 0, 1); return -(Math.cos(Math.PI * t) - 1) / 2; }
+function easeInOutCubic(x) { const t = clamp(x, 0, 1); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
 function resetPose(f) {
   const m = f && f.model; if (!m) return;
-  m.body.position.set(0, 1.4, 0); m.body.rotation.set(0, 0, 0);
-  m.head.position.set(0, 1.4, 0); m.head.rotation.set(0, 0, 0);
-  m.armL.position.set(-0.95, 1.3, 0); m.armL.rotation.set(0, 0, 0.14); m.armL.visible = true;
-  m.armR.position.set(0.95, 1.3, 0); m.armR.rotation.set(0, 0, -0.14); m.armR.visible = true;
-  m.legL.position.set(-0.33, 1.4, 0); m.legL.rotation.set(0, 0, 0);
-  m.legR.position.set(0.33, 1.4, 0); m.legR.rotation.set(0, 0, 0);
-  m.rig.position.set(0, 0, 0); m.rig.rotation.set(0, 0, 0);
+  m.body.position.set(0, 1.4, 0); m.body.rotation.set(0, 0, 0); m.body.scale.set(1, 1, 1);
+  m.head.position.set(0, 1.4, 0); m.head.rotation.set(0, 0, 0); m.head.scale.set(1, 1, 1);
+  m.armL.position.set(-0.95, 1.3, 0); m.armL.rotation.set(0, 0, -0.06); m.armL.scale.set(1, 1, 1); m.armL.visible = true;
+  m.armR.position.set(0.95, 1.3, 0); m.armR.rotation.set(0, 0, 0.06); m.armR.scale.set(1, 1, 1); m.armR.visible = true;
+  m.legL.position.set(-0.33, 1.4, 0); m.legL.rotation.set(0, 0, 0); m.legL.scale.set(1, 1, 1);
+  m.legR.position.set(0.33, 1.4, 0); m.legR.rotation.set(0, 0, 0); m.legR.scale.set(1, 1, 1);
+  m.rig.position.set(0, 0, 0); m.rig.rotation.set(0, 0, 0); m.rig.scale.set(1, 1, 1);
 }
 function poseTarget(f) {
   const t = f.animT, isEmote = !!(f.action && f.action.emote);
-  const P = { bx: 0, by: 0, bz: 0, hx: 0, hy: 0, hz: 0, la: [0, 0, 0.14], ra: [0, 0, -0.14], ll: 0, rl: 0, rigX: 0, rigY: 0, rigZ: 0 };
+  // Note: Character faces +Z. armL is at x=-0.95 (so rotation.z < 0 spreads OUTWARD away from torso).
+  // armR is at x=+0.95 (so rotation.z > 0 spreads OUTWARD away from torso).
+  // Negative rotation.x swings arms/legs FORWARD (+Z) and tilts head UP. Positive body.rotation.x leans FORWARD.
+  const P = {
+    bx: 0, by: 0, bz: 0,
+    hx: 0, hy: 0, hz: 0,
+    la: [0, 0, -0.06], ra: [0, 0, 0.06],
+    ll: 0, rl: 0, llZ: 0, rlZ: 0,
+    laPos: null, raPos: null, llPos: null, rlPos: null,
+    rigX: 0, rigY: 0, rigZ: 0, rigPZ: 0
+  };
   switch (f.anim) {
-    case 'idle': { const s = Math.sin(performance.now() / 450 + f.pos.x); P.la = [0.06 + s * 0.04, 0, 0.12]; P.ra = [0.06 - s * 0.04, 0, -0.12]; P.hx = s * 0.03; break; }
-    case 'run': { const s = Math.sin(t * 12); P.ll = s * 0.95; P.rl = -s * 0.95; P.la = [-s * 0.85, 0, 0.1]; P.ra = [s * 0.85, 0, -0.1]; P.bx = 0.16; break; }
-    case 'air': P.ll = -0.6; P.rl = 0.3; P.la = [-0.5, 0, 0.6]; P.ra = [-0.5, 0, -0.6]; break;
-    case 'm1_1': { const k = env(t, 0.07, 0.2); P.ra = [-1.6 * k, 0, -0.05]; P.la = [-0.6, 0, 0.35]; P.by = -0.4 * k; P.bx = 0.12; P.ll = -0.3; P.rl = 0.25; break; }
-    case 'm1_2': { const k = env(t, 0.07, 0.2); P.la = [-1.6 * k, 0, 0.05]; P.ra = [-0.6, 0, -0.35]; P.by = 0.4 * k; P.bx = 0.12; P.ll = 0.25; P.rl = -0.3; break; }
-    case 'm1_3': { const k = env(t, 0.08, 0.2); P.ra = [-1.5, 0, -1.2 + 1.1 * k]; P.la = [-0.5, 0, 0.3]; P.by = 0.5 - 1.3 * k; P.bx = 0.15; break; }
-    case 'm1_4': { const k = env(t, 0.12, 0.3); P.rl = -1.65 * k; P.ll = 0.2 * k; P.bx = -0.35 * k; P.la = [-0.4, 0, 0.9]; P.ra = [-0.4, 0, -0.9]; P.by = -0.3 * k; break; }
-    case 'block': P.la = [-1.35, 0, 0.62]; P.ra = [-1.35, 0, -0.62]; P.bx = 0.18; P.ll = -0.25; P.rl = 0.2; P.hx = 0.15; break;
-    case 'hurt': { const k = Math.max(0, 1 - t / 0.45); P.bx = -0.45 * k; P.la = [-0.5 * k, 0, 0.7 * k]; P.ra = [-0.5 * k, 0, -0.7 * k]; P.hx = -0.4 * k; break; }
-    case 'knock': P.rigX = -clamp(t * 5, 0, 1.25); P.la = [-2.2, 0, 0.6]; P.ra = [-2.2, 0, -0.6]; P.ll = -0.5; P.rl = 0.3; P.rigY = 0.3 * clamp(t * 5, 0, 1); break;
-    case 'guardbreak': { const s = Math.sin(t * 14); P.bx = -0.35; P.la = [-2.4 + s * 0.4, 0, 0.6]; P.ra = [-2.4 - s * 0.4, 0, -0.6]; P.hx = -0.4; P.bz = s * 0.15; break; }
-    case 'dead': P.rigX = -1.5708; P.rigY = 0.35; P.la = [-2.8, 0, 0.3]; P.ra = [-2.8, 0, -0.3]; break;
-    case 'dash': P.bx = 0.65; P.la = [0.95, 0, 0.35]; P.ra = [0.95, 0, -0.35]; P.ll = 0.5; P.rl = -0.7; break;
-    case 'dashL': P.bz = 0.42; P.bx = 0.2; P.la = [0.3, 0, 0.9]; P.ra = [0.3, 0, -0.2]; P.ll = -0.3; P.rl = 0.4; break;
-    case 'dashR': P.bz = -0.42; P.bx = 0.2; P.la = [0.3, 0, 0.2]; P.ra = [0.3, 0, -0.9]; P.ll = 0.4; P.rl = -0.3; break;
-    case 'dashB': P.bx = -0.45; P.la = [-0.9, 0, 0.4]; P.ra = [-0.9, 0, -0.4]; P.ll = -0.6; P.rl = 0.3; break;
-    case 'uppercut': { const k = env(t, 0.13, 0.3); P.ra = [-1.2 - 1.7 * k, 0, -0.1]; P.la = [-0.4, 0, 0.4]; P.bx = 0.2 - 0.45 * k; P.ll = -0.5 * k; P.hx = -0.3 * k; break; }
-    case 'charge': P.ra = [0.9, 0, -0.25]; P.la = [-1.25, 0, 0.45]; P.bx = 0.25; P.by = 0.45; P.ll = -0.4; P.rl = 0.4; break;
-    case 'lunge': P.ra = [-1.65, 0, 0]; P.la = [0.7, 0, 0.25]; P.bx = 0.5; P.by = -0.2; P.ll = -0.7; P.rl = 0.8; break;
-    case 'leap': P.ra = [-2.85, 0, -0.25]; P.la = [-2.85, 0, 0.25]; P.ll = -0.9; P.rl = -0.3; P.bx = -0.15; break;
-    case 'slam': P.ra = [-0.5, 0, -0.1]; P.la = [-0.5, 0, 0.1]; P.bx = 0.75; P.ll = -0.8; P.rl = 0.5; break;
-    case 'beam': P.ra = [-1.57, 0, 0.05]; P.la = [-1.45, 0, 0.55]; P.by = 0.25; P.ll = -0.35; P.rl = 0.35; break;
-    case 'point': P.ra = [-1.55, 0, 0.08]; P.la = [0.15, 0, 0.18]; P.by = 0.2; break;
-    case 'flurry': { const s = Math.sin(t * 46); P.ra = [s > 0 ? -1.65 : -0.5, 0, -0.05]; P.la = [s < 0 ? -1.65 : -0.5, 0, 0.05]; P.by = s * 0.25; P.bx = 0.22; P.ll = -0.3; P.rl = 0.3; break; }
-    case 'counter': P.la = [-0.95, 0, 0.95]; P.ra = [-1.65, 0, -0.15]; P.ll = -0.45; P.rl = 0.45; P.bx = 0.1; P.by = 0.3; P.hx = 0.1; break;
-    case 'kickc': P.by = t * 22; P.rl = -1.7; P.bx = -0.3; P.la = [0, 0, 1.2]; P.ra = [0, 0, -1.2]; break;
-    case 'slash': { const k = clamp(t / 0.18, 0, 1); P.ra = [-1.5, 0, -0.25]; P.la = [-0.4, 0, 0.4]; P.by = 1.1 - 2.3 * k; P.bx = 0.15; P.ll = -0.3; P.rl = 0.3; break; }
-    case 'bow': if (isEmote) { const k = env(t, 0.4, 2.1, 0.4); P.bx = 0.92 * k; P.hx = 0.28 * k; P.la = [0.22, 0, 0.28]; P.ra = [-0.62 * k, 0, -0.28 - 0.55 * k]; P.ll = 0.08 * k; P.rl = -0.08 * k; } else { P.la = [-1.57, 0, 0.18]; P.ra = [-1.25, 0, -0.32]; P.by = 0.65; P.ll = -0.35; P.rl = 0.35; } break;
-    case 'awaken': P.la = [0, 0, 2.3]; P.ra = [0, 0, -2.3]; P.hx = -0.45; P.bx = -0.12; break;
-    case 'v_kneel': P.rigY = -0.85; P.ll = -1.5; P.rl = -0.4; P.bx = 0.5; P.hx = 0.5; P.la = [0.2, 0, 0.2]; P.ra = [0.2, 0, -0.2]; break;
-    case 'v_frozen': P.la = [-0.4, 0, 0.9]; P.ra = [-0.4, 0, -0.9]; P.hx = 0.1; P.bx = 0.05; break;
-    case 'v_float': P.rigX = -0.3; P.la = [-1.6, 0, 0.5]; P.ra = [-1.6, 0, -0.5]; P.ll = -0.3; P.rl = -0.5; P.hx = 0.2; break;
-    case 'v_launch': P.rigX = -clamp(t * 6, 0, 1.4); P.la = [-2.4, 0, 0.5]; P.ra = [-2.4, 0, -0.5]; P.ll = -0.6; P.rl = -0.2; P.hx = -0.3; break;
-    case 'shadow': P.bx = 0.9; P.la = [1.0, 0, 0.3]; P.ra = [1.0, 0, -0.3]; P.ll = -0.9; P.rl = 0.5; P.rigY = -0.6; break;
-    case 'fit': { const p = Math.sin(t * 2.2) * 0.06; P.la = [-0.75 + p, 0, 1.18]; P.ra = [-0.92 - p, 0, -1.18]; P.hy = 0.65 * Math.min(1, t * 1.5); P.hx = -0.08; P.ll = -0.06; P.rl = 0.06; P.rigY = Math.sin(t * 1.8) * 0.06; break; }
-    case 'honor': P.rigY = 1.05 + Math.sin(t * 2.2) * 0.18; P.la = [-0.15, 0, 1.52]; P.ra = [-0.15, 0, -1.52]; P.hx = -0.45; P.rl = -0.42; P.ll = 0.14; P.bx = -0.08; break;
-    case 'boss': { const w = f.walking ? Math.sin(t * 4) * 0.45 : 0; P.la = [0.22, 0, 0.28]; P.ra = [0.22, 0, -0.28]; P.ll = w; P.rl = -w; P.bx = -0.12; P.hx = 0.16; break; }
-    case 'wait': P.ra = [-1.55, 0, -0.22]; P.la = [0.08, 0, 0.28]; P.hz = 0.26; P.by = 0.2; break;
-    case 'aura': { const p = Math.sin(t * 3.5); P.rigY = 0.62 + p * 0.18; P.la = [-0.12, 0, 0.92 + p * 0.08]; P.ra = [-0.12, 0, -0.92 - p * 0.08]; P.hx = -0.24; P.rl = -0.22; P.ll = 0.16; P.bx = -0.06; break; }
-    case 'wave': { const s = Math.sin(t * 9); P.ra = [-0.25, 0, -2.55 + s * 0.32]; P.la = [0.06, 0, 0.26]; P.hx = 0.04; P.bz = s * 0.04; break; }
-    case 'taunt': { const s = Math.sin(t * 7); P.ra = [-1.42, 0, -0.24]; P.la = [0.08, 0, 0.56]; P.by = -0.32; P.bx = -0.14 + s * 0.05; P.hx = -0.22; P.ll = -0.2; break; }
-    case 'sit': P.rigY = -1.18; P.ll = -1.45; P.rl = -1.45; P.la = [0.35, 0, 0.44]; P.ra = [0.35, 0, -0.44]; P.bx = -0.08; P.hx = Math.sin(t * 1.5) * 0.05; break;
-    case 'victory': { const s = Math.sin(t * 6); P.ra = [-0.18, 0, -2.72]; P.la = [-0.1, 0, 0.65 + s * 0.12]; P.hx = -0.24; P.rigY = Math.max(0, s) * 0.38; P.bz = s * 0.05; break; }
-    case 'meditate': P.rigY = -0.78 + Math.sin(t * 2.2) * 0.18; P.ll = -1.3; P.rl = -1.3; P.la = [-0.88, 0, 0.56]; P.ra = [-0.88, 0, -0.56]; P.bx = 0.04; P.hx = 0.08; P.rigX = 0; break;
-    case 'laugh': { const s = Math.sin(t * 22); P.bx = -0.24 + s * 0.08; P.hx = -0.34 + s * 0.1; P.la = [-0.28, 0, 0.58 + s * 0.1]; P.ra = [-1.2, 0, -0.38]; break; }
-    case 'flex': { const s = Math.abs(Math.sin(t * 2.6)); P.la = [-0.35, 0, 1.48 + s * 0.24]; P.ra = [-0.35, 0, -1.48 - s * 0.24]; P.bx = -0.1; P.hx = -0.15; P.rigY = s * 0.05; break; }
-    case 'cursedwalk': { const w = f.walking ? Math.sin(t * 4.4) * 0.52 : 0; const sw = f.walking ? Math.sin(t * 4.4) * 0.14 : Math.sin(t * 1.4) * 0.05; P.la = [0.34 - sw, 0, 0.36]; P.ra = [0.34 + sw, 0, -0.36]; P.ll = w; P.rl = -w; P.bx = -0.16; P.by = f.walking ? Math.sin(t * 4.4) * 0.07 : 0; P.hx = 0.2; P.hz = Math.sin(t * 1.2) * 0.06; P.rigY = f.walking ? Math.abs(Math.cos(t * 4.4)) * 0.08 : Math.sin(t * 1.3) * 0.05; break; }
-    case 'shadowclone': { const s = Math.sin(t * 1.8) * 0.05; P.la = [-1.05 + s, 0, 0.62]; P.ra = [-1.05 - s, 0, -0.62]; P.bx = 0.12; P.hx = 0.08; P.ll = -0.22; P.rl = 0.22; break; }
-    case 'zenith': { const p = Math.sin(t * 1.6); P.rigY = 0.85 + p * 0.18; P.la = [-0.25, 0, 1.15 + p * 0.06]; P.ra = [-0.25, 0, -1.15 - p * 0.06]; P.hx = -0.32; P.rl = -0.28; P.ll = 0.12; P.bx = -0.06; break; }
-    case 'frostthrone': { const p = Math.sin(t * 1.5) * 0.04; P.rigY = -0.45 + p; P.ll = -0.85; P.rl = -0.85; P.la = [-0.52, 0, 0.72]; P.ra = [-0.52, 0, -0.72]; P.bx = -0.1; P.hx = 0.12; break; }
-    case 'crimsonrain': { const p = Math.sin(t * 1.4) * 0.05; P.la = [0.18, 0, 0.42 + p]; P.ra = [-0.82, 0, -0.48]; P.hx = -0.26; P.bx = -0.08; P.ll = -0.08; P.rl = 0.08; break; }
-    case 'lightninggod': { const p = Math.sin(t * 1.8); P.rigY = 0.48 + p * 0.14; P.la = [-0.4, 0, 1.32]; P.ra = [-0.4, 0, -1.32]; P.hx = -0.18; P.rl = -0.2; P.ll = 0.14; break; }
-    case 'sakuradrift': { const p = Math.sin(t * 1.5); P.la = [-0.35 + p * 0.08, 0, 0.78]; P.ra = [-0.65 - p * 0.08, 0, -0.58]; P.hx = -0.12; P.hz = 0.12; P.bx = -0.05; break; }
-    case 'royalcape': { P.la = [0.2, 0, 0.56]; P.ra = [-0.72, 0, -0.22]; P.bx = -0.14; P.by = 0.35; P.hy = -0.3; P.hx = 0.06; break; }
-    case 'phantomfloat': { const p = Math.sin(t * 1.7); P.rigY = 0.92 + p * 0.2; P.la = [-0.9, 0, -0.48]; P.ra = [-0.9, 0, 0.48]; P.ll = -0.28; P.rl = -0.52; P.bx = 0.08; P.hx = 0.16; break; }
-    case 'goldengod': { const p = Math.sin(t * 1.5); P.rigY = 0.72 + p * 0.16; P.la = [-0.15, 0, 1.48]; P.ra = [-0.15, 0, -1.48]; P.hx = -0.28; P.bx = -0.08; P.ll = 0.08; P.rl = -0.24; break; }
-    case 'voidgaze': { const p = Math.sin(t * 1.4) * 0.05; P.la = [0.26, 0, 0.22]; P.ra = [0.26, 0, -0.22]; P.bx = 0.08 + p; P.hx = 0.24; P.hz = -0.12; break; }
-    case 'thunderclap': { const p = Math.sin(t * 2.0) * 0.08; P.la = [-0.82 + p, 0, 0.88]; P.ra = [-0.82 - p, 0, -0.88]; P.ll = -0.26; P.rl = 0.26; P.bx = 0.06; P.hx = -0.08; break; }
-    case 'coffee': { const sip = Math.max(0, Math.sin(t * 1.1)); P.ra = [-1.05 - sip * 0.35, 0, -0.16]; P.la = [0.14, 0, 0.24]; P.hx = 0.06 - sip * 0.12; P.bx = -0.04; break; }
-    case 'slip': { const s = Math.sin(t * 20); P.rigX = -1.15; P.rigZ = s * 0.25; P.la = [-2.4, 0, 0.95]; P.ra = [-2.4, 0, -0.95]; P.ll = -0.8; P.rl = 0.4; P.rigY = 0.45; break; }
-    case 'item_swing': { const k = env(t, 0.05, 0.18, 0.14); P.ra = [-2.1 + k * 2.5, 0, -0.38 - (1 - k) * 0.35]; P.la = [-0.55, 0, 0.42]; P.by = 0.5 - k * 1.15; P.bx = 0.16 * k; P.ll = -0.25; P.rl = 0.28; break; }
-    case 'item_heavy': { const k = clamp(t / 0.36, 0, 1), sw = k < 0.55 ? k / 0.55 : 1; P.ra = k < 0.55 ? [-2.7 * sw, 0, -0.32] : [-2.7 + (k - 0.55) / 0.45 * 3.1, 0, -0.26]; P.la = k < 0.55 ? [-2.3 * sw, 0, 0.34] : [-2.3 + (k - 0.55) / 0.45 * 2.5, 0, 0.3]; P.bx = k < 0.55 ? -0.22 * sw : 0.38 * ((k - 0.55) / 0.45); break; }
-    case 'item_throw': { const k = clamp(t / 0.28, 0, 1); P.ra = [-2.3 + k * 1.5, 0, -0.28]; P.la = [-0.7, 0, 0.52]; P.by = -0.55 + k * 1.15; P.bx = 0.18 * k; break; }
-    case 'wallrun': { const s = Math.sin(t * 16), side = f._wrSide || 1; P.ll = s * 0.95; P.rl = -s * 0.95; P.la = [-s * 0.85, 0, 0.28]; P.ra = [s * 0.85, 0, -0.28]; P.bx = 0.26; P.rigZ = side * 0.36; break; }
+    case 'idle': { const s = Math.sin(performance.now() / 450 + f.pos.x); P.la = [0.04 + s * 0.03, 0, -0.08]; P.ra = [0.04 - s * 0.03, 0, 0.08]; P.hx = s * 0.03; break; }
+    case 'run': { const s = Math.sin(t * 12); P.ll = s * 0.95; P.rl = -s * 0.95; P.la = [-s * 0.85, 0, -0.08]; P.ra = [s * 0.85, 0, 0.08]; P.bx = 0.16; break; }
+    case 'air': P.ll = -0.6; P.rl = 0.3; P.la = [-0.5, 0, -0.55]; P.ra = [-0.5, 0, 0.55]; break;
+    case 'm1_1': { const k = env(t, 0.07, 0.2); P.ra = [-1.6 * k, 0, 0.05]; P.la = [-0.6, 0, -0.35]; P.by = -0.4 * k; P.bx = 0.12; P.ll = -0.3; P.rl = 0.25; break; }
+    case 'm1_2': { const k = env(t, 0.07, 0.2); P.la = [-1.6 * k, 0, -0.05]; P.ra = [-0.6, 0, 0.35]; P.by = 0.4 * k; P.bx = 0.12; P.ll = 0.25; P.rl = -0.3; break; }
+    case 'm1_3': { const k = env(t, 0.08, 0.2); P.ra = [-1.5, 0, 1.2 - 1.1 * k]; P.la = [-0.5, 0, -0.3]; P.by = 0.5 - 1.3 * k; P.bx = 0.15; break; }
+    case 'm1_4': { const k = env(t, 0.12, 0.3); P.rl = -1.65 * k; P.ll = 0.2 * k; P.bx = -0.35 * k; P.la = [-0.4, 0, -0.9]; P.ra = [-0.4, 0, 0.9]; P.by = -0.3 * k; break; }
+    case 'block': P.la = [-1.35, 0, 0.48]; P.ra = [-1.35, 0, -0.48]; P.bx = 0.18; P.ll = -0.25; P.rl = 0.2; P.hx = 0.15; break;
+    case 'hurt': { const k = Math.max(0, 1 - t / 0.45); P.bx = -0.45 * k; P.la = [-0.5 * k, 0, -0.7 * k]; P.ra = [-0.5 * k, 0, 0.7 * k]; P.hx = -0.4 * k; break; }
+    case 'knock': P.rigX = -clamp(t * 5, 0, 1.25); P.la = [-2.2, 0, -0.6]; P.ra = [-2.2, 0, 0.6]; P.ll = -0.5; P.rl = 0.3; P.rigY = 0.3 * clamp(t * 5, 0, 1); break;
+    case 'guardbreak': { const s = Math.sin(t * 14); P.bx = -0.35; P.la = [-2.4 + s * 0.4, 0, -0.6]; P.ra = [-2.4 - s * 0.4, 0, 0.6]; P.hx = -0.4; P.bz = s * 0.15; break; }
+    case 'dead': P.rigX = -1.5708; P.rigY = 0.35; P.la = [-2.8, 0, -0.3]; P.ra = [-2.8, 0, 0.3]; break;
+    case 'dash': P.bx = 0.65; P.la = [0.95, 0, -0.35]; P.ra = [0.95, 0, 0.35]; P.ll = 0.5; P.rl = -0.7; break;
+    case 'dashL': P.bz = 0.42; P.bx = 0.2; P.la = [0.3, 0, -0.9]; P.ra = [0.3, 0, 0.2]; P.ll = -0.3; P.rl = 0.4; break;
+    case 'dashR': P.bz = -0.42; P.bx = 0.2; P.la = [0.3, 0, -0.2]; P.ra = [0.3, 0, 0.9]; P.ll = 0.4; P.rl = -0.3; break;
+    case 'dashB': P.bx = -0.45; P.la = [-0.9, 0, -0.4]; P.ra = [-0.9, 0, 0.4]; P.ll = -0.6; P.rl = 0.3; break;
+    case 'uppercut': { const k = env(t, 0.13, 0.3); P.ra = [-1.2 - 1.7 * k, 0, 0.1]; P.la = [-0.4, 0, -0.4]; P.bx = 0.2 - 0.45 * k; P.ll = -0.5 * k; P.hx = -0.3 * k; break; }
+    case 'charge': P.ra = [0.9, 0, 0.25]; P.la = [-1.25, 0, -0.45]; P.bx = 0.25; P.by = 0.45; P.ll = -0.4; P.rl = 0.4; break;
+    case 'lunge': P.ra = [-1.65, 0, 0]; P.la = [0.7, 0, -0.25]; P.bx = 0.5; P.by = -0.2; P.ll = -0.7; P.rl = 0.8; break;
+    case 'leap': P.ra = [-2.85, 0, 0.25]; P.la = [-2.85, 0, -0.25]; P.ll = -0.9; P.rl = -0.3; P.bx = -0.15; break;
+    case 'slam': P.ra = [-0.5, 0, 0.1]; P.la = [-0.5, 0, -0.1]; P.bx = 0.75; P.ll = -0.8; P.rl = 0.5; break;
+    case 'beam': P.ra = [-1.57, 0, -0.05]; P.la = [-1.45, 0, -0.55]; P.by = 0.25; P.ll = -0.35; P.rl = 0.35; break;
+    case 'point': P.ra = [-1.55, 0, -0.08]; P.la = [0.15, 0, -0.18]; P.by = 0.2; break;
+    case 'flurry': { const s = Math.sin(t * 46); P.ra = [s > 0 ? -1.65 : -0.5, 0, 0.05]; P.la = [s < 0 ? -1.65 : -0.5, 0, -0.05]; P.by = s * 0.25; P.bx = 0.22; P.ll = -0.3; P.rl = 0.3; break; }
+    case 'counter': P.la = [-0.95, 0, -0.95]; P.ra = [-1.65, 0, 0.15]; P.ll = -0.45; P.rl = 0.45; P.bx = 0.1; P.by = 0.3; P.hx = 0.1; break;
+    case 'kickc': P.by = t * 22; P.rl = -1.7; P.bx = -0.3; P.la = [0, 0, -1.2]; P.ra = [0, 0, 1.2]; break;
+    case 'slash': { const k = clamp(t / 0.18, 0, 1); P.ra = [-1.5, 0, 0.25]; P.la = [-0.4, 0, -0.4]; P.by = 1.1 - 2.3 * k; P.bx = 0.15; P.ll = -0.3; P.rl = 0.3; break; }
+    case 'awaken': P.la = [0, 0, -2.3]; P.ra = [0, 0, 2.3]; P.hx = -0.45; P.bx = -0.12; break;
+    case 'v_kneel': P.rigY = -0.85; P.ll = -1.5; P.rl = -0.4; P.bx = 0.5; P.hx = 0.5; P.la = [0.2, 0, -0.2]; P.ra = [0.2, 0, 0.2]; break;
+    case 'v_frozen': P.la = [-0.4, 0, -0.9]; P.ra = [-0.4, 0, 0.9]; P.hx = 0.1; P.bx = 0.05; break;
+    case 'v_float': P.rigX = -0.3; P.la = [-1.6, 0, -0.5]; P.ra = [-1.6, 0, 0.5]; P.ll = -0.3; P.rl = -0.5; P.hx = 0.2; break;
+    case 'v_launch': P.rigX = -clamp(t * 6, 0, 1.4); P.la = [-2.4, 0, -0.5]; P.ra = [-2.4, 0, 0.5]; P.ll = -0.6; P.rl = -0.2; P.hx = -0.3; break;
+    case 'shadow': P.bx = 0.9; P.la = [1.0, 0, -0.3]; P.ra = [1.0, 0, 0.3]; P.ll = -0.9; P.rl = 0.5; P.rigY = -0.6; break;
+    case 'item_swing': { const k = env(t, 0.05, 0.18, 0.14); P.ra = [-2.1 + k * 2.5, 0, 0.38 + (1 - k) * 0.35]; P.la = [-0.55, 0, -0.42]; P.by = 0.5 - k * 1.15; P.bx = 0.16 * k; P.ll = -0.25; P.rl = 0.28; break; }
+    case 'item_heavy': { const k = clamp(t / 0.36, 0, 1), sw = k < 0.55 ? k / 0.55 : 1; P.ra = k < 0.55 ? [-2.7 * sw, 0, 0.32] : [-2.7 + (k - 0.55) / 0.45 * 3.1, 0, 0.26]; P.la = k < 0.55 ? [-2.3 * sw, 0, -0.34] : [-2.3 + (k - 0.55) / 0.45 * 2.5, 0, -0.3]; P.bx = k < 0.55 ? -0.22 * sw : 0.38 * ((k - 0.55) / 0.45); break; }
+    case 'item_throw': { const k = clamp(t / 0.28, 0, 1); P.ra = [-2.3 + k * 1.5, 0, 0.28]; P.la = [-0.7, 0, -0.52]; P.by = -0.55 + k * 1.15; P.bx = 0.18 * k; break; }
+    case 'wallrun': { const s = Math.sin(t * 16), side = f._wrSide || 1; P.ll = s * 0.95; P.rl = -s * 0.95; P.la = [-s * 0.85, 0, -0.28]; P.ra = [s * 0.85, 0, 0.28]; P.bx = 0.26; P.rigZ = side * 0.36; break; }
+
+    /* ===== 12 STRICTLY JJK-ONLY, JJS-STYLE EMOTES (ZERO CLIPPING, SMOOTH EASING) ===== */
+    // 1. Cursed Walk (W) — Yuta Okkotsu classroom entrance (JJK 0)
+    case 'cursedwalk': {
+      const k = easeInOutSine(Math.min(1, t / 0.35));
+      const ph = t * 3.2;
+      const w = f.walking ? Math.sin(ph) : 0;
+      const sw = f.walking ? Math.sin(ph) * 0.11 : Math.sin(t * 1.2) * 0.02;
+      const stepPlant = f.walking ? (1 - Math.abs(w)) * 0.035 : 0;
+      P.ll = w * 0.52;
+      P.rl = -w * 0.52;
+      P.llZ = -0.05;
+      P.rlZ = 0.05;
+      P.bx = 0.12 * k;                                  // ~7° heavy forward lean
+      P.by = f.walking ? -w * 0.09 : 0;                 // calm shoulder counter-rotation
+      P.bz = f.walking ? w * 0.02 : 0;
+      P.hx = 0.06 * k;                                  // steady head, chin slightly tucked
+      P.hy = f.walking ? w * 0.05 : 0;
+      P.la = [0.06 - sw, 0, -0.15];                     // relaxed arms clear of hips
+      P.ra = [0.06 + sw, 0, 0.15];
+      P.laPos = [-0.99, 1.3, 0];
+      P.raPos = [0.99, 1.3, 0];
+      P.rigY = Math.max(0, stepPlant);                  // zero floor sink, zero bounce
+      break;
+    }
+    // 2. Honored (Q) — Satoru Gojo "Honored One" pose (ZERO VFX)
+    case 'honor': {
+      const k = easeOutCubic(Math.min(1, t / 0.55));
+      const hover = 0.115 + Math.sin(t * 1.45) * 0.032; // gentle 0.08–0.15 unit smooth sine hover
+      const breathe = Math.sin(t * 1.45) * 0.03;
+      P.rigY = hover * k;
+      P.bx = -0.11 * k + breathe * 0.35;                // proud slight upper-back arch
+      P.hx = -0.34 * k + breathe * 0.4;                 // looking slightly upward
+      P.la = [-0.26 * k, -0.18 * k, -0.62 * k - breathe * 0.5]; // relaxed arms spread outward
+      P.ra = [-0.26 * k, 0.18 * k, 0.62 * k + breathe * 0.5];
+      P.laPos = [-0.99, 1.3, 0];
+      P.raPos = [0.99, 1.3, 0];
+      P.ll = 0.06 * k;
+      P.rl = -0.12 * k;
+      P.llZ = -0.12 * k;
+      P.rlZ = 0.12 * k;
+      break;
+    }
+    // 3. Cursed Instincts (1) — Yuji Itadori walking toward Ko-Guy (subtle fist aura only)
+    case 'instincts': {
+      const k = easeInOutCubic(Math.min(1, t / 0.3));
+      const ph = t * 5.2;
+      const w = f.walking ? Math.sin(ph) : 0;
+      const stomp = f.walking ? Math.max(0, Math.cos(ph * 2)) * 0.05 : 0;
+      P.ll = w * 0.56;
+      P.rl = -w * 0.56;
+      P.llZ = -0.09;
+      P.rlZ = 0.09;
+      P.bx = 0.175 * k;                                 // ~10° forward lean
+      P.by = f.walking ? -w * 0.12 : 0;
+      P.hx = -0.05 * k;                                 // locked eyes straight ahead
+      // Ready-to-brawl clenched guard well clear of torso
+      P.la = [(-1.05 + (f.walking ? -w * 0.14 : Math.sin(t * 2.2) * 0.03)) * k, 0.18 * k, -0.22 * k];
+      P.ra = [(-1.12 + (f.walking ? w * 0.14 : -Math.sin(t * 2.2) * 0.03)) * k, -0.18 * k, 0.22 * k];
+      P.laPos = [-1.02, 1.28, 0.1];
+      P.raPos = [1.02, 1.28, 0.1];
+      P.rigY = stomp;
+      break;
+    }
+    // 4. Chill (2) — Satoru Gojo walking with Geto (ZERO VFX)
+    case 'chill': {
+      const k = easeInOutSine(Math.min(1, t / 0.35));
+      const ph = t * 4.4;
+      const w = f.walking ? Math.sin(ph) : 0;
+      const sway = Math.sin(f.walking ? ph : t * 1.4);
+      P.ll = w * 0.44;
+      P.rl = -w * 0.44;
+      P.llZ = -0.06;
+      P.rlZ = 0.06;
+      P.bx = 0.095 * k;                                 // relaxed slight forward lean
+      P.by = f.walking ? -w * 0.08 : sway * 0.02;
+      P.bz = sway * 0.035;                              // unhurried shoulder sway
+      P.hx = -0.04 * k;
+      P.hz = 0.085 * k;                                 // laid-back head tilt
+      // Hands tucked cleanly near outer hips/pockets (zero torso clipping!)
+      P.la = [0.16 * k, 0, -0.12 * k];
+      P.ra = [0.16 * k, 0, 0.12 * k];
+      P.laPos = [-0.98, 1.28, 0.08];
+      P.raPos = [0.98, 1.28, 0.08];
+      P.rigY = f.walking ? Math.max(0, (1 - Math.abs(w)) * 0.03) : 0;
+      break;
+    }
+    // 5. Chill 2 (3) — Gojo alternate walk sipping soda can (ZERO VFX, prop only)
+    case 'chill2': {
+      const k = easeInOutSine(Math.min(1, t / 0.35));
+      const ph = t * 4.4;
+      const w = f.walking ? Math.sin(ph) : 0;
+      // Slow casual sip loop every 4.2 seconds
+      const cyc = (t % 4.2) / 4.2;
+      const sip = cyc < 0.16 ? easeInOutSine(cyc / 0.16)
+        : cyc < 0.34 ? 1
+        : cyc < 0.50 ? 1 - easeInOutSine((cyc - 0.34) / 0.16)
+        : 0;
+      P.ll = w * 0.44;
+      P.rl = -w * 0.44;
+      P.llZ = -0.06;
+      P.rlZ = 0.06;
+      P.bx = 0.08 * k - sip * 0.05;
+      P.by = f.walking ? -w * 0.07 : 0;
+      P.bz = f.walking ? w * 0.03 : 0;
+      P.hx = (-0.03 - sip * 0.18) * k;                  // tilt head slightly back on sip
+      P.hz = 0.06 * k * (1 - sip);
+      // Left hand relaxed near pocket/side with clean clearance
+      P.la = [0.16 * k, 0, -0.12 * k];
+      P.laPos = [-0.98, 1.28, 0.08];
+      // Right arm holds soda can forward, lifts smoothly toward mouth on sip (never clips face/torso)
+      P.ra = [lerp(-0.92, -1.78, sip) * k, lerp(-0.18, -0.44, sip) * k, lerp(0.18, 0.08, sip) * k];
+      P.raPos = [1.0, lerp(1.3, 1.38, sip), lerp(0.08, 0.16, sip)];
+      P.rigY = f.walking ? Math.max(0, (1 - Math.abs(w)) * 0.025) : 0;
+      break;
+    }
+    // 6. Bass da da da (4) — Yuki Tsukumo pose vs Kenjaku (ZERO VFX)
+    case 'bass': {
+      const k = easeOutCubic(Math.min(1, t / 0.48));
+      const b = Math.sin(t * 2.1) * 0.035;
+      P.rigX = 0;
+      P.bx = (-0.10 + b * 0.4) * k;
+      P.by = -0.34 * k;                                 // clean side-profile attitude twist
+      P.bz = -0.09 * k;                                 // hip-shifted attitude
+      P.hx = (-0.04 + b * 0.3) * k;
+      P.hy = 0.36 * k;                                  // looking smoothly toward camera
+      P.hz = 0.14 * k;
+      // Expressive raised right arm with clean elbow spacing
+      P.ra = [(-1.38 + b) * k, -0.16 * k, (0.72 + b * 0.5) * k];
+      P.raPos = [1.01, 1.32, 0.04];
+      // Left arm poised confidently clear of hip
+      P.la = [0.22 * k, 0.12 * k, -0.34 * k];
+      P.laPos = [-1.0, 1.28, 0.02];
+      // Weight shifted onto right leg, left leg angled out
+      P.ll = -0.14 * k;
+      P.rl = 0.10 * k;
+      P.llZ = -0.18 * k;
+      P.rlZ = 0.05 * k;
+      P.rigY = 0;
+      break;
+    }
+    // 7. Aizo (5) — JJK S3 OP workout dance (ZERO VFX)
+    case 'aizo': {
+      const k = easeOutCubic(Math.min(1, t / 0.25));
+      const beat = t * 5.2;
+      const bounce = easeInOutSine(0.5 - 0.5 * Math.cos(beat * 2));
+      const alt = Math.sin(beat);
+      const liftL = Math.max(0, alt);
+      const liftR = Math.max(0, -alt);
+      P.rigY = bounce * 0.14 * k;                       // steady rhythmic workout bounce
+      P.ll = -liftL * 0.85 * k;                         // alternating high-knee lifts
+      P.rl = -liftR * 0.85 * k;
+      P.llZ = -0.12 * k;
+      P.rlZ = 0.12 * k;
+      // Clean alternating arm pump / shoulder press well outside torso
+      P.la = [lerp(-0.45, -2.35, easeInOutSine(0.5 + 0.5 * alt)) * k, 0, -0.26 * k];
+      P.ra = [lerp(-0.45, -2.35, easeInOutSine(0.5 - 0.5 * alt)) * k, 0, 0.26 * k];
+      P.laPos = [-1.02, 1.3, 0];
+      P.raPos = [1.02, 1.3, 0];
+      P.bx = (0.08 + bounce * 0.07) * k;
+      P.by = alt * 0.18 * k;
+      P.bz = alt * 0.06 * k;
+      P.hx = -0.05 * k + bounce * 0.08;
+      P.hz = -alt * 0.07 * k;
+      break;
+    }
+    // 8. Bathtub (6) — Hiromi Higuruma grounded rest inside low-poly tub (ZERO VFX, prop only)
+    case 'bathtub': {
+      const k = easeInOutCubic(Math.min(1, t / 0.55));
+      const breathe = Math.sin(t * 1.6) * 0.02;
+      P.rigY = -0.88 * k;                               // seated cleanly inside tub above floor (y=0.28)
+      P.rigPZ = -0.52 * k;                              // leaning back comfortably against -Z rim
+      P.bx = (-0.52 + breathe) * k;                     // relaxed recline
+      P.hx = (0.34 - breathe * 0.5) * k;                // head resting level looking ahead
+      // Legs stretched forward under calm water surface (shoe y=0.31 > tub floor 0.28!)
+      P.ll = -1.42 * k;
+      P.rl = -1.36 * k;
+      P.llZ = -0.08 * k;
+      P.rlZ = 0.08 * k;
+      // Arms draped loosely forward & down right onto the left/right porcelain rims (y=1.36 on rim y=1.29)
+      P.la = [-0.78 * k, 0, -0.18 * k];
+      P.ra = [-0.78 * k, 0, 0.18 * k];
+      P.laPos = [-1.02, 1.3, 0];
+      P.raPos = [1.02, 1.3, 0];
+      break;
+    }
+    // 9. Carry (7) — Gojo carrying Riko Amanai on his shoulder (ZERO VFX)
+    case 'carry': {
+      const k = easeInOutSine(Math.min(1, t / 0.35));
+      const ph = t * 5.4;
+      const w = f.walking ? Math.sin(ph) : 0;
+      P.ll = w * 0.58;
+      P.rl = -w * 0.58;
+      P.llZ = -0.08;
+      P.rlZ = 0.08;
+      P.bx = 0.05 * k;
+      P.by = f.walking ? -w * 0.06 : 0;
+      P.bz = -0.06 * k;                                 // slight counter-lean for shoulder load
+      P.hx = -0.04 * k;
+      P.hy = -0.10 * k;
+      // Right arm raised & bent up in shoulder-carrying brace pose
+      P.ra = [-1.85 * k, -0.22 * k, 0.42 * k];
+      P.raPos = [1.02, 1.36, 0.08];
+      // Left arm swings naturally for balance
+      P.la = [(-w * 0.48 + 0.08) * k, 0, -0.18 * k];
+      P.laPos = [-0.99, 1.3, 0];
+      P.rigY = f.walking ? Math.max(0, (1 - Math.abs(w)) * 0.04) : 0;
+      break;
+    }
+    // 10. Sprint (8) — Yuji & Mahito charging straight at each other (ZERO VFX)
+    case 'sprint': {
+      const k = easeOutCubic(Math.min(1, t / 0.22));
+      const ph = t * 13.0;
+      const w = Math.sin(ph);
+      P.ll = w * 1.05 * k;
+      P.rl = -w * 1.05 * k;
+      P.llZ = -0.06;
+      P.rlZ = 0.06;
+      P.bx = 0.44 * k;                                  // ~25° aggressive dash pitch
+      P.by = -w * 0.16 * k;
+      P.hx = -0.28 * k;                                 // head locked forward on target
+      // Powerful pumping arms with clenched fists, clear of torso
+      P.la = [(-w * 1.18 - 0.15) * k, 0, -0.16 * k];
+      P.ra = [(w * 1.18 - 0.15) * k, 0, 0.16 * k];
+      P.laPos = [-0.99, 1.3, 0];
+      P.raPos = [0.99, 1.3, 0];
+      P.rigY = Math.max(0, Math.abs(Math.cos(ph)) * 0.08 * k);
+      break;
+    }
+    // 11. Aura (9) — Classic JJK cold standing stance (ZERO VFX)
+    case 'aura': {
+      const k = easeOutCubic(Math.min(1, t / 0.4));
+      const br = Math.sin(t * (Math.PI * 2 / 2.2));     // calm 2.2s sine breathing cycle
+      P.bx = (-0.02 + br * 0.025) * k;
+      P.hx = (0.04 - br * 0.02) * k;
+      P.la = [(0.14 + br * 0.02) * k, 0, -0.16 * k];
+      P.ra = [(0.14 + br * 0.02) * k, 0, 0.16 * k];
+      P.laPos = [-0.99, 1.3, 0];
+      P.raPos = [0.99, 1.3, 0];
+      // Shoulder-width stance, left foot slightly ahead
+      P.ll = -0.14 * k;
+      P.rl = 0.12 * k;
+      P.llZ = -0.15 * k;
+      P.rlZ = 0.15 * k;
+      P.rigY = 0;
+      break;
+    }
+    // 12. Bow (0) — Traditional respectful bow (preserve combat 'bow' branch!)
+    case 'bow': {
+      if (isEmote) {
+        // 2.4s gesture: smooth cubic ease down (0..0.65), brief hold (0.65..1.70), smooth ease upright (1.70..2.40)
+        let k = 1;
+        if (t < 0.65) k = easeInOutCubic(t / 0.65);
+        else if (t > 1.70) k = 1 - easeInOutCubic((t - 1.70) / 0.70);
+        P.bx = 0.94 * k;                                // ~54° smooth hip hinge, straight back
+        P.hx = 0.08 * k;                                // aligned cleanly with spine
+        P.la = [0.06 * k, 0, -0.12];                    // straight down at sides, zero clipping
+        P.ra = [0.06 * k, 0, 0.12];
+        P.laPos = [-0.99, 1.3, 0];
+        P.raPos = [0.99, 1.3, 0];
+        P.ll = 0; P.rl = 0; P.llZ = 0; P.rlZ = 0;       // feet planted together
+      } else {
+        P.la = [-1.57, 0, -0.18]; P.ra = [-1.25, 0, 0.32]; P.by = 0.65; P.ll = -0.35; P.rl = 0.35;
+      }
+      break;
+    }
   }
   return P;
 }
 function applyPose(f, dt) {
   const P = poseTarget(f), m = f.model;
-  const k = 1 - Math.exp(-dt * ((f.anim === 'run' || f.anim === 'idle') ? 12 : f.anim === 'kickc' ? 60 : 26));
+  const isEmote = !!(f.action && f.action.emote);
+  const rate = (f.anim === 'run' || f.anim === 'idle') ? 12 : f.anim === 'kickc' ? 60 : isEmote ? 16 : 26;
+  const k = 1 - Math.exp(-dt * rate);
   m.body.rotation.x = lerp(m.body.rotation.x, P.bx, k); m.body.rotation.y = lerp(m.body.rotation.y, P.by, k); m.body.rotation.z = lerp(m.body.rotation.z, P.bz, k);
   m.head.rotation.x = lerp(m.head.rotation.x, P.hx, k); m.head.rotation.y = lerp(m.head.rotation.y || 0, P.hy || 0, k); m.head.rotation.z = lerp(m.head.rotation.z || 0, P.hz || 0, k);
   m.armL.rotation.x = lerp(m.armL.rotation.x, P.la[0], k); m.armL.rotation.y = lerp(m.armL.rotation.y, P.la[1], k); m.armL.rotation.z = lerp(m.armL.rotation.z, P.la[2], k);
   m.armR.rotation.x = lerp(m.armR.rotation.x, P.ra[0], k); m.armR.rotation.y = lerp(m.armR.rotation.y, P.ra[1], k); m.armR.rotation.z = lerp(m.armR.rotation.z, P.ra[2], k);
+  const lp = P.laPos || [-0.95, 1.3, 0], rp = P.raPos || [0.95, 1.3, 0];
+  m.armL.position.x = lerp(m.armL.position.x, lp[0], k); m.armL.position.y = lerp(m.armL.position.y, lp[1], k); m.armL.position.z = lerp(m.armL.position.z, lp[2], k);
+  m.armR.position.x = lerp(m.armR.position.x, rp[0], k); m.armR.position.y = lerp(m.armR.position.y, rp[1], k); m.armR.position.z = lerp(m.armR.position.z, rp[2], k);
   m.legL.rotation.x = lerp(m.legL.rotation.x, P.ll, k); m.legR.rotation.x = lerp(m.legR.rotation.x, P.rl, k);
+  m.legL.rotation.z = lerp(m.legL.rotation.z, P.llZ || 0, k); m.legR.rotation.z = lerp(m.legR.rotation.z, P.rlZ || 0, k);
   if (!f.onGround && (f.stunT || 0) > 0.08 && f.vel && f.vel.length() > 14 && !f.boss) {
     m.rig.rotation.x += dt * 11;
     m.rig.rotation.z += dt * 4.2;
   } else {
     m.rig.rotation.x = lerp(m.rig.rotation.x, P.rigX, k); m.rig.rotation.y = lerp(m.rig.rotation.y, 0, k); m.rig.rotation.z = lerp(m.rig.rotation.z, P.rigZ || 0, k);
   }
-  m.rig.position.x = lerp(m.rig.position.x, 0, k); m.rig.position.y = lerp(m.rig.position.y, P.rigY, k); m.rig.position.z = lerp(m.rig.position.z, 0, k);
+  m.rig.position.x = lerp(m.rig.position.x, 0, k); m.rig.position.y = lerp(m.rig.position.y, P.rigY, k); m.rig.position.z = lerp(m.rig.position.z, P.rigPZ || 0, k);
   m.armL.visible = true; m.armR.visible = true;
 }
 
@@ -2762,7 +3020,7 @@ function checkMastery(ms) {
   else if (n === 75) toast('\uD83D\uDC51 Title unlocked: \u00AB ' + nm + ' Legend \u00BB');
 }
 function onDeath(m) {
-  if (G.mode === 'menu') { const fm = G.fighters.get(m.id); if (fm && fm.kind === 'remote') fm.alive = false; const kf = G.fighters.get(m.k); if (kf && kf.kind === 'ai' && kf.alive && Math.random() < 0.6) schedule(0.5, () => doEmote(kf, Math.random() < 0.5 ? 'taunt' : 'flex')); return; }
+  if (G.mode === 'menu') { const fm = G.fighters.get(m.id); if (fm && fm.kind === 'remote') fm.alive = false; const kf = G.fighters.get(m.k); if (kf && kf.kind === 'ai' && kf.alive && Math.random() < 0.6) schedule(0.5, () => doEmote(kf, Math.random() < 0.5 ? 'aura' : 'honor')); return; }
   const f = G.fighters.get(m.id);
   if (f && f.kind === 'remote') { f.alive = false; f.hp = 0; }
   const selfKO = !m.k || m.k === m.id;
@@ -2806,7 +3064,7 @@ function onDeath(m) {
   }
   if (m.id === myId && G.gm !== 'training') { P.deaths++; G.me.ld = P.deaths; if (endedStreak >= 3) announce(`STREAK ENDED (${endedStreak})`, '#ff6b6b', false, 2.5); }
   Profiles.save();
-  const kf = G.fighters.get(m.k); if (kf && kf.kind === 'ai' && !selfKO) { kf.lk++; if (kf.alive && Math.random() < 0.4) schedule(0.6, () => doEmote(kf, 'taunt')); }
+  const kf = G.fighters.get(m.k); if (kf && kf.kind === 'ai' && !selfKO) { kf.lk++; if (kf.alive && Math.random() < 0.4) schedule(0.6, () => doEmote(kf, 'bow')); }
   if (f && f.kind === 'ai') f.ld++;
   if (G.gm === 'juggernaut' && (G.mode === 'solo' || Net.isHost) && f && f.jugg && !selfKO) { clearJuggernaut(f); const jk = G.fighters.get(m.k); if (jk && !jk.boss) becomeJuggernaut(jk, true); }
   if (G.gm === 'duel') duelOnDeath(m);
@@ -3853,7 +4111,7 @@ function simFighter(f, dt, it) {
   if (f.stunT > 0 && it.dash && (f.techWindow || 0) > 0) techRoll(f, it.move);
   else if (f.stunT > 0 && it.dash && f.evasive >= 100) doEvasive(f, it.move);
   if (f.action && (f.action.m1 || f.action.item) && !f.action.ev.length && it.dash && f.dashCd <= 0 && f.stunT <= 0) f.action = null;   // dash-cancel M1 / item recovery
-  if (f.action && f.action.emote && ((it.move.lengthSq() > 0.01 && !f.action.move) || it.jump || it.m1 || it.block || it.dash || it.ability >= 0 || it.awaken)) f.action = null;
+  if (f.action && f.action.emote && ((it.move.lengthSq() > 0.01 && !f.action.move) || it.jump || it.m1 || it.block || it.dash || it.ability >= 0 || it.awaken)) { f.action = null; stopEmoteAura(f, true); resetPose(f); }
   const free0 = f.stunT <= 0 && !f.action;
   const wasBlocking = f.blocking; f.blocking = !!it.block && free0; if (f.blocking && !wasBlocking) f.blockStart = gameTime;
   if (!f.blocking) f.guard = Math.min(100, f.guard + dt * 22);
@@ -3872,7 +4130,8 @@ function simFighter(f, dt, it) {
   if (f.onGround) f.dj = false;
   if (it.jump && !f.jumpHeld && !f.onGround && !f.dj && f.stunT <= 0 && !f.action && f.kind === 'local') { f.vel.y = 14; f.dj = true; burst(f.pos.clone(), 0xffffff, 10, 4, 0.15, 0.4); }
   f.jumpHeld = it.jump;
-  const mv = f.action && f.action.emote && f.action.move ? it.move.clone().multiplyScalar(f.anim === 'cursedwalk' ? 0.42 : 0.3) : it.move;
+  const EMOTE_MOVE_SPD = { cursedwalk: 0.38, instincts: 0.58, chill: 0.6, chill2: 0.6, carry: 0.7, sprint: 1.08 };
+  const mv = f.action && f.action.emote && f.action.move ? it.move.clone().multiplyScalar(EMOTE_MOVE_SPD[f.anim] || 0.5) : it.move;
   const free = f.stunT <= 0 && (!f.action || f.action.move);
   if (free) {
     const sp = f.blocking ? speed * 0.35 : speed;
@@ -4654,11 +4913,12 @@ addEventListener('keydown', e => {
   if (e.code === KB.scores || e.code === 'Tab') { e.preventDefault(); if (e.code === KB.scores) showLeaderboard(true); }
   if (e.code === 'Space' || e.code === KB.jump) e.preventDefault();
   if (e.repeat) return;
-  // emote menu captures 1-4
+  // emote menu captures W, Q, 1-9, 0
   if (emoteOpen) {
-    const n = '1234567890-=['.indexOf(e.key) + 1;
-    if (n >= 1 && n <= myEmotes().length) { pickEmote(myEmotes()[n - 1][0]); return; }
-    if (e.code === KB.emote || e.code === 'Escape') { toggleEmotes(false); return; }
+    const hk = String(e.key || '').toUpperCase();
+    const match = EMOTES.find(x => x[2] === hk);
+    if (match) { e.preventDefault(); keys[e.code] = false; pickEmote(match[0]); return; }
+    if (e.code === KB.emote || e.code === 'Escape') { e.preventDefault(); toggleEmotes(false); return; }
   }
   // death screen moveset picker
   if (G.me && !G.me.alive && !G.me.spectator && e.code.startsWith('Digit')) { const n = (+e.code.slice(5) || 10); if (n >= 1 && n <= MS_KEYS.length) { pickNextMs(MS_KEYS[n - 1]); return; } }
@@ -4928,92 +5188,72 @@ function updateVisuals(f, dt) {
   emoteFx(f, dt); updateCape(f, dt);
   drawPlate(f);
 }
-/* ---------- JJS-style multi-layer emote auras ---------- */
-let _emoteSigilTex = null;
-function getEmoteSigilTex() {
-  if (_emoteSigilTex) return _emoteSigilTex;
-  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
-  g.translate(128, 128);
-  g.strokeStyle = 'rgba(255,255,255,0.95)'; g.lineWidth = 7; g.beginPath(); g.arc(0, 0, 112, 0, 6.2832); g.stroke();
-  g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 92, 0, 6.2832); g.stroke();
-  g.beginPath(); g.arc(0, 0, 60, 0, 6.2832); g.stroke();
-  for (let i = 0; i < 8; i++) {
-    const a = i / 8 * 6.2832;
-    g.beginPath(); g.moveTo(Math.cos(a) * 60, Math.sin(a) * 60); g.lineTo(Math.cos(a) * 112, Math.sin(a) * 112); g.stroke();
-    const b = a + 0.3927;
-    g.fillStyle = 'rgba(255,255,255,0.9)'; g.beginPath(); g.arc(Math.cos(b) * 102, Math.sin(b) * 102, 5, 0, 6.2832); g.fill();
-  }
-  g.lineWidth = 4; g.beginPath();
-  for (let i = 0; i <= 6; i++) { const a = i * 2 / 6 * 6.2832 - 1.5708; const x = Math.cos(a) * 86, y = Math.sin(a) * 86; if (i === 0) g.moveTo(x, y); else g.lineTo(x, y); }
-  g.stroke();
-  _emoteSigilTex = new THREE.CanvasTexture(c); _emoteSigilTex.colorSpace = THREE.SRGBColorSpace;
-  return _emoteSigilTex;
-}
-const _eaRingGeo = new THREE.TorusGeometry(2.15, 0.095, 10, 44);
-const _eaRingThinGeo = new THREE.TorusGeometry(1.65, 0.05, 8, 40);
-const _eaRingWideGeo = new THREE.TorusGeometry(2.95, 0.06, 8, 48);
-const _eaSigilGeo = new THREE.PlaneGeometry(6.4, 6.4);
-const _eaColGeo = new THREE.CylinderGeometry(1.25, 2.05, 7.6, 20, 1, true);
-const _eaPillarGeo = new THREE.CylinderGeometry(0.65, 0.95, 14.5, 14, 1, true);
-const _eaConeGeo = new THREE.ConeGeometry(0.28, 3.2, 6);
-const _eaSpikeBigGeo = new THREE.ConeGeometry(0.42, 4.4, 5);
-const _eaOrbGeo = new THREE.SphereGeometry(0.38, 12, 12);
-const _eaCoreGeo = new THREE.SphereGeometry(1.18, 16, 16);
-const _eaDomeGeo = new THREE.SphereGeometry(2.8, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.55);
-const _eaOctGeo = new THREE.OctahedronGeometry(0.55, 0);
-const _eaBoxBeamGeo = new THREE.BoxGeometry(0.14, 7.2, 0.14);
-const _eaSlashGeo = new THREE.BoxGeometry(0.16, 2.1, 0.08);
-const _eaPetalGeo = new THREE.PlaneGeometry(0.36, 0.22);
-const _eaClockHandGeo = new THREE.BoxGeometry(0.12, 0.05, 2.25);
-const _eaGearGeo = new THREE.TorusGeometry(2.65, 0.13, 6, 12);
-const _eaSpotGeo = new THREE.ConeGeometry(2.4, 11.5, 16, 1, true);
-const _eaLanternGeo = new THREE.CylinderGeometry(0.26, 0.2, 0.54, 8);
-const _eaHaloArcGeo = new THREE.TorusGeometry(2.25, 0.11, 8, 24, Math.PI * 1.15);
-const _eaBeadGeo = new THREE.SphereGeometry(0.22, 8, 8);
-
-const EMOTE_AURA_DEF = {
-  aura:         { c1: 0x9b5cff, c2: 0x3ef0ff, c3: 0xff3df0, dark: 0x0c0416, int: 1.55, fov: 4.0, shake: 0.08, sfx: 'em_aura' },
-  honor:        { c1: 0x8fd8ff, c2: 0xff3b5c, c3: 0xb24dff, dark: 0x101830, int: 1.5,  fov: 3.8, shake: 0.07, sfx: 'em_honor' },
-  boss:         { c1: 0xff1e3c, c2: 0x8b2cff, c3: 0xff9a2a, dark: 0x120206, int: 1.55, fov: 3.6, shake: 0.09, sfx: 'em_boss' },
-  fit:          { c1: 0x5ef0ff, c2: 0xffe47a, c3: 0xffffff, dark: 0x0c1a24, int: 1.35, fov: 3.2, shake: 0.05, sfx: 'em_fit' },
-  flex:         { c1: 0xff7b1a, c2: 0xffe45c, c3: 0xff2a1a, dark: 0x240c04, int: 1.4,  fov: 3.0, shake: 0.08, sfx: 'em_flex' },
-  victory:      { c1: 0xffd34a, c2: 0xfff0b0, c3: 0xff62c4, dark: 0x241804, int: 1.38, fov: 3.0, shake: 0.05, sfx: 'em_victory' },
-  meditate:     { c1: 0x3effb4, c2: 0x7ce0ff, c3: 0xd0ffe8, dark: 0x041e16, int: 1.35, fov: 2.2, shake: 0.02, sfx: 'em_meditate' },
-  taunt:        { c1: 0xff3b2f, c2: 0xffb830, c3: 0xffe8cc, dark: 0x220604, int: 1.3,  fov: 2.4, shake: 0.05, sfx: 'em_taunt' },
-  wait:         { c1: 0xd8f6ff, c2: 0x45c8ff, c3: 0xaeeeff, dark: 0x0a1420, int: 1.32, fov: 2.8, shake: 0.04, sfx: 'em_wait' },
-  laugh:        { c1: 0xffd02a, c2: 0xff4ec8, c3: 0x9b5cff, dark: 0x1c081a, int: 1.25, fov: 2.2, shake: 0.04, sfx: 'em_laugh' },
-  bow:          { c1: 0xffa8d4, c2: 0x8ad8ff, c3: 0xffffff, dark: 0x161224, int: 1.2,  fov: 1.8, shake: 0.02, sfx: 'em_bow' },
-  wave:         { c1: 0x58e4ff, c2: 0xbef8ff, c3: 0xffe46b, dark: 0x0a1c28, int: 1.15, fov: 1.6, shake: 0.02, sfx: 'em_wave' },
-  sit:          { c1: 0xffa04a, c2: 0xb090ff, c3: 0xffe09a, dark: 0x140c18, int: 1.18, fov: 1.5, shake: 0.01, sfx: 'em_sit' },
-  cursedwalk:   { c1: 0xd9102e, c2: 0x6f2bff, c3: 0xffb84d, dark: 0x060109, int: 1.95, fov: 4.8, shake: 0.1,  sfx: 'em_boss' },
-  shadowclone:  { c1: 0x4b3eff, c2: 0x8d72ff, c3: 0x1f1440, dark: 0x06040e, int: 1.4,  fov: 2.6, shake: 0.04, sfx: 'em_aura' },
-  zenith:       { c1: 0x6b7cff, c2: 0xffd875, c3: 0xd2e4ff, dark: 0x070a1f, int: 1.48, fov: 3.0, shake: 0.04, sfx: 'em_honor' },
-  frostthrone:  { c1: 0x6ee4ff, c2: 0xc2f6ff, c3: 0x3b86ff, dark: 0x061626, int: 1.38, fov: 2.6, shake: 0.03, sfx: 'em_wait' },
-  crimsonrain:  { c1: 0xd91b42, c2: 0xff6b8a, c3: 0x5c0618, dark: 0x1a0308, int: 1.42, fov: 2.8, shake: 0.04, sfx: 'em_boss' },
-  lightninggod: { c1: 0x38b6ff, c2: 0x9ef0ff, c3: 0xffde59, dark: 0x051324, int: 1.48, fov: 3.2, shake: 0.06, sfx: 'em_aura' },
-  sakuradrift:  { c1: 0xff85c0, c2: 0xffd6e7, c3: 0xff5ca2, dark: 0x240b18, int: 1.3,  fov: 2.2, shake: 0.02, sfx: 'em_bow' },
-  royalcape:    { c1: 0xffc845, c2: 0x8f2eff, c3: 0xfff2c2, dark: 0x1a0c18, int: 1.38, fov: 2.6, shake: 0.03, sfx: 'em_fit' },
-  phantomfloat: { c1: 0x45f0df, c2: 0xa2b4ff, c3: 0xe6fffc, dark: 0x041a1d, int: 1.38, fov: 2.5, shake: 0.02, sfx: 'em_meditate' },
-  goldengod:    { c1: 0xffbe2e, c2: 0xfff0a3, c3: 0xff7b1f, dark: 0x241404, int: 1.5,  fov: 3.2, shake: 0.05, sfx: 'em_victory' },
-  voidgaze:     { c1: 0x7b2cff, c2: 0x240c45, c3: 0xd09cff, dark: 0x040108, int: 1.46, fov: 3.0, shake: 0.05, sfx: 'em_aura' },
-  thunderclap:  { c1: 0xff8c24, c2: 0xffcf5c, c3: 0xe03a24, dark: 0x1f0a04, int: 1.38, fov: 2.6, shake: 0.06, sfx: 'em_flex' },
-  coffee:       { c1: 0xc98a5b, c2: 0xffe4c4, c3: 0x8c5532, dark: 0x1b1008, int: 1.05, fov: 1.2, shake: 0.01, sfx: 'em_sit' }
-};
+/* ---------- JJK grounded emote props & restrained VFX (ZERO flashing lights) ---------- */
 const emoteAuras = new Map(), fadeOutAuras = [];
-let _emoteFovPulse = 0;
-function auraScale() { return Settings.low || Settings.auraLevel === 'lite' ? 0.58 : Settings.auraLevel === 'normal' ? 0.8 : 1.0; }
+let _emoteFovPulse = 0; // kept for combat effects only — never modified by emotes
+const _emTmpV = new THREE.Vector3();
+function _mkSodaCanProp() {
+  const g = new THREE.Group(); g.userData.emoteProp = true;
+  const mats = [];
+  const bodyMat = new THREE.MeshStandardMaterial({ color: 0xc92a35, roughness: 0.32, metalness: 0.55 });
+  const rimMat = new THREE.MeshStandardMaterial({ color: 0xd9dde2, roughness: 0.25, metalness: 0.85 });
+  const bandMat = new THREE.MeshStandardMaterial({ color: 0xf4f6f8, roughness: 0.4, metalness: 0.2 });
+  mats.push(bodyMat, rimMat, bandMat);
+  const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.145, 0.44, 12), bodyMat);
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(0.148, 0.148, 0.08, 12), bandMat); band.position.y = 0.04;
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(0.138, 0.148, 0.04, 12), rimMat); top.position.y = 0.23;
+  const bot = new THREE.Mesh(new THREE.CylinderGeometry(0.148, 0.138, 0.04, 12), rimMat); bot.position.y = -0.23;
+  g.add(cyl, band, top, bot);
+  g.position.set(0, -1.12, 0.25);
+  g.rotation.x = Math.PI * 0.5;
+  return { g, mats };
+}
+function _mkBathtubProp() {
+  const g = new THREE.Group(); g.userData.emoteProp = true;
+  const mats = [];
+  const porcelain = new THREE.MeshStandardMaterial({ color: 0xedf1f5, roughness: 0.22, metalness: 0.06, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+  const rimMat = new THREE.MeshStandardMaterial({ color: 0xdbe2e8, roughness: 0.2, metalness: 0.08 });
+  const footMat = new THREE.MeshStandardMaterial({ color: 0x454c56, roughness: 0.45, metalness: 0.65 });
+  const waterMat = new THREE.MeshStandardMaterial({ color: 0x5c96ba, roughness: 0.16, metalness: 0.1, transparent: true, opacity: 0.62, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  mats.push(porcelain, rimMat, footMat, waterMat);
+  const bx = (w, h, d, mt, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mt); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; };
+  // Grounded feet (y = 0..0.1) so tub sits flush above arena surface with zero z-fighting
+  for (const fx of [-0.95, 0.95]) for (const fz of [-1.45, 1.45]) bx(0.24, 0.1, 0.24, footMat, fx, 0.05, fz);
+  // Tub floor & hollow walls (inner cavity: x in [-0.97,0.97], z in [-1.52,1.52])
+  bx(2.34, 0.18, 3.44, porcelain, 0, 0.19, 0);          // floor
+  bx(0.2, 1.04, 3.44, porcelain, -1.07, 0.72, 0);       // left wall
+  bx(0.2, 1.04, 3.44, porcelain, 1.07, 0.72, 0);        // right wall
+  bx(2.34, 1.04, 0.22, porcelain, 0, 0.72, -1.61);      // back rim (head rests here)
+  bx(2.34, 1.04, 0.22, porcelain, 0, 0.72, 1.61);       // front wall
+  // Clean rolled top rim ledges
+  bx(0.3, 0.1, 3.6, rimMat, -1.07, 1.24, 0);
+  bx(0.3, 0.1, 3.6, rimMat, 1.07, 1.24, 0);
+  bx(2.44, 0.1, 0.3, rimMat, 0, 1.24, -1.62);
+  bx(2.44, 0.1, 0.3, rimMat, 0, 1.24, 1.62);
+  // Simple low-poly faucet at front rim
+  bx(0.14, 0.32, 0.14, footMat, 0, 1.42, 1.64);
+  bx(0.1, 0.08, 0.34, footMat, 0, 1.54, 1.46);
+  // Calm translucent bath water surface
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(1.94, 3.04), waterMat);
+  water.rotation.x = -Math.PI / 2; water.position.y = 0.94; water.receiveShadow = true;
+  g.add(water);
+  return { g, mats };
+}
+function _disposeProp(p) {
+  if (!p) return;
+  if (p.g.parent) p.g.parent.remove(p.g);
+  p.g.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+  for (const mt of p.mats) mt.dispose();
+}
 function _disposeAuraObj(a) {
-  scene.remove(a.g);
-  for (const mt of a.mats) mt.dispose();
-  if (a.light) { a.light.hold = false; a.light.t = a.light.life; a.light.i0 = 0; a.light.follow = null; a.light = null; }
+  if (a.prop) { _disposeProp(a.prop); a.prop = null; }
+  if (a.handProp) { _disposeProp(a.handProp); a.handProp = null; }
 }
 function stopEmoteAura(f, instant = false) {
   const id = typeof f === 'string' ? f : f.id;
   const a = emoteAuras.get(id); if (!a) return;
   emoteAuras.delete(id);
-  if (a.light) { a.light.hold = false; a.light.t = 0; a.light.life = 0.35; a.light.i0 = Math.min(a.light.i0, 18); a.light.follow = null; a.light = null; }
-  if (instant) { _disposeAuraObj(a); return; }
-  a.fade = 0.45; a.maxFade = 0.45; fadeOutAuras.push(a);
+  _disposeAuraObj(a);
 }
 function clearAllEmoteAuras() {
   for (const a of emoteAuras.values()) _disposeAuraObj(a);
@@ -5022,272 +5262,33 @@ function clearAllEmoteAuras() {
   fadeOutAuras.length = 0;
 }
 function updateFadeAuras(dt) {
-  for (let i = fadeOutAuras.length - 1; i >= 0; i--) {
-    const a = fadeOutAuras[i]; a.fade -= dt;
-    const k = Math.max(0, a.fade / a.maxFade);
-    a.g.scale.setScalar(1 + (1 - k) * 0.22);
-    for (let j = 0; j < a.mats.length; j++) a.mats[j].opacity = a.baseOp[j] * k;
-    if (a.fade <= 0) { _disposeAuraObj(a); fadeOutAuras.splice(i, 1); }
-  }
   _emoteFovPulse = Math.max(0, _emoteFovPulse - dt * 5.5);
-}
-function _eaMkMat(a, color, op, additive = true, map = null, doubleSide = true) {
-  const mt = new THREE.MeshBasicMaterial({ color, map: map || null, transparent: true, opacity: op, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending, side: doubleSide ? THREE.DoubleSide : THREE.FrontSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 });
-  a.mats.push(mt); a.baseOp.push(op); return mt;
-}
-function _eaAdd(a, geo, color, op, additive = true, map = null) {
-  const m = new THREE.Mesh(geo, _eaMkMat(a, color, op, additive, map));
-  a.g.add(m); return m;
 }
 function _createEmoteAura(f, em) {
   stopEmoteAura(f, true);
-  const M = MOVESETS[f.ms] || MOVESETS.vessel;
-  const D = EMOTE_AURA_DEF[em] || EMOTE_AURA_DEF.wave;
-  const sc = auraScale();
-  const cp = capeSafe(f.cos && f.cos.cp);
-  const c1 = em === 'fit' && cp[0] !== 'none' ? new THREE.Color(cp[1]).getHex() : (em === 'aura' && M.glow ? M.glow : D.c1);
-  const c2 = em === 'fit' && cp[0] !== 'none' ? new THREE.Color(cp[2]).getHex() : D.c2;
-  const c3 = D.c3;
-  const g = new THREE.Group(); g.position.copy(f.pos); scene.add(g);
-  const a = { g, em, mats: [], baseOp: [], parts: {}, light: null, c1, c2, c3, D, sc, t: 0, pulseT: 0.9, fwT: 0.8, animId: f.animId };
-  const P = a.parts;
-  const sigilTex = getEmoteSigilTex();
-
-  // ---- Unique calm, steady, zero-strobe 3D aura architectures ----
-  if (em === 'cursedwalk') {
-    P.darkPool = _eaAdd(a, _eaRingWideGeo, 0x05010a, 0.88, false); P.darkPool.rotation.x = -Math.PI / 2; P.darkPool.position.y = 0.09; P.darkPool.scale.setScalar(1.55);
-    P.sigil = _eaAdd(a, _eaSigilGeo, c1, 0.82 * sc, true, sigilTex); P.sigil.rotation.x = -Math.PI / 2; P.sigil.position.y = 0.14; P.sigil.scale.setScalar(1.52);
-    P.sigil2 = _eaAdd(a, _eaSigilGeo, c2, 0.56 * sc, true, sigilTex); P.sigil2.rotation.x = -Math.PI / 2; P.sigil2.position.y = 0.17; P.sigil2.scale.setScalar(1.05);
-    P.pillar = _eaAdd(a, _eaPillarGeo, c1, 0.16 * sc); P.pillar.position.y = 7.2; P.pillar.scale.set(1.35, 1.0, 1.35);
-    P.pillar2 = _eaAdd(a, _eaColGeo, 0x16021e, 0.36 * sc, false); P.pillar2.position.y = 3.8; P.pillar2.scale.set(1.18, 1.15, 1.18);
-    P.eclipse = _eaAdd(a, _eaCoreGeo, 0x040008, 0.94, false); P.eclipse.position.set(0, 4.35, -1.55); P.eclipse.scale.setScalar(1.15);
-    P.eclipseRim = _eaAdd(a, _eaRingThinGeo, c1, 0.78 * sc); P.eclipseRim.position.set(0, 4.35, -1.55); P.eclipseRim.scale.setScalar(0.95);
-    P.eclipseGold = _eaAdd(a, _eaRingWideGeo, c3, 0.45 * sc); P.eclipseGold.position.set(0, 4.35, -1.55); P.eclipseGold.scale.setScalar(0.72);
-    P.wings = [];
-    for (let i = 0; i < 6; i++) {
-      const ang = (i / 5 - 0.5) * 2.35;
-      const blade = _eaAdd(a, _eaSpikeBigGeo, i % 2 ? c1 : 0x19031c, i % 2 ? 0.62 * sc : 0.76, i % 2 === 1);
-      blade.position.set(Math.sin(ang) * 2.25, 2.75 + Math.cos(ang) * 1.15, -1.45);
-      blade.rotation.z = -ang * 0.76;
-      blade.scale.set(1.1, 1.35, 0.75);
-      P.wings.push(blade);
-    }
-    P.halo1 = _eaAdd(a, _eaRingWideGeo, c1, 0.68 * sc); P.halo1.position.y = 2.4; P.halo1.rotation.x = Math.PI * 0.38;
-    P.halo2 = _eaAdd(a, _eaRingWideGeo, c2, 0.58 * sc); P.halo2.position.y = 2.6; P.halo2.rotation.x = -Math.PI * 0.34;
-    P.crown = _eaAdd(a, _eaRingThinGeo, c3, 0.75 * sc); P.crown.rotation.x = Math.PI / 2; P.crown.position.y = 4.95; P.crown.scale.setScalar(0.55);
-    P.orbs = [];
-    for (let i = 0; i < 6; i++) {
-      const o = _eaAdd(a, _eaOctGeo, i % 3 === 0 ? c3 : i % 2 ? c1 : c2, 0.78 * sc);
-      o.scale.setScalar(0.58);
-      P.orbs.push(o);
-    }
-    P.wave = _eaAdd(a, _eaRingGeo, c1, 0.58 * sc); P.wave.rotation.x = -Math.PI / 2; P.wave.position.y = 0.22;
-  } else if (em === 'aura') {
-    P.sigil = _eaAdd(a, _eaSigilGeo, c1, 0.76 * sc, true, sigilTex); P.sigil.rotation.x = -Math.PI / 2; P.sigil.position.y = 0.14;
-    P.pillar = _eaAdd(a, _eaPillarGeo, c1, 0.16 * sc); P.pillar.position.y = 7.2;
-    P.pillar2 = _eaAdd(a, _eaColGeo, c2, 0.18 * sc); P.pillar2.position.y = 3.8;
-    P.eclipse = _eaAdd(a, _eaCoreGeo, 0x05020a, 0.9, false); P.eclipse.position.set(0, 3.8, -1.6);
-    P.eclipseRim = _eaAdd(a, _eaRingThinGeo, c2, 0.76 * sc); P.eclipseRim.position.set(0, 3.8, -1.6); P.eclipseRim.scale.setScalar(0.84);
-    P.hel1 = _eaAdd(a, _eaRingGeo, c1, 0.68 * sc); P.hel1.position.y = 2.0; P.hel1.rotation.x = Math.PI * 0.36;
-    P.hel2 = _eaAdd(a, _eaRingWideGeo, c3, 0.56 * sc); P.hel2.position.y = 2.2; P.hel2.rotation.x = -Math.PI * 0.32;
-    P.sats = [];
-    for (let i = 0; i < 4; i++) { const o = _eaAdd(a, _eaOctGeo, i % 2 ? c2 : c3, 0.75 * sc); o.scale.setScalar(0.6); P.sats.push(o); }
-  } else if (em === 'honor') {
-    P.halo = _eaAdd(a, _eaRingWideGeo, c1, 0.72 * sc); P.halo.position.set(0, 3.1, -0.9); P.halo.scale.setScalar(0.85);
-    P.halo2 = _eaAdd(a, _eaRingThinGeo, 0xdff6ff, 0.54 * sc); P.halo2.position.set(0, 3.1, -0.9);
-    P.orbR = _eaAdd(a, _eaOrbGeo, c2, 0.8 * sc);
-    P.orbB = _eaAdd(a, _eaOrbGeo, 0x3ea8ff, 0.8 * sc);
-    P.orbP = _eaAdd(a, _eaOrbGeo, c3, 0.72 * sc); P.orbP.scale.setScalar(0.28);
-    P.shafts = [];
-    for (let i = 0; i < 4; i++) {
-      const sh = _eaAdd(a, _eaPillarGeo, i % 2 ? c1 : 0xdff6ff, 0.09 * sc);
-      sh.scale.set(0.45, 1, 0.45); sh.position.set(Math.cos(i * 1.57) * 2.1, 7.2, Math.sin(i * 1.57) * 2.1);
-      P.shafts.push(sh);
-    }
-    P.sigil = _eaAdd(a, _eaSigilGeo, c1, 0.48 * sc, true, sigilTex); P.sigil.rotation.x = -Math.PI / 2; P.sigil.position.y = 0.14;
-  } else if (em === 'boss') {
-    P.vortex = _eaAdd(a, _eaSigilGeo, c1, 0.74 * sc, true, sigilTex); P.vortex.rotation.x = -Math.PI / 2; P.vortex.position.y = 0.14; P.vortex.scale.setScalar(1.22);
-    P.darkPool = _eaAdd(a, _eaRingWideGeo, D.dark, 0.84, false); P.darkPool.rotation.x = -Math.PI / 2; P.darkPool.position.y = 0.11; P.darkPool.scale.setScalar(1.12);
-    P.crown = _eaAdd(a, _eaRingThinGeo, c3, 0.76 * sc); P.crown.rotation.x = Math.PI / 2; P.crown.position.y = 4.35; P.crown.scale.setScalar(0.58);
-    P.spikes = [];
-    for (let i = 0; i < 6; i++) {
-      const sp = _eaAdd(a, _eaSpikeBigGeo, i % 2 ? c1 : c2, 0.68 * sc);
-      const ang = (i / 5 - 0.5) * 2.2;
-      sp.position.set(Math.sin(ang) * 1.9, 2.5 + Math.cos(ang) * 0.9, -1.35);
-      sp.rotation.z = -ang * 0.72;
-      P.spikes.push(sp);
-    }
-    P.shk = _eaAdd(a, _eaRingGeo, c1, 0.52 * sc); P.shk.rotation.x = -Math.PI / 2; P.shk.position.y = 0.35;
-  } else if (em === 'fit') {
-    P.sigil = _eaAdd(a, _eaSigilGeo, c1, 0.5 * sc, true, sigilTex); P.sigil.rotation.x = -Math.PI / 2; P.sigil.position.y = 0.14; P.sigil.scale.setScalar(1.08);
-    P.halo = _eaAdd(a, _eaRingWideGeo, c2, 0.56 * sc); P.halo.position.set(0, 2.8, -1.05); P.halo.scale.setScalar(0.88);
-    P.spots = [];
-    for (let i = 0; i < 2; i++) {
-      const sp = _eaAdd(a, _eaSpotGeo, i ? c2 : c1, 0.11 * sc);
-      sp.position.set(i ? 2.4 : -2.4, 5.6, 0); sp.rotation.z = i ? -0.38 : 0.38;
-      P.spots.push(sp);
-    }
-    P.ring = _eaAdd(a, _eaRingWideGeo, c2, 0.62 * sc); P.ring.position.y = 0.15; P.ring.rotation.x = -Math.PI / 2;
-    P.gems = [];
-    for (let i = 0; i < 4; i++) { const gm = _eaAdd(a, _eaOctGeo, i % 2 ? c1 : c2, 0.68 * sc); gm.scale.setScalar(0.36); P.gems.push(gm); }
-  } else if (em === 'flex') {
-    P.plumeL = _eaAdd(a, _eaSpikeBigGeo, c1, 0.62 * sc); P.plumeL.position.set(-1.35, 3.0, -0.2);
-    P.plumeR = _eaAdd(a, _eaSpikeBigGeo, c1, 0.62 * sc); P.plumeR.position.set(1.35, 3.0, -0.2);
-    P.spikes = [];
-    for (let i = 0; i < 8; i++) {
-      const sp = _eaAdd(a, _eaConeGeo, i % 2 ? c2 : c3, 0.64 * sc);
-      const a0 = (i / 8) * Math.PI * 2;
-      sp.position.set(Math.cos(a0) * 1.4, 1.9, Math.sin(a0) * 1.4);
-      sp.rotation.z = -Math.cos(a0) * 1.1; sp.rotation.x = Math.sin(a0) * 1.1;
-      P.spikes.push({ m: sp, a0 });
-    }
-    P.seismic = _eaAdd(a, _eaRingWideGeo, c2, 0.56 * sc); P.seismic.rotation.x = -Math.PI / 2; P.seismic.position.y = 0.15;
-    P.col = _eaAdd(a, _eaColGeo, c1, 0.16 * sc); P.col.position.y = 2.8;
-  } else if (em === 'victory') {
-    P.crown = _eaAdd(a, _eaRingThinGeo, c1, 0.8 * sc); P.crown.rotation.x = Math.PI / 2; P.crown.position.y = 4.6; P.crown.scale.setScalar(0.62);
-    P.gems = [];
-    for (let i = 0; i < 6; i++) { const gm = _eaAdd(a, _eaOctGeo, i % 2 ? c2 : c3, 0.76 * sc); gm.scale.setScalar(0.42); P.gems.push(gm); }
-    P.spot = _eaAdd(a, _eaSpotGeo, c2, 0.12 * sc); P.spot.position.y = 5.8;
-    P.ribbons = [_eaAdd(a, _eaRingGeo, c1, 0.58 * sc), _eaAdd(a, _eaRingGeo, c3, 0.52 * sc)];
-    P.ribbons[0].position.y = 1.6; P.ribbons[1].position.y = 2.8;
-  } else if (em === 'meditate') {
-    P.dome = _eaAdd(a, _eaDomeGeo, c1, 0.16 * sc); P.dome.position.y = 0.1;
-    P.petals = [];
-    for (let i = 0; i < 8; i++) {
-      const pt = _eaAdd(a, _eaSpikeBigGeo, i % 2 ? c1 : c2, 0.48 * sc);
-      const a0 = (i / 8) * Math.PI * 2;
-      pt.scale.set(1.15, 0.42, 0.35);
-      pt.position.set(Math.cos(a0) * 1.9, 0.55, Math.sin(a0) * 1.9);
-      pt.rotation.y = -a0; pt.rotation.z = -1.1;
-      P.petals.push({ m: pt, a0 });
-    }
-    P.beads = [];
-    for (let i = 0; i < 9; i++) { const bd = _eaAdd(a, _eaBeadGeo, i % 3 === 0 ? c3 : c1, 0.78 * sc); P.beads.push(bd); }
-    P.sigil = _eaAdd(a, _eaSigilGeo, c2, 0.52 * sc, true, sigilTex); P.sigil.rotation.x = -Math.PI / 2; P.sigil.position.y = 0.13;
-  } else if (em === 'taunt') {
-    P.slashes = [];
-    for (const side of [-1, 1]) {
-      const s1 = _eaAdd(a, _eaSlashGeo, c1, 0.72 * sc); s1.position.set(side * 1.9, 2.7, 0); s1.rotation.z = 0.78;
-      const s2 = _eaAdd(a, _eaSlashGeo, c2, 0.7 * sc); s2.position.set(side * 1.9, 2.7, 0); s2.rotation.z = -0.78;
-      P.slashes.push([s1, s2]);
-    }
-    P.saw = _eaAdd(a, _eaGearGeo, c1, 0.62 * sc); P.saw.rotation.x = -Math.PI / 2; P.saw.position.y = 0.24;
-    P.saw2 = _eaAdd(a, _eaRingThinGeo, c2, 0.54 * sc); P.saw2.position.y = 2.0; P.saw2.rotation.x = Math.PI * 0.4;
-  } else if (em === 'wait') {
-    P.gear = _eaAdd(a, _eaGearGeo, c2, 0.7 * sc); P.gear.rotation.x = -Math.PI / 2; P.gear.position.y = 0.18;
-    P.inner = _eaAdd(a, _eaRingThinGeo, c1, 0.64 * sc); P.inner.rotation.x = -Math.PI / 2; P.inner.position.y = 0.22;
-    P.handL = _eaAdd(a, _eaClockHandGeo, c3, 0.76 * sc); P.handL.position.y = 0.24;
-    P.handS = _eaAdd(a, _eaClockHandGeo, c2, 0.76 * sc); P.handS.scale.set(1.2, 1, 0.62); P.handS.position.y = 0.26;
-    P.shards = [];
-    for (let i = 0; i < 6; i++) { const sd = _eaAdd(a, _eaOctGeo, c1, 0.68 * sc); sd.scale.setScalar(0.38); P.shards.push(sd); }
-  } else if (em === 'laugh') {
-    P.rings = [];
-    for (let i = 0; i < 3; i++) {
-      const r = _eaAdd(a, _eaRingThinGeo, [c1, c2, c3][i], 0.64 * sc);
-      r.position.y = 1.6 + i * 0.9; r.scale.setScalar(0.85 + i * 0.16);
-      P.rings.push(r);
-    }
-    P.star = _eaAdd(a, _eaGearGeo, c1, 0.6 * sc); P.star.position.set(0, 3.6, -0.8); P.star.scale.setScalar(0.52);
-  } else if (em === 'bow') {
-    P.arcL = _eaAdd(a, _eaHaloArcGeo, c1, 0.68 * sc); P.arcL.position.set(-0.3, 2.2, -0.5); P.arcL.rotation.z = Math.PI * 0.42;
-    P.arcR = _eaAdd(a, _eaHaloArcGeo, c2, 0.68 * sc); P.arcR.position.set(0.3, 2.2, -0.5); P.arcR.rotation.z = -Math.PI * 0.58;
-    P.rip1 = _eaAdd(a, _eaRingThinGeo, c2, 0.56 * sc); P.rip1.rotation.x = -Math.PI / 2; P.rip1.position.y = 0.14;
-    P.rip2 = _eaAdd(a, _eaRingGeo, c1, 0.5 * sc); P.rip2.rotation.x = -Math.PI / 2; P.rip2.position.y = 0.16;
-  } else if (em === 'wave') {
-    P.w1 = _eaAdd(a, _eaRingThinGeo, c1, 0.6 * sc); P.w1.rotation.x = -Math.PI / 2; P.w1.position.y = 0.18;
-    P.w2 = _eaAdd(a, _eaRingGeo, c2, 0.54 * sc); P.w2.position.y = 2.0; P.w2.rotation.x = Math.PI * 0.3;
-    P.orbs = [];
-    for (let i = 0; i < 4; i++) { const o = _eaAdd(a, _eaBeadGeo, i % 2 ? c1 : c3, 0.72 * sc); o.scale.setScalar(0.8); P.orbs.push(o); }
-  } else if (em === 'shadowclone') {
-    P.darkPool = _eaAdd(a, _eaRingWideGeo, D.dark, 0.85, false); P.darkPool.rotation.x = -Math.PI / 2; P.darkPool.position.y = 0.1; P.darkPool.scale.setScalar(1.15);
-    P.r1 = _eaAdd(a, _eaRingGeo, c1, 0.64 * sc); P.r1.position.set(-1.7, 1.8, -0.4); P.r1.rotation.y = 0.5; P.r1.scale.setScalar(0.75);
-    P.r2 = _eaAdd(a, _eaRingGeo, c2, 0.64 * sc); P.r2.position.set(1.7, 1.8, -0.4); P.r2.rotation.y = -0.5; P.r2.scale.setScalar(0.75);
-    P.sigil = _eaAdd(a, _eaSigilGeo, c1, 0.62 * sc, true, sigilTex); P.sigil.rotation.x = -Math.PI / 2; P.sigil.position.y = 0.14;
-  } else if (em === 'zenith') {
-    P.halo = _eaAdd(a, _eaRingWideGeo, c2, 0.74 * sc); P.halo.position.set(0, 3.6, -1.0); P.halo.scale.setScalar(0.82);
-    P.arcL = _eaAdd(a, _eaHaloArcGeo, c1, 0.64 * sc); P.arcL.position.set(0, 2.4, -0.3);
-    P.arcR = _eaAdd(a, _eaHaloArcGeo, c3, 0.58 * sc); P.arcR.position.set(0, 2.4, -0.3); P.arcR.rotation.z = Math.PI;
-    P.stars = [];
-    for (let i = 0; i < 8; i++) { const o = _eaAdd(a, _eaOctGeo, i % 2 ? c2 : c3, 0.78 * sc); o.scale.setScalar(0.32); P.stars.push(o); }
-    P.sigil = _eaAdd(a, _eaSigilGeo, c1, 0.54 * sc, true, sigilTex); P.sigil.rotation.x = -Math.PI / 2; P.sigil.position.y = 0.14;
-  } else if (em === 'frostthrone') {
-    P.sigil = _eaAdd(a, _eaSigilGeo, c1, 0.68 * sc, true, sigilTex); P.sigil.rotation.x = -Math.PI / 2; P.sigil.position.y = 0.14; P.sigil.scale.setScalar(1.12);
-    P.ring = _eaAdd(a, _eaRingWideGeo, c2, 0.56 * sc); P.ring.rotation.x = -Math.PI / 2; P.ring.position.y = 0.22;
-    P.shards = [];
-    for (let i = 0; i < 6; i++) { const s = _eaAdd(a, _eaConeGeo, i % 2 ? c1 : c2, 0.64 * sc); s.scale.set(0.85, 0.72, 0.85); P.shards.push(s); }
-    P.dome = _eaAdd(a, _eaDomeGeo, c1, 0.12 * sc); P.dome.position.y = 0.1;
-  } else if (em === 'crimsonrain') {
-    P.darkPool = _eaAdd(a, _eaRingWideGeo, D.dark, 0.78, false); P.darkPool.rotation.x = -Math.PI / 2; P.darkPool.position.y = 0.1; P.darkPool.scale.setScalar(1.1);
-    P.sigil = _eaAdd(a, _eaSigilGeo, c1, 0.7 * sc, true, sigilTex); P.sigil.rotation.x = -Math.PI / 2; P.sigil.position.y = 0.14;
-    P.halo = _eaAdd(a, _eaRingThinGeo, c1, 0.65 * sc); P.halo.position.set(0, 3.2, -0.9);
-    P.col = _eaAdd(a, _eaColGeo, c1, 0.14 * sc); P.col.position.y = 3.2;
-  } else if (em === 'lightninggod') {
-    P.crown = _eaAdd(a, _eaRingThinGeo, c3, 0.78 * sc); P.crown.rotation.x = Math.PI / 2; P.crown.position.y = 4.4; P.crown.scale.setScalar(0.6);
-    P.hel1 = _eaAdd(a, _eaRingGeo, c1, 0.68 * sc); P.hel1.position.y = 2.2; P.hel1.rotation.x = Math.PI * 0.35;
-    P.shards = [];
-    for (let i = 0; i < 6; i++) { const o = _eaAdd(a, _eaOctGeo, i % 2 ? c2 : c3, 0.74 * sc); o.scale.setScalar(0.42); P.shards.push(o); }
-    P.sigil = _eaAdd(a, _eaSigilGeo, c1, 0.6 * sc, true, sigilTex); P.sigil.rotation.x = -Math.PI / 2; P.sigil.position.y = 0.14;
-  } else if (em === 'sakuradrift') {
-    P.halo = _eaAdd(a, _eaRingWideGeo, c1, 0.56 * sc); P.halo.rotation.x = -Math.PI / 2; P.halo.position.y = 0.18;
-    P.arcL = _eaAdd(a, _eaHaloArcGeo, c2, 0.58 * sc); P.arcL.position.set(0, 2.5, -0.5); P.arcL.rotation.z = 0.4;
-    P.orbs = [];
-    for (let i = 0; i < 6; i++) { const o = _eaAdd(a, _eaPetalGeo, i % 2 ? c1 : c2, 0.8 * sc); o.scale.setScalar(1.4); P.orbs.push(o); }
-  } else if (em === 'royalcape') {
-    P.crown = _eaAdd(a, _eaRingThinGeo, c1, 0.74 * sc); P.crown.rotation.x = Math.PI / 2; P.crown.position.y = 4.35; P.crown.scale.setScalar(0.55);
-    P.sigil = _eaAdd(a, _eaSigilGeo, c2, 0.58 * sc, true, sigilTex); P.sigil.rotation.x = -Math.PI / 2; P.sigil.position.y = 0.14;
-    P.crests = [_eaAdd(a, _eaOctGeo, c1, 0.74 * sc), _eaAdd(a, _eaOctGeo, c1, 0.74 * sc)];
-    P.crests.forEach(c => c.scale.setScalar(0.52));
-  } else if (em === 'phantomfloat') {
-    P.dome = _eaAdd(a, _eaDomeGeo, c1, 0.14 * sc); P.dome.position.y = 0.08;
-    P.rings = [_eaAdd(a, _eaRingThinGeo, c1, 0.62 * sc), _eaAdd(a, _eaRingGeo, c2, 0.52 * sc)];
-    P.rings[0].rotation.x = -Math.PI / 2; P.rings[0].position.y = 0.25;
-    P.rings[1].rotation.x = Math.PI * 0.42; P.rings[1].position.y = 2.4;
-    P.orbs = [];
-    for (let i = 0; i < 5; i++) { const o = _eaAdd(a, _eaBeadGeo, i % 2 ? c1 : c2, 0.72 * sc); P.orbs.push(o); }
-  } else if (em === 'goldengod') {
-    P.wheel = _eaAdd(a, _eaGearGeo, c1, 0.78 * sc); P.wheel.position.set(0, 3.3, -1.2); P.wheel.scale.setScalar(1.08);
-    P.wheelIn = _eaAdd(a, _eaRingThinGeo, c2, 0.68 * sc); P.wheelIn.position.set(0, 3.3, -1.2); P.wheelIn.scale.setScalar(1.1);
-    P.sigil = _eaAdd(a, _eaSigilGeo, c1, 0.62 * sc, true, sigilTex); P.sigil.rotation.x = -Math.PI / 2; P.sigil.position.y = 0.14;
-    P.rays = [];
-    for (let i = 0; i < 6; i++) { const o = _eaAdd(a, _eaOctGeo, i % 2 ? c2 : c3, 0.72 * sc); o.scale.setScalar(0.4); P.rays.push(o); }
-  } else if (em === 'voidgaze') {
-    P.darkPool = _eaAdd(a, _eaRingWideGeo, 0x040008, 0.9, false); P.darkPool.rotation.x = -Math.PI / 2; P.darkPool.position.y = 0.1; P.darkPool.scale.setScalar(1.25);
-    P.sigil = _eaAdd(a, _eaSigilGeo, c1, 0.66 * sc, true, sigilTex); P.sigil.rotation.x = -Math.PI / 2; P.sigil.position.y = 0.14;
-    P.core = _eaAdd(a, _eaCoreGeo, 0x05000c, 0.9, false); P.core.position.set(0, 3.4, -1.4); P.core.scale.setScalar(0.88);
-    P.rim = _eaAdd(a, _eaRingThinGeo, c3, 0.65 * sc); P.rim.position.set(0, 3.4, -1.4); P.rim.scale.setScalar(0.75);
-    P.orbs = [];
-    for (let i = 0; i < 4; i++) { const o = _eaAdd(a, _eaOrbGeo, c1, 0.68 * sc); o.scale.setScalar(0.68); P.orbs.push(o); }
-  } else if (em === 'thunderclap') {
-    P.ring1 = _eaAdd(a, _eaRingWideGeo, c1, 0.64 * sc); P.ring1.rotation.x = -Math.PI / 2; P.ring1.position.y = 0.18;
-    P.ring2 = _eaAdd(a, _eaRingGeo, c2, 0.56 * sc); P.ring2.rotation.x = -Math.PI / 2; P.ring2.position.y = 0.24;
-    P.pillar = _eaAdd(a, _eaColGeo, c1, 0.16 * sc); P.pillar.position.y = 3.0;
-  } else if (em === 'coffee') {
-    P.ring = _eaAdd(a, _eaRingThinGeo, c1, 0.45 * sc); P.ring.rotation.x = -Math.PI / 2; P.ring.position.y = 0.14;
-  } else { // sit
-    P.campRing = _eaAdd(a, _eaRingThinGeo, c1, 0.6 * sc); P.campRing.rotation.x = -Math.PI / 2; P.campRing.position.y = 0.15;
-    P.dome = _eaAdd(a, _eaDomeGeo, c2, 0.12 * sc); P.dome.position.y = 0.08; P.dome.scale.setScalar(0.95);
-    P.lanterns = [];
-    for (let i = 0; i < 4; i++) { const ln = _eaAdd(a, _eaLanternGeo, i % 2 ? c1 : c3, 0.72 * sc); P.lanterns.push(ln); }
+  const a = { em, t: 0, animId: f.animId, stepSign: 0, prop: null, handProp: null };
+  if (em === 'bathtub') {
+    const p = _mkBathtubProp();
+    p.g.position.set(f.pos.x, f.pos.y, f.pos.z);
+    p.g.rotation.y = f.yaw;
+    scene.add(p.g);
+    a.prop = p;
+  } else if (em === 'chill2' && f.model && f.model.armR) {
+    const hp = _mkSodaCanProp();
+    f.model.armR.add(hp.g);
+    a.handProp = hp;
   }
-
-  // Calm, steady warm aura lighting (no strobe, no blinding flash!)
-  const light = flashLight(f.pos.clone().add(V(0, 2.5, 0)), c1, 16 * D.int * sc, 18, 99, p => p.set(f.pos.x, f.pos.y + 2.5, f.pos.z));
-  if (light) { light.hold = true; a.light = light; }
   emoteAuras.set(f.id, a);
-  fxRing(f.pos.clone().add(V(0, 0.16, 0)), c1, 0.9, (5.2 + D.int) * sc, 0.85);
-  burst(f.pos.clone().add(V(0, 1.2, 0)), c1, Math.round((em === 'cursedwalk' ? 28 : 14) * sc), 5.5, 0.24, 1.05, { up: 5.5, spread: 0.9 });
-  if (f.kind === 'local') {
-    _emoteFovPulse = Math.max(_emoteFovPulse, D.fov * sc);
-    addShake(D.shake * sc);
-    SFX.play(D.sfx || 'aurapulse', f.pos);
-  }
   return a;
 }
 function emoteFx(f, dt) {
-  const last = f.lastXZ || (f.lastXZ = f.pos.clone()); f.speed2 = Math.min(30, Math.hypot(f.pos.x - last.x, f.pos.z - last.z) / Math.max(dt, 0.001)); f.walking = f.speed2 > 0.5; last.copy(f.pos);
+  const last = f.lastXZ || (f.lastXZ = f.pos.clone());
+  f.speed2 = Math.min(30, Math.hypot(f.pos.x - last.x, f.pos.z - last.z) / Math.max(dt, 0.001));
+  f.walking = f.speed2 > 0.5;
+  last.copy(f.pos);
   const active = f.action && f.action.emote && f.alive;
   if (!active) {
-    if (emoteAuras.has(f.id)) stopEmoteAura(f);
+    if (emoteAuras.has(f.id)) stopEmoteAura(f, true);
     if (f._wasEmoting) { f._wasEmoting = false; resetPose(f); }
     return;
   }
@@ -5295,176 +5296,44 @@ function emoteFx(f, dt) {
   const em = f.anim;
   let a = emoteAuras.get(f.id);
   if (!a || a.em !== em || a.animId !== f.animId) a = _createEmoteAura(f, em);
-  a.t += dt; a.g.position.copy(f.pos);
-  const t = a.t, P = a.parts, D = a.D, sc = a.sc;
+  a.t += dt;
 
-  if (em === 'cursedwalk') {
-    P.sigil.rotation.z -= dt * 0.72; P.sigil.scale.setScalar(1.52 + Math.sin(t * 1.3) * 0.06);
-    P.sigil2.rotation.z += dt * 1.05;
-    P.pillar.rotation.y += dt * 0.8;
-    P.pillar2.rotation.y -= dt * 0.95;
-    P.eclipseRim.rotation.z += dt * 0.95;
-    P.eclipseGold.rotation.z -= dt * 0.65;
-    P.halo1.rotation.z += dt * 1.1; P.halo1.rotation.y += dt * 0.5;
-    P.halo2.rotation.z -= dt * 0.9; P.halo2.rotation.x = -Math.PI * 0.34 + Math.sin(t * 1.1) * 0.14;
-    P.crown.rotation.z += dt * 0.85; P.crown.position.y = 4.95 + Math.sin(t * 1.3) * 0.09;
-    P.wings.forEach((b, i) => { b.scale.set(1.1, 1.35 + Math.sin(t * 1.4 + i * 0.6) * 0.08, 0.75); });
-    P.orbs.forEach((o, i) => { const ang = t * 1.15 + (i / 6) * Math.PI * 2; o.position.set(Math.cos(ang) * 2.85, 2.35 + Math.sin(t * 1.5 + i) * 0.55, Math.sin(ang) * 2.85); o.rotation.x += dt * 1.4; o.rotation.y += dt * 1.7; });
-    const sp = (t * 0.48) % 1; P.wave.scale.setScalar(0.8 + sp * 2.2); P.wave.material.opacity = a.baseOp[a.mats.indexOf(P.wave.material)] * (1 - sp);
-    a.g.rotation.y = f.yaw;
-  } else if (em === 'aura') {
-    P.sigil.rotation.z += dt * 0.9; P.sigil.scale.setScalar(1 + Math.sin(t * 1.5) * 0.05);
-    P.pillar.rotation.y += dt * 1.1; P.pillar.scale.set(1 + Math.sin(t * 1.8) * 0.06, 1, 1 + Math.cos(t * 1.8) * 0.06);
-    P.pillar2.rotation.y -= dt * 1.4;
-    P.eclipseRim.rotation.z += dt * 1.1; P.eclipseRim.scale.setScalar(0.84 + Math.sin(t * 1.5) * 0.03);
-    P.hel1.rotation.z += dt * 1.4; P.hel1.rotation.y += dt * 0.65;
-    P.hel2.rotation.z -= dt * 1.2; P.hel2.rotation.x = -Math.PI * 0.32 + Math.sin(t * 1.1) * 0.18;
-    P.sats.forEach((o, i) => { const ang = t * 1.3 + i * Math.PI * 0.5; o.position.set(Math.cos(ang) * 2.45, 2.2 + Math.sin(t * 1.6 + i) * 0.65, Math.sin(ang) * 2.45); o.rotation.x += dt * 1.5; o.rotation.y += dt * 2.0; });
-  } else if (em === 'honor') {
-    P.halo.rotation.z += dt * 0.7; P.halo2.rotation.z -= dt * 1.1;
-    const conv = 0.85 + Math.sin(t * 0.95) * 0.75 + 0.5;
-    P.orbR.position.set(Math.cos(t * 1.35) * conv, 2.8 + Math.sin(t * 1.2) * 0.28, Math.sin(t * 1.35) * conv);
-    P.orbB.position.set(Math.cos(t * 1.35 + Math.PI) * conv, 2.8 - Math.sin(t * 1.2) * 0.28, Math.sin(t * 1.35 + Math.PI) * conv);
-    P.orbP.position.set(0, 2.8, 0); P.orbP.scale.setScalar(0.32 + Math.max(0, 1.3 - conv) * 0.85);
-    P.shafts.forEach((sh, i) => { sh.rotation.y += dt * 0.45; sh.position.y = 7.2 + Math.sin(t * 1.1 + i) * 0.45; });
-    P.sigil.rotation.z -= dt * 0.55;
-  } else if (em === 'boss') {
-    P.vortex.rotation.z -= dt * 1.0; P.vortex.scale.setScalar(1.22 + Math.sin(t * 1.5) * 0.06);
-    P.crown.rotation.z += dt * 0.9; P.crown.position.y = 4.35 + Math.sin(t * 1.4) * 0.09;
-    const breath = 1 + Math.sin(t * 1.5) * 0.09;
-    P.spikes.forEach((sp, i) => sp.scale.set(1, breath + (i % 2) * 0.08, 1));
-    const sp = (t * 0.55) % 1; P.shk.scale.setScalar(0.65 + sp * 1.65); P.shk.material.opacity = a.baseOp[a.mats.indexOf(P.shk.material)] * (1 - sp);
-    a.g.rotation.y = f.yaw;
-  } else if (em === 'fit') {
-    P.sigil.rotation.z += dt * 0.55;
-    P.halo.rotation.z += dt * 0.65;
-    P.spots[0].rotation.z = 0.38 + Math.sin(t * 0.9) * 0.1;
-    P.spots[1].rotation.z = -0.38 - Math.sin(t * 0.9) * 0.1;
-    P.ring.rotation.z -= dt * 0.65;
-    P.gems.forEach((gm, i) => { const ang = t * 1.1 + i * Math.PI * 0.5; gm.position.set(Math.cos(ang) * 2.25, 1.9 + Math.sin(t * 1.4 + i) * 0.35, Math.sin(ang) * 2.25); gm.rotation.y += dt * 1.5; });
-    a.g.rotation.y = f.yaw;
-  } else if (em === 'flex') {
-    const fl = 0.94 + Math.sin(t * 2.2) * 0.1;
-    P.plumeL.scale.set(fl, fl * 1.1, fl); P.plumeR.scale.set(fl, fl * 1.1, fl);
-    P.spikes.forEach(({ m, a0 }, i) => { const r = 1.45 + Math.sin(t * 1.8 + i) * 0.12; m.position.set(Math.cos(a0) * r, 1.9 + Math.sin(t * 1.8 + i) * 0.12, Math.sin(a0) * r); });
-    const sp = (t * 0.55) % 1; P.seismic.scale.setScalar(0.7 + sp * 1.15); P.seismic.material.opacity = a.baseOp[a.mats.indexOf(P.seismic.material)] * (1 - sp);
-    P.col.rotation.y += dt * 1.25;
-  } else if (em === 'victory') {
-    P.crown.rotation.z += dt * 0.95; P.crown.position.y = 4.6 + Math.sin(t * 1.5) * 0.1;
-    P.gems.forEach((gm, i) => { const ang = t * 1.1 + (i / 6) * Math.PI * 2; gm.position.set(Math.cos(ang) * 1.25, 4.6 + Math.sin(t * 1.6 + i) * 0.1, Math.sin(ang) * 1.25); gm.rotation.y += dt * 1.8; });
-    P.ribbons[0].rotation.z += dt * 1.0; P.ribbons[0].rotation.x = Math.sin(t * 1.1) * 0.38;
-    P.ribbons[1].rotation.z -= dt * 0.9; P.ribbons[1].rotation.y = Math.cos(t * 1.1) * 0.38;
-    a.fwT -= dt;
-    if (a.fwT <= 0 && !Settings.low) {
-      a.fwT = rand(0.95, 1.5);
-      const fp = f.pos.clone().add(V(rand(-3.0, 3.0), rand(4.5, 7.2), rand(-3.0, 3.0)));
-      const fc = [0xffd34a, 0xff7ac8, 0x7ef0ff, 0xa6ff82][Math.floor(Math.random() * 4)];
-      burst(fp, fc, Math.round(10 * sc), 5.5, 0.2, 0.95, { g: 5.5, spread: 1 });
+  // Bathtub prop stays flush on ground aligned with character yaw
+  if (em === 'bathtub' && a.prop) {
+    a.prop.g.position.set(f.pos.x, f.pos.y, f.pos.z);
+    a.prop.g.rotation.y = f.yaw;
+    return;
+  }
+
+  // ONLY Cursed Walk gets subtle low-lying footstep wisps on each planted stride
+  if (em === 'cursedwalk' && f.walking) {
+    const s = Math.sin(f.animT * 3.2);
+    const sign = s >= 0 ? 1 : -1;
+    if (a.stepSign !== 0 && sign !== a.stepSign) {
+      const side = sign > 0 ? -0.34 : 0.34;
+      const cx = Math.cos(f.yaw), sx = Math.sin(f.yaw);
+      const fx = f.pos.x + cx * side + sx * 0.22;
+      const fz = f.pos.z - sx * side + cx * 0.22;
+      const fy = f.pos.y + 0.06;
+      // Subtle low-lying dark/blue-violet cursed energy wisp trail (~1.15s clean fade, zero flash)
+      burst(V(fx, fy, fz), 0x160f30, 3, 0.45, 0.24, 1.15, { up: 0.35, drag: 2.6, dark: true, spread: 0.25 });
+      burst(V(fx, fy + 0.03, fz), 0x3b2c8a, 2, 0.55, 0.14, 1.05, { up: 0.55, drag: 2.4, spread: 0.22 });
     }
-  } else if (em === 'meditate') {
-    P.dome.scale.setScalar(1 + Math.sin(t * 1.2) * 0.05);
-    P.petals.forEach(({ m }, i) => { m.position.y = 0.55 + Math.sin(t * 1.4 + i * 0.8) * 0.12; m.rotation.z = -1.1 + Math.sin(t * 1.1 + i) * 0.06; });
-    P.beads.forEach((bd, i) => { const ang = t * 0.9 + (i / 9) * Math.PI * 2; bd.position.set(Math.cos(ang) * 2.15, 2.35 + Math.sin(ang * 2 + t) * 0.42, Math.sin(ang) * 2.15); });
-    P.sigil.rotation.z += dt * 0.38;
-  } else if (em === 'taunt') {
-    const fl = 0.95 + Math.sin(t * 2.2) * 0.09;
-    P.slashes.forEach(([s1, s2], i) => { s1.scale.setScalar(fl); s2.scale.setScalar(fl); const y = 2.7 + Math.sin(t * 1.8 + i * 2) * 0.12; s1.position.y = y; s2.position.y = y; });
-    P.saw.rotation.z += dt * 1.5; P.saw2.rotation.z -= dt * 1.2;
-  } else if (em === 'wait') {
-    P.gear.rotation.z += dt * 0.5; P.inner.rotation.z -= dt * 0.85;
-    P.handL.rotation.y = -t * 0.95; P.handS.rotation.y = -t * 0.24;
-    P.shards.forEach((sd, i) => { const ang = i * 1.047 + Math.sin(t * 0.4) * 0.12; sd.position.set(Math.cos(ang) * 2.4, 1.5 + (i % 3) * 0.9 + Math.sin(t * 1.1 + i) * 0.08, Math.sin(ang) * 2.4); });
-  } else if (em === 'laugh') {
-    P.rings.forEach((r, i) => { r.rotation.x = Math.sin(t * 1.8 + i) * 0.55; r.rotation.z += dt * (1.2 + i * 0.5) * (i % 2 ? -1 : 1); r.position.y = 1.6 + i * 0.8 + Math.sin(t * 2.2 + i) * 0.16; });
-    P.star.rotation.z += dt * 1.5;
-  } else if (em === 'bow') {
-    P.arcL.rotation.z = Math.PI * 0.42 + Math.sin(t * 1.2) * 0.06;
-    P.arcR.rotation.z = -Math.PI * 0.58 - Math.sin(t * 1.2) * 0.06;
-    const p1 = (t * 0.45) % 1, p2 = (t * 0.45 + 0.5) % 1;
-    P.rip1.scale.setScalar(0.55 + p1 * 1.75); P.rip2.scale.setScalar(0.55 + p2 * 1.75);
-    P.rip1.material.opacity = a.baseOp[a.mats.indexOf(P.rip1.material)] * (1 - p1); P.rip2.material.opacity = a.baseOp[a.mats.indexOf(P.rip2.material)] * (1 - p2);
-  } else if (em === 'wave') {
-    const p1 = (t * 0.55) % 1; P.w1.scale.setScalar(0.6 + p1 * 1.6); P.w1.material.opacity = a.baseOp[a.mats.indexOf(P.w1.material)] * (1 - p1);
-    P.w2.rotation.z += dt * 1.1;
-    P.orbs.forEach((o, i) => { const ang = t * 1.4 + i * 1.57; o.position.set(Math.cos(ang) * 1.9, 1.4 + ((t * 1.1 + i * 0.7) % 2.6), Math.sin(ang) * 1.9); });
-  } else if (em === 'shadowclone') {
-    P.sigil.rotation.z -= dt * 0.65;
-    P.r1.rotation.z += dt * 0.9; P.r1.position.y = 1.8 + Math.sin(t * 1.3) * 0.2;
-    P.r2.rotation.z -= dt * 0.9; P.r2.position.y = 1.8 - Math.sin(t * 1.3) * 0.2;
-  } else if (em === 'zenith') {
-    P.halo.rotation.z += dt * 0.65; P.arcL.rotation.y += dt * 0.7; P.arcR.rotation.y -= dt * 0.55; P.sigil.rotation.z += dt * 0.45;
-    P.stars.forEach((o, i) => { const ang = t * 0.85 + (i / 8) * Math.PI * 2; o.position.set(Math.cos(ang) * 2.4, 2.2 + Math.sin(t * 1.4 + i) * 0.85, Math.sin(ang) * 2.4); o.rotation.y += dt * 1.2; });
-  } else if (em === 'frostthrone') {
-    P.sigil.rotation.z += dt * 0.4; P.ring.rotation.z -= dt * 0.55;
-    P.shards.forEach((s, i) => { const ang = t * 0.7 + (i / 6) * Math.PI * 2; s.position.set(Math.cos(ang) * 2.35, 1.8 + Math.sin(t * 1.3 + i) * 0.35, Math.sin(ang) * 2.35); s.rotation.y = -ang; });
-  } else if (em === 'crimsonrain') {
-    P.sigil.rotation.z -= dt * 0.5; P.halo.rotation.z += dt * 0.65; P.col.rotation.y += dt * 0.55;
-  } else if (em === 'lightninggod') {
-    P.crown.rotation.z += dt * 0.9; P.hel1.rotation.z += dt * 1.2; P.sigil.rotation.z += dt * 0.7;
-    P.shards.forEach((o, i) => { const ang = t * 1.4 + (i / 6) * Math.PI * 2; o.position.set(Math.cos(ang) * 2.2, 2.2 + Math.sin(t * 1.6 + i) * 0.45, Math.sin(ang) * 2.2); o.rotation.x += dt * 1.5; });
-  } else if (em === 'sakuradrift') {
-    P.halo.rotation.z += dt * 0.45; P.arcL.rotation.y += dt * 0.45;
-    P.orbs.forEach((o, i) => { const ang = t * 0.85 + (i / 6) * Math.PI * 2; o.position.set(Math.cos(ang) * 2.2, 1.6 + Math.sin(t * 1.2 + i) * 0.6, Math.sin(ang) * 2.2); o.rotation.z += dt * 1.1; });
-  } else if (em === 'royalcape') {
-    P.crown.rotation.z += dt * 0.7; P.sigil.rotation.z -= dt * 0.45;
-    P.crests.forEach((c, i) => { const ang = t * 0.85 + i * Math.PI; c.position.set(Math.cos(ang) * 2.0, 2.4 + Math.sin(t * 1.3 + i) * 0.25, Math.sin(ang) * 2.0); c.rotation.y += dt * 1.2; });
-    a.g.rotation.y = f.yaw;
-  } else if (em === 'phantomfloat') {
-    P.dome.scale.setScalar(1 + Math.sin(t * 1.2) * 0.06);
-    P.rings[0].rotation.z += dt * 0.6; P.rings[1].rotation.z -= dt * 0.85;
-    P.orbs.forEach((o, i) => { const ang = t * 0.9 + (i / 5) * Math.PI * 2; o.position.set(Math.cos(ang) * 2.1, 2.2 + Math.sin(t * 1.3 + i) * 0.5, Math.sin(ang) * 2.1); });
-  } else if (em === 'goldengod') {
-    P.wheel.rotation.z += dt * 0.42; P.wheelIn.rotation.z -= dt * 0.6; P.sigil.rotation.z += dt * 0.5;
-    P.rays.forEach((o, i) => { const ang = t * 0.8 + (i / 6) * Math.PI * 2; o.position.set(Math.cos(ang) * 2.5, 3.0 + Math.sin(ang) * 0.6, Math.sin(ang) * 2.5); });
-    a.g.rotation.y = f.yaw;
-  } else if (em === 'voidgaze') {
-    P.sigil.rotation.z -= dt * 0.55; P.rim.rotation.z += dt * 0.7;
-    P.orbs.forEach((o, i) => { const ang = t * 0.8 + i * Math.PI * 0.5; o.position.set(Math.cos(ang) * 2.25, 2.2 + Math.sin(t * 1.2 + i) * 0.3, Math.sin(ang) * 2.25); });
-    a.g.rotation.y = f.yaw;
-  } else if (em === 'thunderclap') {
-    const p1 = (t * 0.55) % 1, p2 = (t * 0.55 + 0.5) % 1;
-    P.ring1.scale.setScalar(0.65 + p1 * 1.5); P.ring1.material.opacity = a.baseOp[a.mats.indexOf(P.ring1.material)] * (1 - p1);
-    P.ring2.scale.setScalar(0.65 + p2 * 1.5); P.ring2.material.opacity = a.baseOp[a.mats.indexOf(P.ring2.material)] * (1 - p2);
-    P.pillar.rotation.y += dt * 0.9;
-  } else if (em === 'coffee') {
-    P.ring.rotation.z += dt * 0.35;
-  } else { // sit
-    P.campRing.rotation.z += dt * 0.4;
-    P.dome.scale.setScalar(0.95 + Math.sin(t * 1.2) * 0.04);
-    P.lanterns.forEach((ln, i) => { const ang = t * 0.55 + i * 1.57; ln.position.set(Math.cos(ang) * 2.1, 1.7 + Math.sin(t * 1.4 + i) * 0.2, Math.sin(ang) * 2.1); });
+    a.stepSign = sign;
+    return;
   }
 
-  // Smooth, steady breathing glow (ZERO strobe / flashing lights!)
-  if (a.light) a.light.i0 = (14 + Math.sin(t * 1.15) * 2.0) * D.int * sc;
-  a.pulseT -= dt;
-  if (a.pulseT <= 0) {
-    a.pulseT = Math.max(1.15, 1.85 - D.int * 0.28);
-    fxRing(f.pos.clone().add(V(0, 0.16, 0)), a.c1, 0.85, (4.8 + D.int * 1.4) * sc, 1.05);
-  }
-
-  // Rich steady rising aura particles, smoke & petals (no flashing!)
-  const mult = em === 'cursedwalk' ? 1.8 : 1.0;
-  const rate = (Settings.low ? 9 : 28 * sc) * D.int * mult * 0.82;
-  if (Math.random() < dt * rate) {
-    const spreadR = em === 'cursedwalk' ? 2.45 : 1.75;
-    const isFalling = em === 'bow' || em === 'sakuradrift' || em === 'crimsonrain' || em === 'frostthrone';
-    const p = V(f.pos.x + rand(-spreadR, spreadR), f.pos.y + rand(0.15, isFalling ? 4.6 : 1.15), f.pos.z + rand(-spreadR, spreadR));
-    if (em === 'bow' || em === 'sakuradrift') {
-      burst(p, Math.random() < 0.72 ? 0xffa6d2 : 0xffeef6, 1, 1.2, 0.22, 1.6, { up: -1.35, drag: 1.4 });
-    } else if (em === 'crimsonrain') {
-      burst(p, Math.random() < 0.65 ? 0xd91b42 : 0xff758f, 1, 1.1, 0.22, 1.45, { up: -2.2, drag: 1.2 });
-    } else if (em === 'frostthrone') {
-      burst(p, Math.random() < 0.7 ? 0x9ef0ff : 0xffffff, 1, 1.0, 0.2, 1.6, { up: -1.45, drag: 1.5 });
-    } else if (em === 'coffee') {
-      burst(V(f.pos.x + rand(-0.35, 0.35), f.pos.y + 2.55, f.pos.z + rand(-0.35, 0.35)), 0xfff0dc, 1, 0.5, 0.16, 1.2, { up: 1.8, drag: 1.6 });
-    } else {
-      const darkChance = em === 'cursedwalk' ? 0.52 : em === 'boss' || em === 'voidgaze' || em === 'shadowclone' ? 0.48 : em === 'aura' ? 0.32 : 0.14;
-      const isDark = Math.random() < darkChance;
-      const col = isDark ? D.dark : [a.c1, a.c2, a.c3][Math.floor(Math.random() * 3)];
-      const sz = isDark ? (em === 'cursedwalk' ? 0.42 : 0.34) : (em === 'cursedwalk' ? 0.26 : 0.21);
-      burst(p, col, 1, em === 'cursedwalk' ? 1.8 : 1.2, sz, em === 'cursedwalk' ? 1.15 : 0.95, { up: em === 'sit' ? 2.0 : 4.2 + D.int * 2.0, dark: isDark, drag: 1.2 });
+  // ONLY Cursed Instincts gets faint, tight dark-blue wisps hugging the knuckles
+  if (em === 'instincts' && f.model && f.model.armL && f.model.armR) {
+    if (Math.random() < dt * (Settings.low ? 9 : 16)) {
+      const arm = Math.random() < 0.5 ? f.model.armL : f.model.armR;
+      _emTmpV.set(0, -1.16, 0.04);
+      arm.localToWorld(_emTmpV);
+      burst(_emTmpV.clone(), Math.random() < 0.7 ? 0x1d429e : 0x0c1838, 1, 0.28, 0.11, 0.48, { up: 0.55, drag: 3.0, dark: Math.random() < 0.28, spread: 0.09 });
     }
+    return;
   }
+  // All other 10 emotes: STRICTLY ZERO VFX.
 }
 /* ---------- capes (cached geometries + color-matched aura) ---------- */
 const CAPES = { none: 'None', long: 'Long Cape', tattered: 'Tattered Cape', mantle: 'High-Collar Mantle' };
@@ -6743,57 +6612,52 @@ function updateDeathScreen() {
   $('deathSub').innerHTML = `${f.killer ? `KO'd by <span style="color:${colorOf(f.killer)}">${escapeHtml(nameOf(f.killer))}</span> · ` : ''}Respawning in ${Math.max(0, f.respawnT).toFixed(1)}s${f.nextMs ? ` as <b style="color:${MOVESETS[f.nextMs].css}">${MOVESETS[f.nextMs].name}</b>` : ''}`;
   const key = (f.nextMs || f.ms); if (key !== deathKey) { deathKey = key; msButtons($('deathMs'), true); }
 }
-/* ---------- emotes ---------- */
-const OWNER_ONLY_EMOTES = ['cursedwalk'];
+/* ---------- emotes (Strictly JJK-Only, JJS-Style Wheel) ---------- */
+const OWNER_ONLY_EMOTES = [];
 const EMOTES = [
-  ['wave', '👋 Wave'], ['taunt', '😤 Taunt'], ['sit', '🪑 Sit'], ['flex', '💪 Flex'], ['bow', '🙇 Bow'],
-  ['victory', '🏆 Victory'], ['meditate', '🧘 Meditate'], ['laugh', '😂 Laugh'], ['fit', '😎 We See The Fit'],
-  ['honor', '♾️ Honored'], ['boss', '👑 Final Boss'], ['wait', '✋ Wait a Minute'], ['aura', '🌌 Aura'],
-  ['shadowclone', '👥 Shadow Stance'], ['zenith', '🌠 Starlight Ascension'], ['frostthrone', '❄️ Glacial Gaze'],
-  ['crimsonrain', '🩸 Crimson Serenity'], ['lightninggod', '⚡ Storm Sovereign'], ['sakuradrift', '🌸 Sakura Breeze'],
-  ['royalcape', '🧣 Sovereign Pose'], ['phantomfloat', '👻 Phantom Drift'], ['goldengod', '☀️ Solar Halo'],
-  ['voidgaze', '🕳️ Abyssal Stare'], ['thunderclap', '🥁 War Drum'], ['coffee', '☕ Chill Break'],
-  ['cursedwalk', '👁️ Cursed Walk']
+  ['cursedwalk', 'Cursed Walk',      'W'],
+  ['honor',      'Honored',          'Q'],
+  ['instincts',  'Cursed Instincts', '1'],
+  ['chill',      'Chill',            '2'],
+  ['chill2',     'Chill 2',          '3'],
+  ['bass',       'Bass da da da',    '4'],
+  ['aizo',       'Aizo',             '5'],
+  ['bathtub',    'Bathtub',          '6'],
+  ['carry',      'Carry',            '7'],
+  ['sprint',     'Sprint',           '8'],
+  ['aura',       'Aura',             '9'],
+  ['bow',        'Bow',              '0']
 ];
+const EMOTE_MOVE_SET = new Set(['cursedwalk', 'instincts', 'chill', 'chill2', 'carry', 'sprint']);
 let emoteOpen = false;
-const PRICE = {
-  fit: 600, honor: 500, boss: 800, wait: 300, aura: 700,
-  shadowclone: 450, zenith: 650, frostthrone: 550, crimsonrain: 600,
-  lightninggod: 750, sakuradrift: 400, royalcape: 500, phantomfloat: 550,
-  goldengod: 700, voidgaze: 650, thunderclap: 500, coffee: 300
-};
+const PRICE = {};
 const LOOP_EMOTES = new Set([
-  'sit', 'meditate', 'fit', 'honor', 'boss', 'wait', 'aura', 'cursedwalk',
-  'shadowclone', 'zenith', 'frostthrone', 'crimsonrain', 'lightninggod',
-  'sakuradrift', 'royalcape', 'phantomfloat', 'goldengod', 'voidgaze', 'thunderclap', 'coffee'
+  'cursedwalk', 'honor', 'instincts', 'chill', 'chill2', 'bass', 'aizo', 'bathtub', 'carry', 'sprint', 'aura'
 ]);
 const bought = () => { try { return JSON.parse(localStorage.getItem('cc_emotes_' + Profiles.cur.name)) || []; } catch (e) { return []; } };
-const isOwnerEmote = k => OWNER_ONLY_EMOTES.includes(k);
-const ownsEmote = k => isOwnerEmote(k) ? window.ccRole === 'OWNER' : (!PRICE[k] || bought().includes(k));
-const myEmotes = () => EMOTES.filter(([k]) => ownsEmote(k));
+const isOwnerEmote = () => false;
+const ownsEmote = () => true;
+const myEmotes = () => EMOTES;
 function toggleEmotes(open) {
   emoteOpen = open && G.mode !== 'menu'; const m = $('emoteMenu'); m.classList.toggle('hidden', !emoteOpen);
   if (emoteOpen) {
     const list = myEmotes(), n = list.length;
-    const keysStr = '1234567890-=QWERTYUIOPASDF';
-    m.innerHTML = list.map(([k, l], i) => {
-      const twoRing = n > 14, inner = twoRing && i < 10;
-      const idx = twoRing ? (inner ? i : i - 10) : i;
-      const cnt = twoRing ? (inner ? 10 : n - 10) : n;
-      const rad = twoRing ? (inner ? 26 : 43) : 40;
-      const a = (idx / Math.max(1, cnt)) * 6.283;
-      const ownerCls = isOwnerEmote(k) ? ' style="border:1px solid #ff4a66;box-shadow:0 0 12px rgba(217,16,46,.55);left:' : ' style="left:';
-      return `<button class="btn" data-e="${k}"${ownerCls}${Math.sin(a) * rad}vmin;top:${-Math.cos(a) * (rad * 0.92)}vmin;padding:7px 9px;font-size:11px"><i>${keysStr[i] || ''}</i>${l}</button>`;
+    const rad = 37;
+    m.innerHTML = list.map(([k, l, hk], i) => {
+      const a = (i / Math.max(1, n)) * 6.2832;
+      return `<button class="btn" data-e="${k}" style="left:${Math.sin(a) * rad}vmin;top:${-Math.cos(a) * (rad * 0.9)}vmin;padding:8px 11px;font-size:11.5px;border:1px solid rgba(255,211,106,.28)"><i>${hk}</i>${l}</button>`;
     }).join('');
   }
   for (const b of m.querySelectorAll('button')) b.onclick = () => pickEmote(b.dataset.e);
 }
 function pickEmote(k) { toggleEmotes(false); if (G.me) doEmote(G.me, k); }
 function doEmote(f, k) {
-  if (!f.alive || f.action || f.stunT > 0 || !f.onGround) return;
-  if (isOwnerEmote(k) && f.kind === 'local' && window.ccRole !== 'OWNER') { toast('Owner-only emote.'); return; }
+  if (!f || !f.alive || f.stunT > 0 || !f.onGround) return;
+  if (f.action && !f.action.emote) return;
+  if (!EMOTES.some(x => x[0] === k)) return;
+  if (f.action && f.action.emote) { stopEmoteAura(f, true); resetPose(f); f.action = null; }
   f.vel.x = 0; f.vel.z = 0;
-  startAction(f, { dur: LOOP_EMOTES.has(k) ? 9999 : k === 'wave' ? 2.4 : 2.8, anim: k, emote: true, move: k === 'boss' || k === 'cursedwalk' });
+  startAction(f, { dur: LOOP_EMOTES.has(k) ? 9999 : 2.4, anim: k, emote: true, move: EMOTE_MOVE_SET.has(k) });
 }
 /* ---------- leaderboard ---------- */
 let lbOpen = false;
@@ -6976,6 +6840,11 @@ function initFriendsUI() {
 
 /* ======================= UPDATE LOG ======================= */
 const CHANGELOG = [
+  { v: '5.4', title: 'Strictly JJK-Only Emote Wheel, Grounded Props & Zero-Flash Animations', date: 'Dec 24, 2026', notes: [
+    '<b>Strictly JJK-Only Emote Wheel (W, Q, 1–0):</b> replaced all non-JJK emotes with 12 faithful Jujutsu Shenanigans-style animations — <b>Cursed Walk (W)</b>, <b>Honored (Q)</b>, <b>Cursed Instincts (1)</b>, <b>Chill (2)</b>, <b>Chill 2 (3)</b>, <b>Bass da da da (4)</b>, <b>Aizo (5)</b>, <b>Bathtub (6)</b>, <b>Carry (7)</b>, <b>Sprint (8)</b>, <b>Aura (9)</b>, and <b>Bow (0)</b>.',
+    '<b>Zero Flashing Lights &amp; Grounded VFX:</b> removed all strobes, shockwave rings, blooms, point-light flashes, and emote camera shakes/FOV zooms. Only <b>Cursed Walk</b> (subtle low footstep wisps) and <b>Cursed Instincts</b> (tight dark-blue knuckle wisps) emit restrained cursed energy.',
+    '<b>Clean Low-Poly Props &amp; Hard Pose Reset:</b> added the grounded <b>Bathtub</b> prop (reclined Higuruma rest) and <b>Soda Can</b> prop (Chill 2 sip loop)—both despawn cleanly the instant you move/cancel, with an immediate full transform reset and zero clipping.'
+  ] },
   { v: '5.1', title: 'Public Lobbies Fixed, Global Chat Anywhere & Minecraft Pixel Skin Studio', date: 'Dec 23, 2026', notes: [
     '<b>Public Lobbies &amp; Rooms Fixed:</b> switched to a clean v5 shard namespace with fast 3-STUN ICE config, instant shard failover on unreachable/ghost hosts (no more 17-second stuck Lobby #1 retries!), and reliable hello/welcome handshakes.',
     '<b>Global Chat Fixed &amp; Enter-to-Talk Anywhere:</b> upgraded Global Chat to a multi-slot self-healing PeerJS hub with history replay, roster sync, same-browser BroadcastChannel bridge, message deduplication, and live connection status—press <b>Enter</b> anywhere (Title Screen, Solo, Pause, or in-match!) to talk globally!',
@@ -8868,30 +8737,16 @@ for (const id of ['invCapeS', 'invCapeA', 'invCapeB']) {
   $(id).onchange = fn; $(id).oninput = fn;
 }
 function drawInv() {
-  const P = Profiles.cur, have = bought(), cp = capeCfg();
+  const P = Profiles.cur, cp = capeCfg();
   $('invCapeS').value = cp[0]; $('invCapeA').value = cp[1]; $('invCapeB').value = cp[2];
-  $('invC').textContent = P.coins + ' 🪙 · ' + myEmotes().length + '/' + EMOTES.length + ' emotes · press B in a match for emote wheel';
+  $('invC').textContent = P.coins + ' 🪙 · ' + EMOTES.length + '/' + EMOTES.length + ' JJK emotes · press B in a match for emote wheel (W, Q, 1–0)';
   $('invG').textContent = '';
-  for (const [k, label] of EMOTES) {
-    const ownerOnly = isOwnerEmote(k), isOwner = window.ccRole === 'OWNER';
-    const own = ownerOnly ? isOwner : (!PRICE[k] || have.includes(k));
+  for (const [k, label, hk] of EMOTES) {
     const b = document.createElement('button');
-    b.className = 'btn' + (own ? ' green' : '');
-    if (ownerOnly) {
-      b.style.border = '1px solid #ff4a66';
-      b.style.background = isOwner ? 'linear-gradient(135deg,#3d0714,#1a041f)' : 'rgba(40,12,18,.6)';
-      b.textContent = label + (isOwner ? (G.mode === 'menu' ? ' · 👑 OWNER' : ' · 👑 use') : ' · 👑 OWNER ONLY');
-      if (!isOwner) b.disabled = true;
-    } else {
-      b.textContent = label + (own ? (G.mode === 'menu' ? ' · owned' : ' · use') : ' · buy ' + PRICE[k] + ' 🪙');
-    }
+    b.className = 'btn green';
+    b.textContent = `[${hk}] ${label}` + (G.mode === 'menu' ? ' · ready' : ' · use');
     b.onclick = () => {
-      if (ownerOnly) { if (isOwner && G.mode !== 'menu') { inv.classList.add('hidden'); setPaused(false); pickEmote(k); } else if (!isOwner) toast('Owner-only emote.'); return; }
-      if (own) { if (G.mode !== 'menu') { inv.classList.add('hidden'); setPaused(false); pickEmote(k); } return; }
-      if (P.coins < PRICE[k]) return toast('Not enough coins.');
-      P.coins -= PRICE[k];
-      localStorage.setItem('cc_emotes_' + P.name, JSON.stringify([...have, k]));
-      Profiles.save(); refreshProfileUI(); drawInv();
+      if (G.mode !== 'menu') { inv.classList.add('hidden'); setPaused(false); pickEmote(k); }
     };
     $('invG').appendChild(b);
   }
